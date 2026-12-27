@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Criterio</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' blob: data:;media-src 'self' blob:;connect-src 'self' https://api.github.com;base-uri 'none';form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#6a6a6f,#a1a1a6);--line:light-dark(#dcdce0,#38383a);--field:light-dark(#ececef,#2c2c2e);--glass:light-dark(rgba(250,250,252,.86),rgba(22,22,23,.86));--pad:clamp(16px,4vw,48px);--r:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,figure,ol{margin:0}ul,ol{padding:0;list-style:none}
+h1,h2,h3,b{font-weight:600}h1,h2{letter-spacing:-.022em;line-height:1.1}
+h1{font-size:clamp(32px,4.6vw,48px);overflow-wrap:anywhere;text-wrap:balance}h2{font-size:24px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:22px;background:var(--field);padding:0 18px;font-weight:500;touch-action:manipulation}
+button.si,label.si{background:var(--ink);color:var(--bg);border-radius:22px;font-weight:500}
+button.txt{background:none;padding:0 4px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+button:disabled{opacity:.45;cursor:default}
+input,textarea,select{width:100%;font-size:16px;border:0;border-radius:12px;background:var(--field);padding:11px 14px;min-height:46px}
+textarea{resize:none;display:block;min-height:74px;field-sizing:content}
+::placeholder{color:var(--soft);opacity:1}
+a{color:inherit;text-underline-offset:4px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}summary::before{content:"+";width:22px;font-size:20px}details[open]>summary::before{content:"–"}
+:focus-visible{outline:3px solid light-dark(#8e8e93,#aeaeb2);outline-offset:2px}
+[hidden]{display:none!important}.entra{max-width:560px;margin:clamp(16px,8vh,90px) auto;display:grid;gap:16px}
+.soft{color:var(--soft)}.pie{display:block;font-size:14px;line-height:1.4;margin-top:8px;overflow-wrap:anywhere}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.entre{justify-content:space-between}
+.card{background:var(--card);border-radius:var(--r);padding:clamp(16px,2.4vw,24px)}
+header{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:20px;padding:calc(10px + env(safe-area-inset-top,0px)) var(--pad) 10px;}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);backdrop-filter:saturate(1.6) blur(20px);-webkit-backdrop-filter:saturate(1.6) blur(20px)}
+header .marca{font-size:20px;font-weight:600;letter-spacing:-.02em;text-decoration:none}
+nav{display:flex;margin-inline:auto;background:var(--field);border-radius:22px;padding:3px}
+nav a{display:flex;align-items:center;justify-content:center;min-height:38px;padding:0 18px;border-radius:19px;text-decoration:none;font-weight:500;white-space:nowrap}
+nav a[aria-current=page]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+label.si{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;cursor:pointer;position:relative;overflow:hidden}
+label.si:focus-within{outline:3px solid light-dark(#8e8e93,#aeaeb2);outline-offset:2px}
+label.si input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+main{padding:clamp(16px,2.6vw,36px) var(--pad) 72px;max-width:1360px;margin:auto}
+#red{padding:10px var(--pad);background:var(--ink);color:var(--bg);text-align:center}
+.cabeza{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:6px 24px;margin-bottom:20px}
+/* decidir */
+.cola{display:flex;gap:8px;overflow-x:auto;margin:0 calc(-1*var(--pad)) 16px;padding:3px var(--pad);scrollbar-width:none}
+.cola button{flex:none;width:52px;height:52px;padding:0;border-radius:12px;overflow:hidden;opacity:.55}
+.cola button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--ink)}
+.cola img{width:100%;height:100%;object-fit:cover;display:block}
+.juicio{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start}
+.lienzo{background:var(--card);border-radius:var(--r);overflow:hidden;display:grid;place-items:center;height:min(74vh,820px);position:sticky;top:80px}
+.lienzo .marco{position:relative;line-height:0;max-width:100%;max-height:100%}
+.lienzo img{max-width:100%;max-height:min(74vh,820px);display:block}
+.pasos{display:grid;gap:12px}
+.pasos fieldset{border:0;margin:0}
+legend{float:left;width:100%;padding:0;margin-bottom:12px;font-weight:600}legend+*{clear:both}
+.pasos label b{display:block;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:0 15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips.corre{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--pad));padding:3px var(--pad);scrollbar-width:none}.chips.corre button{flex:none;background:var(--card)}.chips.corre button[aria-pressed=true]{background:var(--ink)}
+.n{opacity:.62;margin-left:6px;font-variant-numeric:tabular-nums}
+.paleta{display:flex;height:32px;border-radius:10px;overflow:hidden}.paleta i{flex:1}
+.compite{display:flex;gap:8px;overflow-x:auto;margin-top:12px}.compite img{height:88px;width:auto;display:block;flex:none;border-radius:10px}
+.final{display:grid;grid-template-columns:1fr 1fr;gap:10px}.final button{min-height:50px;border-radius:25px;font-weight:600}
+.voz{display:grid;gap:6px}
+/* recorte */
+.rec{position:absolute;border:1px solid #fff;box-shadow:0 0 0 1px #000,0 0 0 4000px rgba(0,0,0,.55);cursor:move;touch-action:none}
+.marco.cortando{overflow:hidden}
+.rec button{position:absolute;width:44px;height:44px;min-height:0;padding:0;background:none;touch-action:none}
+.rec button::after{content:"";position:absolute;inset:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.rec [data-c=nw]{left:-1px;top:-1px;cursor:nwse-resize}.rec [data-c=ne]{right:-1px;top:-1px;cursor:nesw-resize}.rec [data-c=sw]{left:-1px;bottom:-1px;cursor:nesw-resize}.rec [data-c=se]{right:-1px;bottom:-1px;cursor:nwse-resize}
+/* vacío y criterio */
+.vacio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.suelta{min-height:min(56vh,520px);display:grid;align-content:center;justify-items:center;text-align:center;gap:14px;padding:32px 24px}
+.suelta p{max-width:40ch}
+.reglas li{padding:16px 0;border-top:1px solid var(--line)}.reglas li:first-child{border:0;padding-top:0}.reglas li:last-child{padding-bottom:0}
+.reglas p{margin-top:3px;max-width:62ch}
+.crit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:24px}
+.crit .ancho{grid-column:1/-1}.crit h2{margin-bottom:16px}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:12px}.par p{background:var(--field);border-radius:12px;padding:14px}.par p.bien{background:var(--ink);color:var(--bg)}.par small{display:block;font-size:14px;opacity:.75;margin-bottom:4px}
+/* guardados */
+.busca{margin:14px 0 18px;background:var(--card)}
+.foto4{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.foto4 button{position:relative;aspect-ratio:1;min-height:0;padding:0;border-radius:10px;overflow:hidden;width:100%}
+.foto4 img{width:100%;height:100%;object-fit:cover;display:block}
+.nada{text-align:center;padding:56px 24px}
+/* proyectos */
+.lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pro{display:grid;gap:14px;text-decoration:none;align-content:start}
+.tiras{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;border-radius:12px;overflow:hidden}
+.tiras span{aspect-ratio:3/4;background:var(--field);display:block}.tiras img{width:100%;height:100%;object-fit:cover;display:block}
+.nuevo{display:grid;gap:12px;align-content:start}.nuevo label{font-weight:500;display:block;margin-bottom:6px}
+.cab{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px clamp(20px,4vw,56px);align-items:end;margin-bottom:24px}.cab label{display:block;font-weight:500;margin-bottom:6px}.cab textarea{background:var(--card)}
+.muro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 12px}
+.muro button.ref{display:block;width:100%;background:none;border-radius:12px;padding:0;text-align:start;min-height:0;font-weight:400}
+.muro .foto{aspect-ratio:4/5;background:var(--card);border-radius:12px;display:grid;place-items:center;overflow:hidden}
+.muro .foto img{width:100%;height:100%;object-fit:contain;display:block}
+.muro .hueco{background:none;border:1.5px dashed var(--line)}
+.muro small{display:block;font-size:14px;line-height:1.4;margin-top:8px;overflow-wrap:anywhere}
+.lectura{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:40px}.lectura h2{margin-bottom:14px}
+.barra{display:grid;grid-template-columns:140px minmax(0,1fr) 20px;gap:12px;align-items:center;min-height:32px}
+.barra i{display:block;height:8px;border-radius:4px;background:var(--ink)}
+.lectura .paleta{height:112px;border-radius:12px}
+.sobra{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.sobra img{width:64px;height:80px;object-fit:cover;display:block;border-radius:8px}
+/* ficha */
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(1040px,calc(100vw - 32px));max-width:none;max-height:92dvh;border-radius:24px;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.ficha{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.ficha>.media{padding:0;gap:0;background:var(--bg);align-content:center}.media>img,.media>video{width:100%;max-height:92dvh;object-fit:contain;display:block}
+.lienzo video{max-width:100%;max-height:min(74vh,820px);display:block}.mas{display:flex;gap:8px;overflow-x:auto;padding:12px;width:100%;line-height:0}.mas img{height:120px;width:auto;flex:none;border-radius:10px}
+.anade{padding:20px;display:grid;gap:14px}.anade textarea{min-height:104px;font-size:16px}.anade .otro{display:flex;align-items:center;justify-content:center;min-height:44px;font-weight:500;cursor:pointer;border-radius:22px;background:var(--field)}.anade input[type=file]{position:absolute;opacity:0;width:1px;height:1px}.llegan{display:grid;gap:10px}
+.ficha>div{padding:20px;display:grid;gap:14px;align-content:start}.ficha label{display:block;font-weight:500;margin-bottom:6px}
+#aviso{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:26px;padding:4px 20px;display:flex;gap:14px;align-items:center;min-height:48px;width:max-content;max-width:calc(100vw - 32px);z-index:9;font-size:15px}
+#aviso button{color:inherit}
+body.encima main{outline:2px dashed var(--soft);outline-offset:-8px;border-radius:var(--r)}
+@media(max-width:820px){
+ header .marca{flex:1}
+ nav{position:fixed;inset:auto 0 0 0;border-radius:0;background:var(--glass);backdrop-filter:saturate(1.6) blur(20px);-webkit-backdrop-filter:saturate(1.6) blur(20px);border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom,0px);z-index:5}
+ nav a{flex:1;min-height:54px;padding:0;font-size:14px;color:var(--soft)}nav a[aria-current=page]{background:none;box-shadow:none;color:var(--ink);font-weight:600}
+ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+ #aviso{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+ .conbarra{padding-bottom:64px}
+ .fija{position:fixed;inset:auto 0 calc(55px + env(safe-area-inset-bottom,0px)) 0;padding:10px var(--pad);background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:3}
+ body:has(.fija) #aviso{bottom:calc(136px + env(safe-area-inset-bottom,0px))}
+ .juicio,.vacio,.cab,.lectura,.ficha,.lista,.crit{grid-template-columns:minmax(0,1fr)}
+ .lienzo{position:static;height:auto}.lienzo img,.lienzo video{max-height:44vh}.lienzo .mas img{max-height:none}
+ .muro{grid-template-columns:repeat(2,minmax(0,1fr))}.muro.tres{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+ .foto4{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-inline:calc(-1*var(--pad))}.foto4 button{border-radius:0}
+ .suelta{min-height:44vh}
+ dialog{width:100vw;margin:auto 0 0;border-radius:24px 24px 0 0}.media>img,.media>video{height:auto;max-height:52dvh}
+ .barra{grid-template-columns:132px minmax(0,1fr) 18px}
+}
+@media(max-width:420px){.par{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <a class="marca" href="#decidir">Criterio</a>
+  <nav aria-label="Secciones"><a href="#decidir">Decidir</a><a href="#guardados">Guardados</a><a href="#proyectos">Proyectos</a><a href="#criterio">Criterio</a></nav>
+  <button class="si" data-a="anade">Añadir</button>
+</header>
+<p id="red" role="status" hidden></p>
+<main id="v"><p class="soft">Abriendo tus referencias…</p></main>
+<dialog id="ficha" aria-label="Ficha de la referencia"></dialog>
+<div id="aviso" role="status" hidden><span></span><button class="txt" hidden>Deshacer</button></div>
+<script>
+{
+const DIA=864e5, CUPO=12, CUPO_MIRADA=24, ENTRADA=12, CADUCA=14, REPASO=60, ACTIVOS=5;
+/* ---------- datos: el repositorio privado de GitHub ----------
+   datos.json lleva las fichas; img/ y vid/, los archivos; cola/, los enlaces por traer (los recoge una GitHub Action).
+   Aquí no hay claves ni datos escritos: la clave la escribe la dueña y se queda en su navegador. */
+const LOCAL=location.hostname==='localhost', API=(LOCAL?location.origin+'/api':'https://api.github.com')+'/repos/'+(LOCAL?'prueba':location.hostname.split('.')[0])+'/criterio-datos/';
+class Llave extends Error{}
+const nube=(()=>{
+  const PEND='criterio-pendiente';
+  let clave='',sha='',base={},oyentes=[],enviando=false,cargado=false,espera=0;
+  const caja=()=>caches.open('criterio-clave');
+  const b64=async b=>new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]||'');f.onerror=no;f.readAsDataURL(b)});
+  const lee=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0))));
+  const azar=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const pend=()=>{try{return JSON.parse(localStorage.getItem(PEND))||[]}catch{return[]}};
+  let cola=pend();
+  const guardaCola=()=>{try{localStorage.setItem(PEND,JSON.stringify(cola))}catch{}};
+  async function gh(ruta,o={}){
+    const r=await fetch(API+ruta,{...o,cache:'no-store',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...o.headers,Authorization:'Bearer '+clave}});
+    if(r.status===401)throw new Llave('clave');return r;
+  }
+  const aplica=(d,l)=>{for(const o of l){if(o.cola!==undefined)continue;const c=d[o.col]||={};if(o.op==='set')c[o.id]=o.d;else if(o.op==='update'){if(c[o.id])Object.assign(c[o.id],o.d)}else delete c[o.id]}return d};
+  const copia=x=>JSON.parse(JSON.stringify(x));
+  const ahora=()=>aplica(copia(base),cola);
+  const avisa=()=>{const d=ahora();for(const [col,f] of oyentes)f(Object.entries(d[col]||{}).map(([id,x])=>({id,...x})),cargado)};
+  const recuerda=async()=>{try{await(await caja()).put('/datos',new Response(JSON.stringify({sha,base})))}catch{}}; // para abrir sin conexión
+  async function baja(){
+    const r=await gh('contents/datos.json');
+    if(r.status===404){const q=await gh('');if(!q.ok)throw new Llave('permiso');sha='';base={};return}
+    if(r.status===403)throw new Error('403');if(!r.ok)throw new Error(r.status);
+    const j=await r.json();if(j.sha===sha)return;
+    let t=j.content;if(!t){const q=await gh('git/blobs/'+j.sha);if(!q.ok)throw new Error(q.status);t=(await q.json()).content}
+    base=lee(t);sha=j.sha;recuerda();
+  }
+  async function pon(ruta,contenido,s){return gh('contents/'+ruta,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Criterio',content:contenido,...(s?{sha:s}:{})})})}
+  async function envia(){
+    if(enviando||!cola.length)return;enviando=true;clearTimeout(espera);
+    try{
+      while(cola.length){
+        const lote=cola.slice(),fichas=lote.filter(o=>o.cola===undefined);
+        if(fichas.length)for(let i=0;;i++){
+          await baja();const d=aplica(copia(base),fichas);
+          const r=await pon('datos.json',await b64(new Blob([JSON.stringify(d,null,1)])),sha);
+          if(r.ok){sha=(await r.json()).content.sha;base=d;recuerda();const n=new Set(fichas.map(o=>o.n));cola=cola.filter(o=>!n.has(o.n));guardaCola();break}
+          if(![409,422].includes(r.status)||i>5)throw new Error(r.status);
+          await new Promise(z=>setTimeout(z,300+Math.random()*900));
+        }
+        for(const o of lote.filter(o=>o.cola!==undefined)){
+          const r=await pon('cola/'+o.id+'.txt',await b64(new Blob([o.cola||' '])));
+          if(!r.ok&&r.status!==422){if(r.status===409){await new Promise(z=>setTimeout(z,700));const q=await pon('cola/'+o.id+'.txt',await b64(new Blob([o.cola||' '])));if(!q.ok&&q.status!==422)throw new Error(q.status)}else throw new Error(r.status)}
+          cola=cola.filter(x=>x.n!==o.n);guardaCola();
+        }
+      }
+      nube.alCambiar(0);
+    }catch(e){if(e instanceof Llave)nube.sinClave();else{nube.alCambiar(cola.length);espera=setTimeout(envia,15000)}}
+    finally{enviando=false}
+  }
+  const mete=o=>{cola.push({...o,n:azar()});guardaCola();avisa();setTimeout(envia,50)};
+  const db={
+    doc(r){const[col,id]=r.split('/');return{
+      async set(d){mete({col,id,op:'set',d:copia(d)})},
+      async update(d){mete({col,id,op:'update',d:copia(d)})},
+      async delete(){mete({col,id,op:'delete'})}}},
+    collection(col){return{async add(d){const id='r'+azar();mete({col,id,op:'set',d:copia(d)});return{id}},oye(f){oyentes.push([col,f])}}}
+  };
+  const assets={
+    async upload(b){const id='img/'+azar()+'.jpg',r=await pon(id,await b64(b));if(!r.ok)throw new Error(r.status);
+      try{await(await caches.open('criterio-img')).put(new URL('f/'+id,location.href),new Response(b,{headers:{'Content-Type':'image/jpeg'}}))}catch{}return{id}},
+    async delete(id){if(!/^(img|vid)\/[\w.-]+$/.test(id||''))return;const r=await gh('contents/'+id);if(r.status===404)return;if(!r.ok)throw new Error(r.status);
+      const q=await gh('contents/'+id,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Criterio',sha:(await r.json()).sha})});if(!q.ok&&q.status!==404)throw new Error(q.status)}
+  };
+  return{db,assets,envia,alCambiar(){},sinClave(){},
+    pide(texto=''){mete({cola:texto,id:'e'+azar()})},
+    async abre(){const r=await(await caja()).match('/clave');clave=r?await r.text():'';if(!clave)return false;try{const g=await(await(await caja()).match('/datos'))?.json();if(g){base=g.base;sha=g.sha}}catch{}return true},
+    async entra(c){clave=c;await gh('').then(r=>{if(!r.ok)throw new Llave('permiso')});await(await caja()).put('/clave',new Response(c))},
+    async sale(){clave=sha='';base={};cargado=false;const c=await caja();await c.delete('/clave');await c.delete('/datos');await caches.delete('criterio-img')},
+    guardado(){if(sha){cargado=true;avisa()}},
+    async refresca(){if(enviando||!clave)return;const antes=sha;await baja();if(!cargado||sha!==antes){cargado=true;avisa()}}
+  };
+})();
+
+const ASPECTOS=['Luz','Color','Silueta','Tejido','Pose','Encuadre','Pelo y maquillaje','Accesorios','Espacio','Gráfica'];
+const $=s=>document.querySelector(s), v=$('#v'), ficha=$('#ficha');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const color=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#888888';
+const url=id=>/^(img|vid)\/[\w.-]+$/.test(id||'')?'f/'+id:''; // los sirve sw.js desde el repositorio privado
+const src=r=>esc(url(r.img));
+const alt=r=>esc(r.uso||'Referencia por decidir');
+const S={sel:null,fp:'',fa:'',q:'',lista:[],auto:false,prop:'',ra:'',avisos:[],refs:[],pros:[],listo:{refs:false,pros:false},borr:{},duelo:null,corte:null,vaciar:false,cerrar:false,error:''};
+let db=null, assets=null, deshacer=null, tAviso=0, pendiente=false, ocupado=false;
+
+/* ---------- lecturas ---------- */
+const estado=r=>r.estado==='entrada'&&Date.now()-r.entro>CADUCA*DIA?'caducada':r.estado;
+const entrada=()=>S.refs.filter(r=>estado(r)==='entrada').sort((a,b)=>a.entro-b.entro);
+const llegando=()=>S.refs.filter(r=>r.estado==='llegando').sort((a,b)=>a.entro-b.entro);
+const dentro=p=>S.refs.filter(r=>r.estado==='dentro'&&r.proyecto===p).sort((a,b)=>a.orden-b.orden);
+const resto=p=>S.refs.filter(r=>r.estado==='resto'&&(!p||r.proyecto===p)).sort((a,b)=>a.orden-b.orden); // guardado, pero no a la vista
+const fuera=()=>S.refs.filter(r=>['fuera','caducada'].includes(estado(r))).sort((a,b)=>(b.salio||b.entro)-(a.salio||a.entro));
+const pro=id=>S.pros.find(p=>p.id===id);
+const abiertos=()=>S.pros.filter(p=>!p.cerrado).sort((a,b)=>(a.orden||0)-(b.orden||0));
+const cupo=p=>pro(p)?.cupo||(p==='mirada'?CUPO_MIRADA:CUPO);
+const aspectosDe=p=>Array.isArray(pro(p)?.aspectos)&&pro(p).aspectos.length?pro(p).aspectos:ASPECTOS;
+const todosAsp=()=>[...new Set([...ASPECTOS,...S.pros.flatMap(p=>Array.isArray(p.aspectos)?p.aspectos:[])])];
+const repaso=()=>S.refs.filter(r=>r.estado==='dentro'&&pro(r.proyecto)&&!pro(r.proyecto).cerrado&&Date.now()-r.revisado>REPASO*DIA).sort((a,b)=>a.revisado-b.revisado);
+const palabras=t=>(t||'').trim().split(/\s+/).filter(Boolean).length;
+const fecha=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'long'});
+const plural=(n,a,b)=>n+' '+(n===1?a:b);
+const primero=()=>entrada().find(r=>r.id===S.sel)||entrada()[0]||repaso()[0];
+const borr=r=>S.borr[r.id]||={proyecto:abiertos().some(p=>p.id===r.sugerida?.proyecto)?r.sugerida.proyecto:abiertos().some(p=>p.id===S.ultimo)?S.ultimo:null,aspecto:r.sugerida?.aspecto||null,uso:r.sugerida?.uso||''};
+const vista=()=>location.hash.slice(1)||'decidir';
+
+/* ---------- guardar ---------- */
+function aviso(t,des){clearTimeout(tAviso);deshacer=des||null;$('#aviso span').textContent=t;$('#aviso button').hidden=!des;$('#aviso').hidden=false;tAviso=setTimeout(()=>{$('#aviso').hidden=true;deshacer=null},des?9000:5000)}
+function red(t){$('#red').textContent=t||'';$('#red').hidden=!t}
+const cuerpo=r=>{const {id,...d}=r;return JSON.parse(JSON.stringify(d))};
+async function guardar(cambios,texto){ // [[ref, campos]]
+  if(ocupado)return false; ocupado=true;
+  const antes=[];
+  try{
+    for(const [r,c] of cambios){const d=cuerpo(r);await db.doc('refs/'+r.id).set({...d,...c});antes.push([r.id,d])}
+    if(texto)aviso(texto,async()=>{for(const [id,d] of antes)await db.doc('refs/'+id).set(d);aviso('Deshecho.')});
+    return true;
+  }catch(e){
+    for(const [id,d] of antes)await db.doc('refs/'+id).set(d).catch(()=>{});
+    aviso('No se ha podido guardar. Prueba otra vez.');return false;
+  }finally{ocupado=false}
+}
+
+/* ---------- imágenes ---------- */
+async function abrirImg(blob){
+  try{return await createImageBitmap(blob,{imageOrientation:'from-image'})}catch{}
+  const u=URL.createObjectURL(blob);try{const i=new Image;i.src=u;await i.decode();return i}finally{setTimeout(()=>URL.revokeObjectURL(u),2000)}
+}
+function lienzo(img,w,h,sx=0,sy=0,sw,sh){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,sx,sy,sw??(img.naturalWidth||img.width),sh??(img.naturalHeight||img.height),0,0,w,h);return c}
+const aBlob=(c,q=.86)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('jpeg')),'image/jpeg',q));
+function paleta(c){
+  const d=lienzo(c,40,40).getContext('2d').getImageData(0,0,40,40).data,px=[];
+  for(let i=0;i<d.length;i+=4)px.push([d[i],d[i+1],d[i+2]]);
+  const dist=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
+  let ce=[px[0]];while(ce.length<5)ce.push(px.reduce((m,p)=>{const k=Math.min(...ce.map(q=>dist(p,q)));return k>m[0]?[k,p]:m},[-1,px[0]])[1]);
+  for(let n=0;n<8;n++){const g=ce.map(()=>[0,0,0,0]);for(const p of px){let b=0;ce.forEach((q,i)=>{if(dist(p,q)<dist(p,ce[b]))b=i});g[b][0]+=p[0];g[b][1]+=p[1];g[b][2]+=p[2];g[b][3]++}ce=ce.map((q,i)=>g[i][3]?g[i].slice(0,3).map(z=>z/g[i][3]):q)}
+  return ce.sort((a,b)=>luz(a)-luz(b)).map(q=>'#'+q.map(z=>Math.round(z).toString(16).padStart(2,'0')).join(''));
+}
+const luz=([r,g,b])=>.3*r+.59*g+.11*b;
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function huella(c){const d=lienzo(c,9,8).getContext('2d').getImageData(0,0,9,8).data;let s='';for(let y=0;y<8;y++)for(let x=0;x<8;x++){const g=i=>luz([d[i],d[i+1],d[i+2]]),i=(y*9+x)*4;s+=g(i)>g(i+4)?1:0}return s}
+const parecida=r=>r.huella&&S.refs.filter(o=>o.id!==r.id&&o.huella&&(estado(o)!=='entrada'||o.entro<r.entro)).find(o=>{let n=0;for(let i=0;i<64;i++)if(o.huella[i]!==r.huella[i])n++;return n<=5});
+async function preparar(img,sx,sy,sw,sh){
+  const W=sw??(img.naturalWidth||img.width),H=sh??(img.naturalHeight||img.height),k=Math.min(1,1600/Math.max(W,H));
+  const c=lienzo(img,Math.max(1,Math.round(W*k)),Math.max(1,Math.round(H*k)),sx,sy,sw,sh);
+  const up=await assets.upload(await aBlob(c));
+  return {img:up.id,w:c.width,h:c.height,colores:paleta(c),huella:huella(c)};
+}
+function marcoCaptura(img){ // en una captura del móvil, la franja que ocupa la foto
+  const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;if(H/W<1.7||H/W>2.4)return null;
+  const w=60,h=Math.round(w*H/W),d=lienzo(img,w,h).getContext('2d').getImageData(0,0,w,h).data,at=(x,y)=>{const i=(y*w+x)*4;return[d[i],d[i+1],d[i+2]]};
+  const cu={};for(let y=0;y<h;y++)for(const x of[0,w-1]){const k=at(x,y).map(z=>z>>4).join();cu[k]=(cu[k]||0)+1}
+  const [k,n]=Object.entries(cu).sort((a,b)=>b[1]-a[1])[0],bg=k.split(',').map(z=>z*16+8);
+  if(n<h*.3||!(bg.every(z=>z>225)||bg.every(z=>z<45)))return null;
+  const fila=y=>{let c=0;for(let x=0;x<w;x++){const q=at(x,y);if(Math.abs(q[0]-bg[0])+Math.abs(q[1]-bg[1])+Math.abs(q[2]-bg[2])>42)c++}return c/w>.72};
+  let mej=[0,0],ini=-1,hueco=0;
+  for(let y=0;y<=h;y++){if(y<h&&fila(y)){if(ini<0)ini=y;hueco=0}else if(ini>=0&&(++hueco>2||y===h)){const f=y-hueco+1;if(f-ini>mej[1]-mej[0])mej=[ini,f];ini=-1;hueco=0}}
+  const a=(mej[1]-mej[0])/h;if(a<.22||a>.9)return null;
+  const e=H/h;return{y:Math.ceil((mej[0]+.6)*e),h:Math.floor((mej[1]-mej[0]-1.2)*e),W,H};
+}
+const limpio=u=>{try{const x=new URL(u),h=x.hostname.replace(/^www\./,'');if(x.protocol!=='https:'&&x.protocol!=='http:')return'';
+  if(h.endsWith('youtube.com')&&x.searchParams.get('v'))return`https://www.youtube.com/watch?v=${x.searchParams.get('v')}`;
+  return`https://${x.hostname}${x.pathname}`.replace(/\/+$/,'')+'/'}catch{return''}};
+const deDonde=u=>{const h=(()=>{try{return new URL(u).hostname}catch{return''}})();return/instagram\.com$/.test(h)?'Instagram':/tiktok\.com$/.test(h)?'TikTok':/pinterest\.|pin\.it$/.test(h)?'Pinterest':h.replace(/^www\./,'')};
+async function traer(texto){ // guarda los enlaces; la imagen la trae la Action de GitHub
+  const us=[...new Set((String(texto).match(/https?:\/\/[^\s<>"']+/g)||[]).map(limpio).filter(Boolean))];
+  if(!us.length){aviso('Ahí no hay ningún enlace. Copia el enlace de la publicación y pégalo.');return false}
+  if(!db||!S.listo.refs){aviso('Aún no se puede guardar aquí. Espera un momento y prueba otra vez.');return false}
+  const nuevos=us.filter(u=>!S.refs.some(r=>limpio(r.enlace||'')===u)),sitio=ENTRADA-entrada().length-llegando().length;
+  if(!nuevos.length){aviso(us.length===1?'Ese enlace ya lo tienes.':'Esos enlaces ya los tienes.');return true}
+  if(sitio<=0){aviso(`Tienes ${ENTRADA} por decidir. Decide alguna antes de añadir más.`);return false}
+  const lote=nuevos.slice(0,sitio),t=Date.now();red('Guardando…');let n=0;
+  for(const[i,u]of lote.entries())try{await db.collection('refs').add({estado:'llegando',enlace:u,entro:t+i});n++}catch{}
+  red('');if(!n){aviso('No se ha podido guardar. Prueba otra vez.');return false}
+  aviso(`${n===1?'Enlace guardado.':n+' enlaces guardados.'}${nuevos.length>lote.length?` ${nuevos.length-lote.length} no caben: el máximo es ${ENTRADA}.`:''}`);
+  if(vista()!=='decidir')location.hash='decidir';
+  llama();return true;
+}
+function llama(){nube.pide('');pinta()} // un archivo en cola/ despierta a la Action
+const espera=()=>{const l=llegando();return l.length?`<div class="card llegan" style="margin-bottom:20px"><h3>${l.length===1?'Un enlace en camino':l.length+' enlaces en camino'}</h3><p class="soft">${'Puedes cerrar la app: la imagen llega sola en un par de minutos.'}</p>${l.map(r=>`<div class="fila entre"><span>${esc(deDonde(r.enlace))}${r.fallo?`: ${esc(r.fallo)}`:''} <span class="soft">${esc(r.enlace.replace(/^https:\/\/(www\.)?[^/]+/,'').slice(0,28))}</span></span><button data-a="quitaenlace" data-x="${esc(r.id)}">Quitar</button></div>`).join('')}${l.some(r=>r.fallo||Date.now()-r.entro>6e5)?'<button data-a="insiste">Volver a intentar</button>':''}</div>`:''};
+const medio=(r,id='')=>r.video?`<video ${id} src="${esc(url(r.video))}" poster="${src(r)}" controls playsinline loop preload="none"></video>`:`<img ${id} src="${src(r)}" alt="${alt(r)}">`;
+const tira=r=>Array.isArray(r.mas)&&r.mas.length?`<div class="mas">${r.mas.map(x=>`<img src="${esc(url(x))}" alt="Otra imagen de la publicación" loading="lazy">`).join('')}</div>`:'';
+function verAnade(){
+  ficha.dataset.id='';ficha.innerHTML=`<div class="anade"><div class="fila entre"><h2>Añadir</h2><button data-a="x">Cerrar</button></div><label for="pega"><b>Pega el enlace</b></label><textarea id="pega" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="De Instagram, TikTok o Pinterest. Puedes pegar varios."></textarea><button class="si" data-a="trae">Guardar</button><p class="soft">La imagen se guarda y se ve aquí dentro. No hace falta volver a la otra app.</p><label class="otro">O elige una imagen<input id="meter" type="file" accept="image/*" multiple></label></div>`;
+  if(!ficha.open)ficha.showModal();$('#pega').focus();
+}
+async function meter(files){
+  files=[...files].filter(f=>f.type.startsWith('image/')||/\.(heic|heif)$/i.test(f.name));
+  if(!files.length)return aviso('Ahí no hay ninguna imagen. Guarda o captura la imagen y añádela.');
+  if(!db||!assets||!S.listo.refs)return aviso('Aún no se puede guardar aquí. Espera un momento y prueba otra vez.');
+  const sitio=ENTRADA-entrada().length-llegando().length;
+  if(sitio<=0)return aviso(`Tienes ${ENTRADA} por decidir. Decide alguna antes de añadir más.`);
+  const lote=files.slice(0,sitio),t=Date.now();let bien=0,mal=0;
+  for(const [i,f] of lote.entries()){
+    red(`Añadiendo ${i+1} de ${lote.length}…`);
+    try{const g=await abrirImg(f),m=marcoCaptura(g),d=await preparar(g);let c=d;if(m){c=await preparar(g,0,m.y,m.W,m.h);c.antes=[d.img]}await db.collection('refs').add({...c,estado:'entrada',entro:t+i,enlace:''});bien++}catch(e){mal++}
+  }
+  red('');
+  const resto=files.length-lote.length;
+  aviso([bien?plural(bien,'imagen por decidir.','imágenes por decidir.'):'',resto?`${resto} no caben: el máximo es ${ENTRADA}.`:'',mal?`${mal} no se han podido abrir.`:''].filter(Boolean).join(' '));
+  if(bien&&vista()!=='decidir')location.hash='decidir';
+}
+/* ---------- vistas ---------- */
+function pinta(){
+  const a=document.activeElement;
+  if(v.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='file'){pendiente=true;return}
+  pendiente=false;
+  const h=vista(),n=entrada().length;
+  document.querySelectorAll('nav a').forEach(x=>{const s=x.hash.slice(1);x.toggleAttribute('aria-current',false);if(s===h||(s==='proyectos'&&h.startsWith('p-'))||(s==='guardados'&&h==='fuera'))x.setAttribute('aria-current','page')});
+  $('nav a').textContent=n?`Decidir (${n})`:'Decidir';
+  if(!S.listo.refs||!S.listo.pros)return;
+  const ab=$('#llevar')?.open;
+  v.innerHTML=h==='proyectos'?vPros():h==='guardados'?vGuardados():h==='criterio'?vCriterio():h==='fuera'?vFuera():h.startsWith('p-')&&pro(h.slice(2))?vPro(pro(h.slice(2))):vDecidir();
+  const av=S.avisos[0];if(av&&(h==='decidir'||h==='guardados'))v.insertAdjacentHTML('afterbegin',`<div class="card fila entre" style="margin-bottom:20px"><div style="flex:1 1 260px"><h3>Repaso del ${fecha(av.fecha)}</h3><p>${esc(av.texto)}</p></div><button data-a="visto">Visto</button></div>`);
+  if(ab&&$('#llevar'))$('#llevar').open=true;
+}
+function vDecidir(){
+  const e=entrada(),rep=repaso(),r=primero();
+  if(!r)return `${espera()}<section class="vacio"><div class="card suelta"><h1>Todo decidido</h1><p class="soft">Copia el enlace de lo que te interese en Instagram, TikTok o Pinterest y pégalo en Añadir. La imagen llega sola.</p></div><div class="card"><h2 style="margin-bottom:16px">Antes de guardar</h2>${reglas()}</div></section>`;
+  if(S.duelo===r.id)return vDuelo(r);
+  if(!e.length)return vRepaso(r,rep.length);
+  const b=borr(r),quedan=Math.max(1,Math.ceil((r.entro+CADUCA*DIA-Date.now())/DIA)),igual=parecida(r),o=r.opinion;
+  const riv=b.proyecto&&b.aspecto?dentro(b.proyecto).filter(x=>x.aspecto===b.aspecto):[];
+  return `${espera()}<section class="conbarra"><div class="cabeza"><h1>¿Se queda?</h1><p class="soft">${e.length===1?'Es la última':'Quedan '+e.length}. Esta sale sola en ${plural(quedan,'día','días')}.</p></div>
+  ${e.length>1&&!S.corte?`<div class="cola">${e.map((x,i)=>`<button data-a="elige" data-x="${x.id}" aria-pressed="${x.id===r.id}" aria-label="Imagen ${i+1}"><img src="${src(x)}" alt=""></button>`).join('')}</div>`:''}
+  <div class="juicio"><div class="lienzo"><div class="marco${S.corte?' cortando':''}">${S.corte?`<img id="grande" src="${src(r)}" alt="Imagen por decidir">`:medio(r,'id="grande"')}${S.corte?caja():''}</div>${S.corte?'':tira(r)}</div>
+  <div class="pasos">${S.corte?`<div class="final"><button data-a="nocortar">Cancelar</button><button class="si" data-a="cortar">Recortar</button></div>`:`
+  <div class="fila"><button data-a="corte">Recortar</button>${r.antes?.length?'<button data-a="original">Imagen entera</button>':''}</div>
+  ${S.error?`<p class="card">${esc(S.error)}</p>`:''}
+  ${o?`<div class="card voz"><h3>${esc({quedatela:'Yo me la quedaría',fuera:'Yo la dejaría fuera',duda:'Tengo dudas'}[o.veredicto]||'Segunda opinión')}${o.proyecto?', en '+esc(o.proyecto):''}</h3><p>${esc(o.razon)}</p><p class="soft">${esc(o.pregunta)}</p></div>`:''}
+  ${igual?`<div class="card"><p>Se parece mucho a una que ${estado(igual)==='dentro'?'ya tienes en '+esc(pro(igual.proyecto)?.nombre):estado(igual)==='entrada'?'también está por decidir':'ya dejaste fuera'}.</p><div class="compite"><img src="${src(igual)}" alt="La parecida"></div></div>`:''}
+  <fieldset class="card"><legend>¿Para qué proyecto?</legend><div class="chips">${abiertos().map(p=>`<button data-a="bp" data-x="${esc(p.id)}" aria-pressed="${b.proyecto===p.id}">${esc(p.nombre)}<span class="n">${dentro(p.id).length}/${cupo(p.id)}</span></button>`).join('')||'<a href="#proyectos">Crea primero un proyecto</a>'}</div></fieldset>
+  <fieldset class="card"><legend>¿Qué te llevas? Una sola cosa</legend><div class="chips">${aspectosDe(b.proyecto).map(x=>`<button data-a="ba" data-x="${esc(x)}" aria-pressed="${b.aspecto===x}">${esc(x)}</button>`).join('')}</div>
+  ${riv.length?`<p class="pie">${riv.length>=4?`Ya tienes ${riv.length} de ${esc(b.aspecto.toLowerCase())}: esta debería sustituir a una.`:`Ya tienes ${riv.length} de ${esc(b.aspecto.toLowerCase())} aquí. ¿Esta es mejor o dice algo distinto?`}</p><div class="compite">${riv.map(x=>`<img src="${src(x)}" alt="${alt(x)}">`).join('')}</div>`:''}</fieldset>
+  <div class="card"><label for="uso"><b>¿Qué harías con ella?</b></label><textarea id="uso" data-b="uso" maxlength="240" placeholder="La sombra dura en la pared, para el retrato de cierre">${esc(b.uso)}</textarea>
+  <label for="enlace" style="display:block;margin-top:14px"><b>Autor o enlace <span class="soft" style="font-weight:400">si lo sabes</span></b></label><input id="enlace" data-b="enlace" maxlength="400" autocapitalize="off" value="${esc(b.enlace??r.enlace)}"></div>
+  <p id="falta" class="soft" style="padding-inline:4px">${falta(b)}</p>
+  <div class="paleta" aria-label="Colores de la imagen">${(r.colores||[]).map(c=>`<i style="background:${color(c)}"></i>`).join('')}</div>
+  <div class="final fija"><button data-a="fuera">Fuera</button><button class="si" data-a="queda">Se queda</button></div>`}
+  </div></div></section>`;
+}
+const REGLAS=[['Tiene destino','Sabes para qué proyecto es. «Por si acaso» no es un proyecto.'],['Te llevas una sola cosa','La luz, la silueta, la pose. Si solo te sale «me encanta», es un me gusta, no una referencia.'],['Sabrías explicarla','Se la enseñas a quien hace las fotos o el maquillaje y sabe qué hacer. Basta una frase.'],['Mejora lo que ya tienes','Mírala junto a las parecidas. Si dice lo mismo, se queda solo la mejor.']];
+const reglas=()=>`<ol class="reglas">${REGLAS.map(([a,b])=>`<li><h3>${a}</h3><p class="soft">${b}</p></li>`).join('')}</ol>`;
+function vCriterio(){return `<section><h1>Qué merece guardarse</h1><p style="margin-top:12px;max-width:60ch;font-size:19px">Una referencia no es algo que te gusta: es algo que vas a usar. Si falla una de estas cuatro cosas, no entra.</p>
+  <div class="crit"><div class="card">${reglas()}</div>
+  <div class="card"><h2>Lo que no entra</h2><ul class="reglas"><li><h3>Tutoriales, sitios y ofertas</h3><p class="soft">Son cosas que hacer, no referencias. Van a tu lista de tareas.</p></li><li><h3>Ropa que quieres comprarte</h3><p class="soft">Eso es una lista de la compra.</p></li><li><h3>Lo que sale en todos los moodboards</h3><p class="soft">Si todo el mundo parte de ahí, no te distingue.</p></li><li><h3>La quinta imagen igual</h3><p class="soft">Guardar otra no aclara la idea. Elegir, sí.</p></li></ul></div>
+  <div class="card ancho"><h2>Cómo se escribe la frase</h2><div class="par"><p><small>No sirve</small>Me encanta el rollo que tiene</p><p class="bien"><small>Sirve</small>Luz de lado que deja media cara en negro, para el retrato de cierre</p></div><p class="pie">Lo que se ve, más dónde lo usas.</p></div>
+  <div class="card"><h2>Una buena selección</h2><ul class="reglas"><li><h3>Está repartida</h3><p class="soft">De cada doce, cuatro como mucho de la misma cosa.</p></li><li><h3>No sale solo de la moda</h3><p class="soft">Busca también en cine, pintura, arquitectura y calle.</p></li><li><h3>Tiene autor</h3><p class="soft">Apúntalo cuando lo sepas: lo necesitarás para enseñarla y dar crédito.</p></li><li><h3>«Mi mirada» es más exigente</h3><p class="soft">Solo entra lo que seguiría siendo tuyo dentro de un año.</p></li></ul></div>
+  <div class="card"><h2>Lo que la app hace por ti</h2><ul class="reglas"><li><h3>${ENTRADA} por decidir, como máximo</h3><p class="soft">A los ${CADUCA} días sin decidir, salen solas.</p></li><li><h3>${CUPO} por proyecto</h3><p class="soft">Si está lleno, entra una y sale otra. En «Mi mirada» caben ${CUPO_MIRADA}.</p></li><li><h3>Repaso a los ${REPASO} días</h3><p class="soft">Te pregunta si cada imagen te sigue sirviendo.</p></li><li><h3>La imagen llega sola</h3><p class="soft">Pegas el enlace y aparece aquí en un par de minutos. Dónde va lo decides tú.</p></li><li><h3>Nada se borra solo</h3><p class="soft">Lo que sale se puede recuperar hasta que tú lo vacíes.</p></li></ul></div></div></section>`}
+/* ---------- galería ---------- */
+const guardadas=()=>S.refs.filter(r=>r.estado==='dentro').sort((a,b)=>b.orden-a.orden);
+const llano=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function filtradas(){const q=llano(S.q).trim().split(/\s+/).filter(Boolean);return(q.length?[...guardadas(),...resto()]:guardadas()).filter(r=>(!S.auto||r.auto)&&(!S.fp||r.proyecto===S.fp)&&(!S.fa||r.aspecto===S.fa)&&q.every(w=>llano([r.uso,r.aspecto,r.enlace,r.autor,r.texto,pro(r.proyecto)?.nombre].join(' ')).includes(w)))}
+function rejilla(){const l=filtradas();S.lista=l.map(r=>r.id);return l.length?`<div class="foto4">${l.map(r=>`<button data-a="ver" data-x="${r.id}" aria-label="${alt(r)}"><img src="${src(r)}" alt="" loading="lazy"></button>`).join('')}</div>`:'<div class="card nada"><p>Nada con ese filtro.</p></div>'}
+function vGuardados(){
+  const l=guardadas(),nf=fuera().length,na=l.filter(r=>r.auto).length;if(!na)S.auto=false;
+  if(S.fp&&!l.some(r=>r.proyecto===S.fp))S.fp='';if(S.fa&&!l.some(r=>r.aspecto===S.fa))S.fa='';
+  const ps=S.pros.filter(p=>l.some(r=>r.proyecto===p.id)).sort((a,b)=>(a.orden||0)-(b.orden||0)),as=todosAsp().filter(a=>l.some(r=>r.aspecto===a));
+  const ch=(k,x,t,n)=>`<button data-a="${k}" data-x="${esc(x)}" aria-pressed="${S[k]===x}">${esc(t)}<span class="n">${n}</span></button>`;
+  return `<section><div class="cabeza"><h1>Guardados</h1><p><a href="#fuera">Fuera (${nf})</a></p></div>
+  ${l.length?`<div class="chips corre">${ch('fp','','Todo',l.length)}${na?`<button data-a="auto" aria-pressed="${S.auto}">Puestas por Claude<span class="n">${na}</span></button>`:''}${ps.map(p=>ch('fp',p.id,p.nombre,l.filter(r=>r.proyecto===p.id).length)).join('')}</div><div class="chips corre" style="margin-top:6px">${as.map(a=>ch('fa',a,a,l.filter(r=>r.aspecto===a&&(!S.fp||r.proyecto===S.fp)).length)).join('')}</div>
+  <input id="q" class="busca" type="search" placeholder="Buscar: sombra, retrato, autor…" aria-label="Buscar en tus guardados" value="${esc(S.q)}"><div id="rejilla">${rejilla()}</div>`:'<div class="card nada"><h2>Aún no hay nada</h2><p class="soft" style="margin-top:8px">Lo que decidas quedarte aparecerá aquí, junto y con filtros.</p></div>'}</section>`;
+}
+const falta=b=>{const f=[!b.proyecto&&'para qué es',!b.aspecto&&'qué te llevas',palabras(b.uso)<3&&'cómo la usarías, con tres palabras o más'].filter(Boolean);return f.length?'Para quedarse falta: '+f.join(', ')+'.':'Lista para entrar.'};
+function vRepaso(r,n){return `<section class="conbarra"><div class="cabeza"><h1>¿Todavía te sirve?</h1><p class="soft">Lleva más de ${REPASO} días en ${esc(pro(r.proyecto).nombre)}. ${n===1?'Es la última':'Quedan '+n}.</p></div><div class="juicio"><div class="lienzo"><div class="marco"><img src="${src(r)}" alt="${alt(r)}"></div></div><div class="pasos"><div class="card voz"><h3>${esc(r.aspecto)}</h3><p>${esc(r.uso)}</p></div><div class="final fija"><button data-a="fuera">Fuera</button><button class="si" data-a="sigue">Sigue</button></div></div></div></section>`}
+function vDuelo(r){const b=S.borr[r.id],p=pro(b.proyecto),l=dentro(p.id);return `<section><div class="cab"><div><h1>Entra una, sale otra</h1></div><p>${esc(p.nombre)} ya tiene sus ${cupo(p.id)}. Pulsa la que esta mejora. Si no mejora ninguna, no hace falta que entre.</p></div>
+  <div class="juicio"><div class="lienzo"><div class="marco"><img src="${src(r)}" alt="La nueva"></div></div><div><div class="muro tres">${l.map(x=>`<div><button class="ref" data-a="cambia" data-x="${x.id}" aria-label="Sacar: ${alt(x)}"><span class="foto"><img src="${src(x)}" alt=""></span><small>${esc(x.aspecto)}</small></button></div>`).join('')}</div><div class="final" style="margin-top:24px"><button data-a="noduelo">Volver</button><button data-a="fuera">La nueva, fuera</button></div></div></div></section>`}
+function vPros(){
+  const a=abiertos(),c=S.pros.filter(p=>p.cerrado),normales=a.filter(p=>p.id!=='mirada').length;
+  return `<section><div class="cabeza"><h1>Proyectos</h1></div><div class="lista">${a.map(p=>{const l=dentro(p.id);return `<a class="card pro" href="#p-${esc(p.id)}"><div><h2>${esc(p.nombre)}</h2><p class="pie soft">${l.length} de ${cupo(p.id)}${p.busca?'. '+esc(p.busca):''}</p></div><div class="tiras">${Array.from({length:6},(_,i)=>`<span>${l[i]?`<img src="${src(l[i])}" alt="">`:''}</span>`).join('')}</div></a>`}).join('')}
+  ${normales<ACTIVOS?`<form class="card nuevo" id="nuevo"><h2>Proyecto nuevo</h2><div><label for="n-nombre">Nombre</label><input id="n-nombre" maxlength="40" required></div><div><label for="n-busca">Qué buscas, en una frase</label><input id="n-busca" maxlength="240" required placeholder="Un duelo antiguo contado hoy"></div><button class="si">Crear</button></form>`:`<p class="card">Tienes ${ACTIVOS} proyectos abiertos. Cierra uno para empezar otro.</p>`}</div>
+  ${c.length?`<details style="margin-top:40px"><summary>Cerrados (${c.length})</summary>${c.map(p=>`<p class="fila" style="min-height:44px"><a href="#p-${esc(p.id)}">${esc(p.nombre)}</a><span class="soft">${plural(dentro(p.id).length,'imagen','imágenes')}</span></p>`).join('')}</details>`:''}
+  <details style="margin-top:40px" id="llevar"><summary>Copia y clave</summary><div style="max-width:68ch;display:grid;gap:16px;padding-top:16px">
+  <p>Todo está en tu espacio privado de GitHub. Si quieres otra copia, descárgala aquí.</p><div class="fila"><button data-a="bajaCopia">Descargar mis imágenes</button><button data-a="salir">Quitar la clave de este aparato</button></div>
+  <div class="fila"><label class="si">Cargar mis imágenes<input id="cargar" type="file" accept=".json,application/json"></label><span class="soft">No borra ni repite nada de lo que ya haya.</span></div></div></details></section>`;
+}
+function vPro(p){
+  const l=dentro(p.id),o=resto(p.id),enR=S.prop==='resto'&&o.length>0,asR=aspectosDe(p.id).filter(a=>o.some(r=>r.aspecto===a)),ver=enR?o.filter(r=>!S.ra||r.aspecto===S.ra):l;S.lista=ver.map(r=>r.id);const max=cupo(p.id),cta=aspectosDe(p.id).map(a=>[a,l.filter(r=>r.aspecto===a).length]).sort((a,b)=>b[1]-a[1]),hay=cta.filter(x=>x[1]),no=cta.filter(x=>!x[1]).map(x=>x[0].toLowerCase());
+  const cols=l.flatMap(r=>r.colores||[]).map(color).sort((a,b)=>luz(rgb(a))-luz(rgb(b)));
+  const k=p.critica,sob=(k?.sobra||[]).map(s=>[S.refs.find(r=>r.id===s.id&&r.estado==='dentro'&&r.proyecto===p.id),s.razon]).filter(s=>s[0]);
+  return `<section><div class="cab"><div><h1>${esc(p.nombre)}</h1><p class="soft">${l.length} de ${max}${p.cerrado?'. Cerrado':''}</p></div><div><label for="busca">Qué busco</label><textarea id="busca" data-p="${esc(p.id)}" maxlength="240" placeholder="Una frase. Contra esto se juzga cada imagen.">${esc(p.busca)}</textarea></div></div>
+  ${o.length?`<div class="chips" style="margin-bottom:20px"><button data-a="prop" data-x="" aria-pressed="${!enR}">Lo necesario<span class="n">${l.length}</span></button><button data-a="prop" data-x="resto" aria-pressed="${enR}">El resto<span class="n">${o.length}</span></button></div>${enR?`<p class="soft" style="margin-bottom:14px">Guardado aquí para cuando lo busques. No cuenta en el proyecto ni aparece en Guardados.</p><div class="chips" style="margin-bottom:20px"><button data-a="ra" data-x="" aria-pressed="${!S.ra}">Todo</button>${asR.map(a=>`<button data-a="ra" data-x="${esc(a)}" aria-pressed="${S.ra===a}">${esc(a)}<span class="n">${o.filter(r=>r.aspecto===a).length}</span></button>`).join('')}</div>`:''}`:''}
+  <div class="muro">${ver.map(r=>`<button class="ref" data-a="ver" data-x="${r.id}"><span class="foto"><img src="${src(r)}" alt="${alt(r)}" loading="lazy"></span><small><b>${esc(r.aspecto)}</b><br><span class="soft">${esc(r.uso)}</span></small></button>`).join('')}${p.cerrado||enR?'':Array.from({length:Math.max(0,l.length<4?4-l.length:Math.min(max-l.length,(4-l.length%4)%4))},()=>'<div><div class="foto hueco"></div></div>').join('')}</div>
+  ${enR?'':l.length?`<div class="lectura"><div class="card"><h2>De qué va</h2>${hay.map(([a,n])=>`<div class="barra"><span>${esc(a)}</span><i style="width:${n/hay[0][1]*100}%"></i><span>${n}</span></div>`).join('')}<p class="pie">${hay[0][1]>=4&&hay[0][1]/l.length>=.5?`Más de la mitad es ${esc(hay[0][0].toLowerCase())}: estás repitiendo la misma idea. `:''}${no.length?'Sin nada de '+esc(no.join(', '))+'.':'Todo cubierto.'}</p></div>
+  <div class="card"><h2>Sus colores</h2><div class="paleta">${cols.map(c=>`<i style="background:${c}"></i>`).join('')}</div></div>
+  <div class="card" style="grid-column:1/-1"><h2>Crítica</h2>${k?`<div class="cab" style="align-items:start;margin-bottom:16px"><div><h3>Lo que une todo</h3><p>${esc(k.hilo)}</p></div><div><h3>Lo que falta</h3><p>${esc(k.falta)}</p></div></div>${sob.length?`<h3>Las más flojas</h3>${sob.map(([r,t])=>`<div class="sobra"><img src="${src(r)}" alt="${alt(r)}"><p>${esc(t)}</p><button data-a="sacar" data-x="${r.id}">Fuera</button></div>`).join('')}`:''}<p class="pie soft">Del ${fecha(k.fecha)}, con ${plural(k.n,'imagen','imágenes')}.</p>`:''}
+  ${S.error?`<p>${esc(S.error)}</p>`:''}
+  ${k?'':'<p class="soft">Aún no hay ninguna. Pídesela a Claude en el chat.</p>'}</div></div>`:'<p style="margin-top:24px">Vacío. Lo que decidas quedarte para este proyecto aparecerá aquí.</p>'}
+  ${p.id==='mirada'?'':`<p class="fila" style="margin-top:48px">${p.cerrado?`<button data-a="reabrir" data-x="${esc(p.id)}">Reabrir proyecto</button>`:S.cerrar?`<span>Deja de contar y no se borra nada.</span><button class="si" data-a="cerrar" data-x="${esc(p.id)}">Cerrar</button><button data-a="nocerrar">Cancelar</button>`:`<button class="txt" data-a="precerrar">Cerrar proyecto</button>`}</p>`}</section>`;
+}
+function vFuera(){
+  const l=fuera();
+  return `<section><div class="cab"><div><p><a href="#guardados">Guardados</a></p><h1>Fuera</h1></div><p class="soft">${l.length?'Lo que dejaste salir. Puedes recuperarlo hasta que lo vacíes.':'Aquí irá lo que descartes. Nada se borra sin que tú lo digas.'}</p></div>
+  <div class="muro">${l.map(r=>`<div><span class="foto"><img src="${src(r)}" alt="${alt(r)}" loading="lazy"></span><small>${estado(r)==='caducada'?'Caducó sin decidir':'Salió el '+fecha(r.salio)}</small><button class="txt" data-a="recupera" data-x="${r.id}">Recuperar</button></div>`).join('')}</div>
+  ${l.length?`<p class="fila" style="margin-top:44px">${S.vaciar?`<span>Se ${l.length===1?'borra 1 imagen':'borran '+l.length+' imágenes'} para siempre.</span><button class="si" data-a="vaciar">Borrar para siempre</button><button data-a="novaciar">Cancelar</button>`:'<button data-a="prevaciar">Vaciar</button>'}</p>`:''}</section>`;
+}
+function verFicha(r){
+  const libres=abiertos().filter(p=>p.id===r.proyecto||dentro(p.id).length<cupo(p.id)),link=/^https?:\/\//.test(r.enlace||'');
+  const actual=pro(r.proyecto);if(actual&&!libres.includes(actual))libres.push(actual);
+  ficha.dataset.id=r.id;const i=S.lista.indexOf(r.id);
+  ficha.innerHTML=`<div class="ficha"><div class="media">${medio(r)}${tira(r)}</div><div><div class="fila entre"><div class="fila"><button data-a="pasa" data-x="${esc(S.lista[i-1])}" ${i>0?'':'disabled'}>Anterior</button><button data-a="pasa" data-x="${esc(S.lista[i+1])}" ${i>=0&&i<S.lista.length-1?'':'disabled'}>Siguiente</button></div><button data-a="x">Cerrar</button></div>
+  ${r.auto?`<p class="soft">La colocó Claude: ${esc(r.opinion?.razon)} Si está bien, pulsa Guardar.</p>`:''}<div><label for="f-as">Qué me llevo</label><select id="f-as">${[...new Set([r.aspecto,...aspectosDe(r.proyecto)])].map(a=>`<option ${a===r.aspecto?'selected':''}>${esc(a)}</option>`).join('')}</select></div>
+  <div><label for="f-uso">Qué haría con ella</label><textarea id="f-uso" maxlength="240">${esc(r.uso)}</textarea></div>
+  <div><label for="f-pro">Proyecto</label><select id="f-pro">${libres.map(p=>`<option value="${esc(p.id)}" ${p.id===r.proyecto?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select></div>
+  <div><label for="f-en">Autor o enlace</label><input id="f-en" maxlength="400" autocapitalize="off" value="${esc(r.enlace)}">${link?`<a href="${esc(r.enlace)}" target="_blank" rel="noopener">Abrir el original</a>`:''}</div>
+  ${r.razon?`<p class="soft">${esc(r.razon)}</p>`:''}${r.estado==='resto'?'<button data-a="f-sube">Pasar a lo necesario</button>':resto(r.proyecto).length?'<button data-a="f-baja">Pasar al resto</button>':''}
+  <div class="paleta">${(r.colores||[]).map(c=>`<i style="background:${color(c)}"></i>`).join('')}</div>
+  <div class="final"><button data-a="f-fuera">Fuera</button><button class="si" data-a="f-guarda">Guardar</button></div></div></div>`;
+  if(!ficha.open)ficha.showModal();ficha.scrollTop=0;
+}
+
+/* ---------- recorte ---------- */
+const caja=()=>{const c=S.corte;return `<div class="rec" style="left:${c.x*100}%;top:${c.y*100}%;width:${c.w*100}%;height:${c.h*100}%">${['nw','ne','sw','se'].map(k=>`<button data-c="${k}" aria-label="Esquina del recorte"></button>`).join('')}</div>`};
+function ajusta(){const c=S.corte,e=$('.rec');if(e)Object.assign(e.style,{left:c.x*100+'%',top:c.y*100+'%',width:c.w*100+'%',height:c.h*100+'%'})}
+function mueve(k,dx,dy,o){
+  const m=.08,c={...o},lim=(z,a,b)=>Math.min(b,Math.max(a,z));
+  if(!k){c.x=lim(o.x+dx,0,1-o.w);c.y=lim(o.y+dy,0,1-o.h)}
+  else{if(k[1]==='w'){c.x=lim(o.x+dx,0,o.x+o.w-m);c.w=o.x+o.w-c.x}else c.w=lim(o.w+dx,m,1-o.x);if(k[0]==='n'){c.y=lim(o.y+dy,0,o.y+o.h-m);c.h=o.y+o.h-c.y}else c.h=lim(o.h+dy,m,1-o.y)}
+  S.corte=c;ajusta();
+}
+v.addEventListener('pointerdown',e=>{const r=e.target.closest('.rec');if(!r)return;e.preventDefault();const k=e.target.dataset.c||'',o={...S.corte},b=r.parentElement.getBoundingClientRect(),x=e.clientX,y=e.clientY;r.setPointerCapture(e.pointerId);
+  const mv=q=>mueve(k,(q.clientX-x)/b.width,(q.clientY-y)/b.height,o),fin=()=>{r.removeEventListener('pointermove',mv);r.removeEventListener('pointerup',fin);r.removeEventListener('pointercancel',fin)};
+  r.addEventListener('pointermove',mv);r.addEventListener('pointerup',fin);r.addEventListener('pointercancel',fin)});
+v.addEventListener('keydown',e=>{const k=e.target.dataset?.c,d={ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,-.02],ArrowDown:[0,.02]}[e.key];if(k&&d&&S.corte){e.preventDefault();mueve(k,...d,{...S.corte})}});
+
+/* ---------- copia ---------- */
+const base64=b=>new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
+async function original(id){const q=await fetch(url(id));if(!q.ok)throw 0;return q.blob()}
+async function bajaCopia(){
+  const l=S.refs.filter(r=>r.img),sal=[];let mal=0;
+  for(const [i,r] of l.entries()){red(`Preparando ${i+1} de ${l.length}…`);try{const {antes,video,mas,...d}=cuerpo(r);sal.push({id:r.id,datos:d,foto:await base64(await original(r.img))})}catch{mal++}}
+  red('');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'criterio',version:1,fecha:Date.now(),proyectos:S.pros,refs:sal})]));a.download='criterio-mis-imagenes.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
+  aviso(mal?`Copia hecha, pero faltan ${mal} que no se han podido leer.`:`Copia hecha: ${plural(sal.length,'imagen','imágenes')}.`);
+}
+async function cargar(f){
+  if(!db||!assets||!S.listo.refs||!S.listo.pros)return aviso('Espera a que cargue la app y prueba otra vez.');
+  let c;try{c=JSON.parse(await f.text())}catch{}
+  if(c?.app!=='criterio'||!Array.isArray(c.refs)||!Array.isArray(c.proyectos))return aviso('Ese archivo no es una copia de Criterio.');
+  let bien=0,ya=0,mal=0;
+  for(const {id,...d} of c.proyectos)try{const q=pro(id);if(!q)await db.doc('proyectos/'+id).set(d);else if(!q.busca&&d.busca)await db.doc('proyectos/'+id).update({busca:d.busca})}catch{mal++}
+  for(const [i,r] of c.refs.entries()){
+    if(S.refs.some(x=>x.id===r.id)){ya++;continue}
+    red(`Cargando ${i+1} de ${c.refs.length}…`);
+    try{const b=new Blob([Uint8Array.from(atob(r.foto),z=>z.charCodeAt(0))],{type:'image/jpeg'});const u=await assets.upload(b);await db.doc('refs/'+r.id).set({...r.datos,img:u.id});bien++}catch{mal++}
+  }
+  red('');aviso([plural(bien,'imagen cargada.','imágenes cargadas.'),ya?`${ya} ya estaban.`:'',mal?`${mal} han fallado: vuelve a cargar el archivo.`:''].filter(Boolean).join(' '));
+}
+const conAviso=f=>f().catch(()=>{red('');aviso('No se ha podido descargar.')});
+
+/* ---------- acciones ---------- */
+
+const sacar=(r,t='Fuera.')=>guardar([[r,{estado:'fuera',salio:Date.now()}]],t);
+async function entrar(r,sale){
+  const b=S.borr[r.id],t=Date.now(),c=[];
+  if(sale)c.push([sale,{estado:'fuera',salio:t}]);
+  c.push([r,{estado:'dentro',proyecto:b.proyecto,aspecto:b.aspecto,uso:b.uso.trim(),enlace:(b.enlace??r.enlace??'').trim(),revisado:t,orden:t}]);
+  if(await guardar(c,`Dentro de ${pro(b.proyecto).nombre}.`)){S.ultimo=b.proyecto;delete S.borr[r.id];S.duelo=null;pinta()}
+}
+const A={
+  bp(x){const b=borr(primero());b.proyecto=b.proyecto===x?null:x;if(b.aspecto&&!aspectosDe(b.proyecto).includes(b.aspecto))b.aspecto=null;pinta()},
+  ba(x){const b=borr(primero());b.aspecto=b.aspecto===x?null:x;pinta()},
+  async fuera(){const r=primero();S.duelo=null;S.error='';if(await sacar(r))scrollTo(0,0)},
+  async queda(){const r=primero(),b=borr(r);
+    if(!b.proyecto||!b.aspecto||palabras(b.uso)<3){aviso(falta(b));if(b.proyecto&&b.aspecto)$('#uso').focus();return}
+    S.error='';if(dentro(b.proyecto).length>=cupo(b.proyecto)){S.duelo=r.id;pinta();scrollTo(0,0);return}
+    await entrar(r);scrollTo(0,0)},
+  async cambia(x){const s=S.refs.find(r=>r.id===x);if(s)await entrar(primero(),s);scrollTo(0,0)},
+  anade(){verAnade()},
+  async trae(){if(await traer($('#pega').value))ficha.close()},
+  insiste(){llama()},
+  async quitaenlace(x){const u=S.refs.find(r=>r.id===x);if(!u||u.estado!=='llegando')return;try{await db.doc('refs/'+x).delete();aviso('Enlace quitado.')}catch{aviso('No se ha podido quitar.')}},
+  prop(x){S.prop=x;S.ra='';pinta()}, ra(x){S.ra=x;pinta()},
+  async 'f-sube'(){const r=S.refs.find(q=>q.id===ficha.dataset.id);if(!r)return;if(dentro(r.proyecto).length>=cupo(r.proyecto))return aviso(`Lo necesario está lleno: ${cupo(r.proyecto)}. Pasa antes una al resto.`);const t=Date.now();if(await guardar([[r,{estado:'dentro',orden:t,revisado:t}]],'En lo necesario.'))ficha.close()},
+  async 'f-baja'(){const r=S.refs.find(q=>q.id===ficha.dataset.id);if(r&&await guardar([[r,{estado:'resto'}]],'En el resto.'))ficha.close()},
+  async visto(){const a=S.avisos[0];S.avisos=[];pinta();if(a)await db.doc('avisos/'+a.id).update({visto:true}).catch(()=>{})},
+  auto(){S.auto=!S.auto;pinta()},
+  elige(x){S.sel=x;S.error='';pinta()}, fp(x){S.fp=S.fp===x?'':x;pinta()}, fa(x){S.fa=S.fa===x?'':x;pinta()},
+  pasa(x){const r=S.refs.find(q=>q.id===x);if(r)verFicha(r)},
+  noduelo(){S.duelo=null;pinta()},
+  sigue(){guardar([[primero(),{revisado:Date.now()}]],'Sigue dentro.')},
+  corte(){S.corte={x:0,y:0,w:1,h:1};pinta()}, nocortar(){S.corte=null;pinta()},
+  async cortar(){const r=primero(),c=S.corte;if(c.w>.995&&c.h>.995)return A.nocortar();
+    red('Recortando…');
+    try{const i=new Image;i.src=url(r.img);await i.decode();const W=i.naturalWidth,H=i.naturalHeight,d=await preparar(i,c.x*W,c.y*H,c.w*W,c.h*H);S.corte=null;await guardar([[r,{...d,antes:[...(r.antes||[]),r.img]}]],'Recortada.')}catch{aviso('No se ha podido recortar.')}
+    red('');pinta()},
+  async original(){const r=primero();red('Un momento…');try{const i=new Image;i.src=url(r.antes[0]);await i.decode();const d=await preparar(i);await guardar([[r,{...d,antes:[]}]],'Imagen entera.')}catch{aviso('No se ha podido recuperar.')}red('');pinta()},
+  ver(x){const r=S.refs.find(q=>q.id===x);if(r)verFicha(r)},
+  sacar(x){sacar(S.refs.find(r=>r.id===x))},
+  async recupera(x){if(entrada().length>=ENTRADA)return aviso('Ya tienes 12 por decidir. Decide alguna antes.');await guardar([[S.refs.find(r=>r.id===x),{estado:'entrada',entro:Date.now()}]],'Vuelve a estar por decidir.')},
+  prevaciar(){S.vaciar=true;pinta()}, novaciar(){S.vaciar=false;pinta()},
+  async vaciar(){const l=fuera();S.vaciar=false;red('Borrando…');let mal=0;
+    for(const r of l)try{for(const a of [r.img,r.video,...(r.mas||[]),...(r.antes||[])])await assets.delete(a);await db.doc('refs/'+r.id).delete()}catch{mal++}
+    red('');$('#aviso').hidden=true;aviso(mal?`${mal} no se han podido borrar.`:'Vacío.')},
+  precerrar(){S.cerrar=true;pinta()}, nocerrar(){S.cerrar=false;pinta()},
+  async cerrar(x){S.cerrar=false;try{await db.doc('proyectos/'+x).update({cerrado:Date.now()});location.hash='proyectos'}catch{aviso('No se ha podido cerrar.')}},
+  async reabrir(x){if(abiertos().filter(p=>p.id!=='mirada').length>=ACTIVOS)return aviso(`Ya hay ${ACTIVOS} proyectos abiertos.`);try{await db.doc('proyectos/'+x).update({cerrado:0})}catch{aviso('No se ha podido reabrir.')}},
+  async salir(){await nube.sale();vEntrar()}, bajaCopia(){conAviso(bajaCopia)},
+  x(){ficha.close()},
+  async 'f-fuera'(){const r=S.refs.find(q=>q.id===ficha.dataset.id);if(r&&await sacar(r))ficha.close()},
+  async 'f-guarda'(){const r=S.refs.find(q=>q.id===ficha.dataset.id),uso=$('#f-uso').value.trim(),p=$('#f-pro').value;if(!r)return ficha.close();
+    if(palabras(uso)<3)return $('#f-uso').focus();
+    const t=Date.now();if(await guardar([[r,{auto:false,aspecto:$('#f-as').value,uso,proyecto:p,enlace:$('#f-en').value.trim(),revisado:t,...(p!==r.proyecto?{orden:t}:{})}]],'Guardado.'))ficha.close()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!ocupado)A[b.dataset.a]?.(b.dataset.x)});
+$('#aviso button').onclick=()=>{const d=deshacer;$('#aviso').hidden=true;deshacer=null;d?.().catch(()=>aviso('No se ha podido deshacer.'))};
+v.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#rejilla').innerHTML=rejilla();return}const k=e.target.dataset.b;if(k){if(k==='q')return;const b=borr(primero());b[k]=e.target.value;const f=$('#falta');if(f)f.textContent=falta(b)}});
+v.addEventListener('change',async e=>{if(e.target.id==='cargar'){const f=e.target.files[0];e.target.value='';if(f)cargar(f);return}
+  const p=e.target.dataset.p;if(p){try{await db.doc('proyectos/'+p).update({busca:e.target.value.trim()});aviso('Guardado.')}catch{aviso('No se ha podido guardar.')}}});
+v.addEventListener('focusout',()=>setTimeout(()=>{if(pendiente)pinta()},150));
+v.addEventListener('submit',async e=>{e.preventDefault();const n=$('#n-nombre').value.trim(),b=$('#n-busca').value.trim();if(!n||!b)return;try{const r=await db.collection('proyectos').add({nombre:n,busca:b,creado:Date.now(),orden:Date.now(),cerrado:0});document.activeElement?.blur();location.hash='p-'+r.id}catch{aviso('No se ha podido crear.')}});
+ficha.addEventListener('change',e=>{if(e.target.id!=='meter')return;const f=[...e.target.files];e.target.value='';ficha.close();if(f.length)meter(f)});
+addEventListener('paste',e=>{const tx=e.clipboardData?.getData('text')||'',en=e.target.closest?.('input,textarea');if(/^\s*https?:\/\//.test(tx)&&(!en||en.id==='pega')){e.preventDefault();if(en)en.value=tx;return void traer(tx).then(ok=>{if(ok&&ficha.open)ficha.close()})}const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();meter(f)}});
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('encima')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('encima')});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('encima');meter(e.dataTransfer.files)});
+ficha.addEventListener('click',e=>{if(e.target===ficha)ficha.close()});
+addEventListener('hashchange',()=>{S.vaciar=S.cerrar=false;S.prop=S.ra='';S.duelo=S.corte=null;S.error='';document.activeElement?.blur();pinta();scrollTo(0,0)});
+
+/* ---------- arranque ---------- */
+function vEntrar(m){
+  S.listo.refs=S.listo.pros=false;
+  v.innerHTML=`<form class="card entra" id="entra"><h1>Entrar</h1><p>Pega la clave de GitHub. Se queda solo en este aparato.</p>${m?`<p><b>${esc(m)}</b></p>`:''}<input type="text" name="username" autocomplete="username" value="criterio" hidden><input id="clave" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-label="Clave" placeholder="Clave" required><button class="si">Entrar</button></form>`;
+}
+v.addEventListener('submit',async e=>{if(e.target.id!=='entra')return;e.stopImmediatePropagation();e.preventDefault();const b=e.target.querySelector('button'),c=$('#clave').value.trim();if(!c)return;b.disabled=true;b.textContent='Comprobando…';
+  try{await nube.entra(c)}catch(x){return vEntrar(x instanceof Llave?'Esa clave no abre tus referencias. Revisa que esté entera y que sea la de «criterio-datos».':'No hay conexión. Prueba otra vez.')}
+  document.activeElement?.blur();v.innerHTML='<p class="soft">Abriendo tus referencias…</p>';abrir()},true);
+let oyendo=false;
+async function refresca(){try{await nube.refresca();if($('#red').textContent.startsWith('Sin conexión'))red('')}catch(e){if(e instanceof Llave)vEntrar('La clave ya no vale. Pega una nueva.');else red('Sin conexión. Sigo intentándolo.')}}
+async function abrir(){
+  db=nube.db;assets=nube.assets;
+  if(!oyendo){oyendo=true;
+    const oye=(col,k,m)=>db.collection(col).oye((l,ya)=>{S[m]=l;if(ya&&k)S.listo[k]=true;pinta()});
+    db.collection('avisos').oye(l=>{S.avisos=l.filter(a=>!a.visto).sort((a,b)=>b.fecha-a.fecha)});
+    oye('refs','refs','refs');oye('proyectos','pros','pros');
+    nube.alCambiar=n=>{if(n)red('Sin conexión: tus cambios se guardarán en cuanto vuelva.');else if(/^Sin conexión/.test($('#red').textContent))red('')};
+    nube.sinClave=()=>vEntrar('La clave ya no vale. Pega una nueva.');
+    let v0=0;setInterval(()=>{if(!document.hidden&&S.listo.refs&&Date.now()-v0>(llegando().length?12e3:9e4)){v0=Date.now();refresca()}},4000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.listo.refs)refresca()});
+  }
+  nube.guardado();await refresca();pinta();nube.envia();
+}
+(async()=>{
+  try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    if(!navigator.serviceWorker.controller)await new Promise(ok=>{navigator.serviceWorker.addEventListener('controllerchange',ok,{once:true});setTimeout(ok,3000)});
+    navigator.storage?.persist?.()}
+  catch{v.innerHTML='<h1>No se puede abrir aquí</h1><p>Abre la app en Safari, sin navegación privada.</p>';return}
+  await nube.abre()?abrir():vEntrar();
+})();
+}
+</script>
+</body>
+</html>
