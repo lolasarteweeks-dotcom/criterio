@@ -163,7 +163,7 @@ const nube=(()=>{
   let cola=pend();
   const guardaCola=()=>{try{localStorage.setItem(PEND,JSON.stringify(cola))}catch{}};
   async function gh(ruta,o={}){
-    const r=await fetch(API+ruta,{...o,cache:'no-store',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...o.headers,Authorization:'Bearer '+clave}});
+    const r=await fetch((API+ruta).replace(/\/$/,''),{...o,cache:'no-store',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...o.headers,Authorization:'Bearer '+clave}});
     if(r.status===401)throw new Llave('clave');return r;
   }
   const aplica=(d,l)=>{for(const o of l){if(o.cola!==undefined)continue;const c=d[o.col]||={};if(o.op==='set')c[o.id]=o.d;else if(o.op==='update'){if(c[o.id])Object.assign(c[o.id],o.d)}else delete c[o.id]}return d};
@@ -219,7 +219,7 @@ const nube=(()=>{
   return{db,assets,envia,alCambiar(){},sinClave(){},
     pide(texto=''){mete({cola:texto,id:'e'+azar()})},
     async abre(){const r=await(await caja()).match('/clave');clave=r?await r.text():'';if(!clave)return false;try{const g=await(await(await caja()).match('/datos'))?.json();if(g){base=g.base;sha=g.sha}}catch{}return true},
-    async entra(c){clave=c;await gh('').then(r=>{if(!r.ok)throw new Llave('permiso')});await(await caja()).put('/clave',new Response(c))},
+    async entra(c){clave=c;const r=await gh('');if([403,404].includes(r.status))throw new Llave('permiso');if(!r.ok)throw new Error(r.status);await(await caja()).put('/clave',new Response(c))},
     async sale(){clave=sha='';base={};cargado=false;const c=await caja();await c.delete('/clave');await c.delete('/datos');await caches.delete('criterio-img')},
     guardado(){if(sha){cargado=true;avisa()}},
     async refresca(){if(enviando||!clave)return;const antes=sha;await baja();if(!cargado||sha!==antes){cargado=true;avisa()}}
@@ -574,8 +574,8 @@ function vEntrar(m){
   S.listo.refs=S.listo.pros=false;
   v.innerHTML=`<form class="card entra" id="entra"><h1>Entrar</h1><p>Pega la clave de GitHub. Se queda solo en este aparato.</p>${m?`<p><b>${esc(m)}</b></p>`:''}<input type="text" name="username" autocomplete="username" value="criterio" hidden><input id="clave" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-label="Clave" placeholder="Clave" required><button class="si">Entrar</button></form>`;
 }
-v.addEventListener('submit',async e=>{if(e.target.id!=='entra')return;e.stopImmediatePropagation();e.preventDefault();const b=e.target.querySelector('button'),c=$('#clave').value.trim();if(!c)return;b.disabled=true;b.textContent='Comprobando…';
-  try{await nube.entra(c)}catch(x){return vEntrar(x instanceof Llave?'Esa clave no abre tus referencias. Revisa que esté entera y que sea la de «criterio-datos».':'No hay conexión. Prueba otra vez.')}
+v.addEventListener('submit',async e=>{if(e.target.id!=='entra')return;e.stopImmediatePropagation();e.preventDefault();const b=e.target.querySelector('button'),t=$('#clave').value.replace(/\s/g,''),c=(t.match(/(github_pat|ghp)_\w+/)||[t])[0];if(!c)return;b.disabled=true;b.textContent='Comprobando…';
+  try{await nube.entra(c)}catch(x){return vEntrar(x instanceof Llave?x.message==='permiso'?'La clave es buena, pero no tiene permiso para «criterio-datos». Elige ese repositorio al crearla.':'GitHub no reconoce esa clave. Cópiala entera otra vez.':'No hay conexión. Prueba otra vez.')}
   document.activeElement?.blur();v.innerHTML='<p class="soft">Abriendo tus referencias…</p>';abrir()},true);
 let oyendo=false;
 async function refresca(){try{await nube.refresca();if($('#red').textContent.startsWith('Sin conexión'))red('')}catch(e){if(e instanceof Llave)vEntrar('La clave ya no vale. Pega una nueva.');else red('Sin conexión. Sigo intentándolo.')}}
