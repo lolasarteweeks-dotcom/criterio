@@ -164,7 +164,8 @@ const nube=(()=>{
   const guardaCola=()=>{try{localStorage.setItem(PEND,JSON.stringify(cola))}catch{}};
   async function gh(ruta,o={}){
     const r=await fetch((API+ruta).replace(/\/$/,''),{...o,cache:'no-store',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...o.headers,Authorization:'Bearer '+clave}});
-    if(r.status===401)throw new Llave('clave');return r;
+    if(r.status===401)throw new Llave('clave');
+    if(r.status===403&&o.method&&r.headers.get('x-ratelimit-remaining')!=='0')throw new Llave('escribir');return r;
   }
   const aplica=(d,l)=>{for(const o of l){if(o.cola!==undefined)continue;const c=d[o.col]||={};if(o.op==='set')c[o.id]=o.d;else if(o.op==='update'){if(c[o.id])Object.assign(c[o.id],o.d)}else delete c[o.id]}return d};
   const copia=x=>JSON.parse(JSON.stringify(x));
@@ -199,7 +200,7 @@ const nube=(()=>{
         }
       }
       nube.alCambiar(0);
-    }catch(e){if(e instanceof Llave)nube.sinClave();else{nube.alCambiar(cola.length);espera=setTimeout(envia,15000)}}
+    }catch(e){if(e.message==='escribir'){nube.soloVer();espera=setTimeout(envia,60000)}else if(e instanceof Llave)nube.sinClave();else{nube.alCambiar(cola.length);espera=setTimeout(envia,15000)}}
     finally{enviando=false}
   }
   const mete=o=>{cola.push({...o,n:azar()});guardaCola();avisa();setTimeout(envia,50)};
@@ -216,7 +217,7 @@ const nube=(()=>{
     async delete(id){if(!/^(img|vid)\/[\w.-]+$/.test(id||''))return;const r=await gh('contents/'+id);if(r.status===404)return;if(!r.ok)throw new Error(r.status);
       const q=await gh('contents/'+id,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Criterio',sha:(await r.json()).sha})});if(!q.ok&&q.status!==404)throw new Error(q.status)}
   };
-  return{db,assets,envia,alCambiar(){},sinClave(){},
+  return{db,assets,envia,alCambiar(){},sinClave(){},soloVer(){},
     pide(texto=''){mete({cola:texto,id:'e'+azar()})},
     async abre(){const r=await(await caja()).match('/clave');clave=r?await r.text():'';if(!clave)return false;try{const g=await(await(await caja()).match('/datos'))?.json();if(g){base=g.base;sha=g.sha}}catch{}return true},
     async entra(c){clave=c;const r=await gh('');if([403,404].includes(r.status))throw new Llave('permiso');if(!r.ok)throw new Error(r.status);await(await caja()).put('/clave',new Response(c))},
@@ -585,7 +586,8 @@ async function abrir(){
     const oye=(col,k,m)=>db.collection(col).oye((l,ya)=>{S[m]=l;if(ya&&k)S.listo[k]=true;pinta()});
     db.collection('avisos').oye(l=>{S.avisos=l.filter(a=>!a.visto).sort((a,b)=>b.fecha-a.fecha)});
     oye('refs','refs','refs');oye('proyectos','pros','pros');
-    nube.alCambiar=n=>{if(n)red('Sin conexión: tus cambios se guardarán en cuanto vuelva.');else if(/^Sin conexión/.test($('#red').textContent))red('')};
+    nube.alCambiar=n=>{if(n)red('Sin conexión: tus cambios se guardarán en cuanto vuelva.');else if(/^(Sin conexión|Tu clave)/.test($('#red').textContent))red('')};
+    nube.soloVer=()=>red('Tu clave deja ver, pero no guardar. En GitHub, pon «Contents» en «Read and write».');
     nube.sinClave=()=>vEntrar('La clave ya no vale. Pega una nueva.');
     let v0=0;setInterval(()=>{if(!document.hidden&&S.listo.refs&&Date.now()-v0>(llegando().length?12e3:9e4)){v0=Date.now();refresca()}},4000);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.listo.refs)refresca()});
