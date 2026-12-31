@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Armario</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffffff">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';style-src 'unsafe-inline';img-src 'self' blob: data:;connect-src 'self' https://api.github.com;base-uri 'none';form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#111;--soft:#6b6b6b;--line:#e2e2e2;--field:#f3f3f3;--pad:clamp(16px,4vw,48px)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}h1,h2,h3,b{font-weight:600}
+h1{font-size:clamp(30px,4.4vw,44px);letter-spacing:-.025em;line-height:1.08;text-wrap:balance}h2{font-size:20px;letter-spacing:-.015em}
+button,input,select{font:inherit;color:inherit}img{display:block}a{color:inherit;text-underline-offset:4px}
+button,.boton{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:22px;background:var(--bg);padding:0 18px;font-weight:500;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.si{background:var(--ink)!important;color:var(--bg);border-color:var(--ink)}
+.txt{border:0;background:none;padding:0 4px;text-decoration:underline;text-underline-offset:4px}
+button:disabled{opacity:.4;cursor:default}
+input,select{width:100%;font-size:16px;border:0;border-radius:12px;background:var(--field);padding:11px 14px;min-height:46px}
+:focus-visible{outline:3px solid #8e8e93;outline-offset:2px}
+[hidden]{display:none!important}
+.soft{color:var(--soft)}small{font-size:14px;line-height:1.35}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.entre{justify-content:space-between}
+header{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;align-items:center;gap:20px;padding:calc(10px + env(safe-area-inset-top,0px)) var(--pad) 10px}
+header .marca{font-size:20px;font-weight:600;letter-spacing:-.02em;text-decoration:none;flex:1}
+nav{display:flex;gap:4px}nav a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;text-decoration:none;color:var(--soft);font-weight:500}
+nav a[aria-current=page]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
+main{padding:clamp(12px,2vw,28px) var(--pad) 72px;max-width:1240px;margin:auto}
+#red{padding:10px var(--pad);background:var(--ink);color:var(--bg);text-align:center}
+.cabeza{display:grid;gap:6px;margin-bottom:20px}.cabeza.fila{display:flex;flex-wrap:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 calc(-1*var(--pad)) 18px;padding:3px var(--pad);scrollbar-width:none}
+.chips button{flex:none;padding:0 15px}.chips.junta{flex-wrap:wrap;margin:0;padding:0}
+[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.look{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:start;gap:8px;align-content:start;border:0;border-radius:0;padding:0;min-height:0;text-align:start;font-weight:400;width:100%}
+.look .foto{aspect-ratio:3/4;width:100%;background:var(--field);overflow:hidden}.look .foto>img{width:100%;height:100%;object-fit:cover}
+.ropa{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 10px}
+.pieza .foto{aspect-ratio:1;background:none}.pieza .foto>img{object-fit:contain!important;padding:6px}
+.nada{border-top:1px solid var(--line);padding:32px 0;display:grid;gap:14px;justify-items:start;max-width:46ch}
+.sec{margin-top:44px;display:grid;gap:16px}
+.rep li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+.rep .mini{width:56px;height:64px;background:var(--field);object-fit:contain;display:grid;place-items:center;font-size:20px;color:var(--soft)}
+.rep .cuanto{font-variant-numeric:tabular-nums;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.est{font-size:14px;font-weight:500}.est.falta{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(960px,calc(100vw - 32px));max-width:none;max-height:92dvh;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.ficha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ficha>img{width:100%;max-height:92dvh;object-fit:contain;background:var(--field)}
+.ficha>div{padding:20px;display:grid;gap:16px;align-content:start}
+.campo{display:grid;gap:6px}.campo>b{font-weight:500}
+.mesa{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.lienzo{position:relative;aspect-ratio:4/5;border:1px solid var(--line);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;container-type:inline-size}
+.lienzo img{position:absolute;-webkit-user-drag:none;pointer-events:none}.lienzo .p{position:absolute;border:0;border-radius:0;padding:0;min-height:0;background:none;cursor:grab;touch-action:none;display:block}
+.lienzo .p img{position:static;width:100%}.lienzo .p[aria-pressed=true]{outline:1.5px solid var(--ink);outline-offset:2px}
+.mira{display:block;position:relative;aspect-ratio:3/4;overflow:hidden;width:100%}.mira img{position:absolute}
+.cajon{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.cajon button{padding:4px;border-radius:0;aspect-ratio:1;min-height:0}.cajon img{width:100%;height:100%;object-fit:contain}
+.guia{display:flex;gap:12px;align-items:center}.guia img{width:72px;height:96px;object-fit:cover}
+#aviso{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:26px;padding:4px 20px;display:flex;gap:14px;align-items:center;min-height:48px;width:max-content;max-width:calc(100vw - 32px);z-index:9;font-size:15px}
+.entra{max-width:480px;margin:8vh auto;display:grid;gap:16px}
+.mete{position:relative;overflow:hidden}.mete input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer;padding:0}
+@media(max-width:760px){
+ nav{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom,0px);z-index:5}
+ nav a{flex:1;min-height:54px;padding:0;font-size:14px}nav a[aria-current=page]{box-shadow:inset 0 2px var(--ink)}
+ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}#aviso{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+ .ficha,.mesa{grid-template-columns:minmax(0,1fr)}.ficha>img{max-height:40dvh}
+ dialog{width:100vw;margin:auto 0 0}
+ .tres.hoy{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-inline:calc(-1*var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad);scrollbar-width:none}.tres.hoy>*{flex:0 0 74%;scroll-snap-align:start}
+ .tres.dos{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}
+ .ropa{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .lienzo{max-height:62dvh;margin-inline:auto;width:min(100%,49.6dvh)}
+}
+</style>
+</head>
+<body>
+<header><a class="marca" href="#hoy">Armario</a>
+<nav aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#ropa">Mi ropa</a><a href="#outfits">Outfits</a><a href="#repite">Qué me falta</a></nav></header>
+<p id="red" role="status" hidden></p>
+<main id="v"><p class="soft">Abriendo tu armario…</p></main>
+<dialog id="ficha" aria-label="Ficha"></dialog>
+<div id="aviso" role="status" hidden><span></span><button class="txt" hidden>Deshacer</button></div>
+<script type="module">
+/* Armario. La inspiración es la carpeta «Outfits» de Criterio (datos.json) y aquí solo se lee.
+   Lo de aquí se guarda en el mismo repositorio privado, en armario/datos.json y armario/ropa/.
+   La clave es la que ya se puso en Criterio y no sale del navegador. No usa IA: el fondo se quita en el propio aparato. */
+const LOCAL=location.hostname==='localhost',API=(LOCAL?location.origin+'/api':'https://api.github.com')+'/repos/'+(LOCAL?'prueba':location.hostname.split('.')[0])+'/criterio-datos/';
+const TIPOS={Arriba:['camiseta','top','camisa','jersey','sudadera','chaleco'],Abajo:['vaquero','vaquero ancho','pantalón','pantalón ancho','chándal','falda corta','falda larga','short'],Entero:['vestido','mono'],Abrigo:['chaqueta','cazadora de cuero','blazer','abrigo','gabardina','plumas'],Zapatos:['zapatilla','bota','botín','tacón','sandalia','mocasín','bailarina'],Complementos:['bolso','cinturón','gafas','gorra','pañuelo','joya','medias','corbata']};
+const COLORES={negro:'#151515',gris:'#8a8a8a',blanco:'#fafafa',beige:'#d8c6a8',marrón:'#6d4a32',azul:'#3f5f8f',verde:'#5b7350',rojo:'#b3262c',rosa:'#e2a3b5',morado:'#73508c',amarillo:'#e3c34b',naranja:'#d9762f',estampado:'repeating-linear-gradient(45deg,#111 0 3px,#fff 3px 6px)'};
+const PRIMOS=[['vaquero','vaquero ancho'],['pantalón','pantalón ancho'],['bota','botín'],['chaqueta','blazer','cazadora de cuero'],['abrigo','gabardina'],['camiseta','top'],['jersey','sudadera'],['mocasín','bailarina']];
+const SITIO={Arriba:[24,4,46],Abajo:[26,38,42],Entero:[24,8,50],Abrigo:[4,3,52],Zapatos:[58,76,30],Complementos:[68,34,26]};
+const catDe=t=>Object.keys(TIPOS).find(c=>TIPOS[c].includes(t))||'Complementos';
+const $=s=>document.querySelector(s),v=$('#v'),ficha=$('#ficha');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const azar=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const copia=x=>JSON.parse(JSON.stringify(x)),may=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const lsG=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},lsP=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch{}};
+const num=(x,a,b,d)=>Number.isFinite(+x)?Math.min(b,Math.max(a,+x)):d;
+
+/* ---------- datos ---------- */
+class Llave extends Error{}
+const caja=()=>caches.open('criterio-clave');
+let clave='',sha='',base={},cola=lsG('armario-pendiente',[]),enviando=false,espera=0,refs=[],listo=false;
+const aplica=(d,l)=>{for(const o of l){const c=d[o.col]||={};if(o.d===null)delete c[o.id];else c[o.id]=o.d}return d};
+let D={ropa:{},looks:{},lleva:{},dias:{}};
+const rehace=()=>{D={ropa:{},looks:{},lleva:{},dias:{},...aplica(copia(base),cola)}};
+const red=t=>{const r=$('#red');r.textContent=t;r.hidden=!t};
+async function gh(ruta,o={}){
+  const r=await fetch(API+ruta,{...o,cache:'no-store',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...o.headers,Authorization:'Bearer '+clave}});
+  if(r.status===401)throw new Llave('clave');if(r.status===403&&o.method&&r.headers.get('x-ratelimit-remaining')!=='0')throw new Llave('escribir');return r}
+const b64=b=>new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]||'');f.onerror=no;f.readAsDataURL(b)});
+async function lee(ruta){
+  const r=await gh('contents/'+ruta);if(r.status===404)return{sha:'',d:{}};if(!r.ok)throw new Error(r.status);
+  const j=await r.json();let t=j.content;if(!t){const q=await gh('git/blobs/'+j.sha);if(!q.ok)throw new Error(q.status);t=(await q.json()).content}
+  return{sha:j.sha,d:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0))))}}
+const pon=async(ruta,blob,s)=>gh('contents/'+ruta,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Armario',content:await b64(blob),...(s?{sha:s}:{})})});
+async function subeFoto(n,b){for(let i=0;;i++){const r=await pon('armario/ropa/'+n,b);if(r.ok)break;if(r.status!==409||i>5)throw new Error(r.status);await new Promise(z=>setTimeout(z,400+Math.random()*900))}
+  try{await(await caches.open('armario-ropa')).put(new URL('f/ropa/'+n,location.href),new Response(b,{headers:{'Content-Type':'image/png'}}))}catch{}}
+async function envia(){
+  if(enviando||!cola.length||!clave)return;enviando=true;clearTimeout(espera);
+  try{for(let i=0;cola.length;i++){
+      const lote=cola.slice(),a=await lee('armario/datos.json'),d=aplica(copia(a.d),lote),r=await pon('armario/datos.json',new Blob([JSON.stringify(d,null,1)]),a.sha);
+      if(r.ok){base=d;sha=(await r.json()).content.sha;const n=new Set(lote.map(o=>o.n));cola=cola.filter(o=>!n.has(o.n));lsP('armario-pendiente',cola);recuerda();i=-1;continue}
+      if(![409,422].includes(r.status)||i>5)throw new Error(r.status);await new Promise(z=>setTimeout(z,300+Math.random()*900))}
+    red('')}
+  catch(e){if(e.message==='escribir')red('Tu clave deja ver, pero no guardar. En GitHub, pon «Contents» en «Read and write».');else if(e instanceof Llave)return vEntrar('La clave ya no vale. Pega una nueva.');else red('Sin conexión: se guardará en cuanto vuelva.');espera=setTimeout(envia,15000)}
+  finally{enviando=false}}
+const pon1=(col,id,d)=>{cola.push({col,id,d:d===null?null:copia(d),n:azar()});lsP('armario-pendiente',cola);rehace();setTimeout(envia,50)};
+const recuerda=async()=>{try{await(await caja()).put('/armario',new Response(JSON.stringify({sha,base,refs})))}catch{}};
+async function baja(){
+  const [a,c]=await Promise.all([lee('armario/datos.json'),lee('datos.json')]);
+  if(!c.sha){const q=await gh('contents/README.md');if(q.status===404)throw new Llave('permiso')}
+  if(!enviando){base=a.d;sha=a.sha}
+  refs=Object.entries(c.d.refs||{}).filter(([,r])=>r.proyecto==='outfits'&&['dentro','resto'].includes(r.estado)&&r.img).map(([id,r])=>({id,img:r.img,aspecto:r.aspecto||'',uso:r.uso||'',enlace:r.enlace||'',estado:r.estado,prendas:Array.isArray(r.prendas)?r.prendas:null}));
+  rehace();listo=true;recuerda()}
+
+/* ---------- comparar ---------- */
+const imgI=r=>/^img\/[\w.-]+$/.test(r.img)?'f/'+r.img:'',imgR=p=>/^[\w.-]+$/.test(p?.img||'')?'f/ropa/'+p.img:'';
+const mia=()=>Object.entries(D.ropa).filter(([,p])=>!p.fuera).map(([id,p])=>({id,...p})).sort((a,b)=>b.fecha-a.fecha);
+const looks=()=>Object.entries(D.looks).filter(([,l])=>!l.fuera).map(([id,l])=>({id,...l})).sort((a,b)=>b.fecha-a.fecha);
+const lleva=r=>(D.lleva[r.id]||r.prendas||[]).map(x=>{const[t,c]=String(x).split('|');return{t:t.trim().toLowerCase(),c:(c||'').trim().toLowerCase()}}).filter(x=>x.t);
+// 2: la tienes · 1: tienes algo parecido · 0: te falta
+function busca(x,ropa){let m={n:0,p:null};for(const p of ropa){const n=p.tipo===x.t?(!x.c||p.color===x.c?2:1):p.color===x.c&&PRIMOS.some(g=>g.includes(p.tipo)&&g.includes(x.t))?1:0;if(n>m.n)m={n,p};if(n===2)break}return m}
+const cubre=(r,ropa)=>{const l=lleva(r);return l.length?l.reduce((s,x)=>s+busca(x,ropa).n/2,0)/l.length:null};
+const ESTADO=['Te falta','Tienes algo parecido','Ya lo tienes'];
+const FEM=/^(camiseta|camisa|sudadera|falda|chaqueta|cazadora|gabardina|zapatilla|bota|sandalia|bailarina|gorra|joya|gafas|medias|corbata)/;
+const conc=(t,c)=>{const pl=/^(gafas|medias)$/.test(t);if(FEM.test(t))c=c.replace(/^(negr|blanc|roj|morad|amarill|estampad)o$/,'$1a');return pl&&!/^(beige|rosa|naranja)$/.test(c)?c.replace(/([ae])$/,'$1s').replace(/marrón$/,'marrones').replace(/(gris|azul)$/,'$1es'):c};
+const nom=x=>may(x.t)+(x.c?' '+conc(x.t,x.c):'');
+const enlaceOk=u=>/^https:\/\//.test(u)?u:'';
+
+/* ---------- vistas ---------- */
+const S={filtro:'',cat:'',elegidos:[],mesa:null,sel:'',ver:'falta',lista:[],conf:''};
+const aviso=(t,f)=>{const a=$('#aviso');a.firstChild.textContent=t;const b=a.lastChild;b.hidden=!f;b.onclick=()=>{a.hidden=true;f?.()};a.hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.hidden=true,f?7000:3500)};
+const mira=(l,al)=>`<span class="mira" role="img" aria-label="${esc(al)}">${(l.piezas||[]).map(p=>`<img alt="" src="${esc(imgR(D.ropa[p.id]))}" style="left:${num(p.x,-60,100,0)}%;top:${num(p.y,-60,100,0)*.9375+3}%;width:${num(p.w,8,120,40)}%">`).join('')}</span>`;
+const pieLook=r=>{const c=cubre(r,mia());return c===null?esc(r.aspecto):c===1?'Lo tienes todo':(n=>n?`Te falta${n>1?'n':''} ${n}`:'Con cosas parecidas')(lleva(r).filter(x=>!busca(x,mia()).n).length)};
+const tarjeta=r=>`<button class="look" data-a="abre" data-x="${esc(r.id)}"><span class="foto"><img src="${esc(imgI(r))}" alt="Outfit de inspiración" loading="lazy"></span><small>${pieLook(r)}</small></button>`;
+const tLook=l=>`<button class="look" data-a="mesa" data-x="${esc(l.id)}"><span class="foto" style="background:none;border:1px solid var(--line)">${mira(l,l.nombre)}</span><small>${esc(l.nombre)}</small></button>`;
+function elige(){
+  const vistos=lsG('armario-vistos',[]),ropa=mia();let l=refs.filter(r=>!S.filtro||r.aspecto===S.filtro);
+  const nuevos=l.filter(r=>!vistos.includes(r.id));if(nuevos.length>=3)l=nuevos;
+  // primero lo elegido en Criterio y lo que más se puede hacer con su ropa; con azar, para que vaya rotando
+  S.elegidos=l.map(r=>[r.id,Math.random()+(r.estado==='dentro'?.7:0)+(cubre(r,ropa)??0)*1.5]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+  lsP('armario-vistos',[...vistos.filter(x=>!S.elegidos.includes(x)),...S.elegidos].slice(-Math.max(0,Math.min(120,refs.length-3))))}
+function vHoy(){
+  if(!S.elegidos.length&&refs.length)elige();
+  const as=[...new Set(refs.map(r=>r.aspecto).filter(Boolean))],el=S.elegidos.map(i=>refs.find(r=>r.id===i)).filter(Boolean),lk=looks().slice(0,4);
+  return`<div class="cabeza"><h1>¿Qué me pongo?</h1>${refs.length?'<p class="soft">Tres ideas de tus guardados. Si no te sirven, pide otras.</p>':''}</div>
+  ${refs.length?`<div class="chips"><button data-a="filtro" data-x="" aria-pressed="${!S.filtro}">Todo</button>${as.map(a=>`<button data-a="filtro" data-x="${esc(a)}" aria-pressed="${S.filtro===a}">${esc(a)}</button>`).join('')}</div>
+  <div class="tres hoy">${el.map(tarjeta).join('')}</div><div class="fila" style="margin-top:18px"><button class="si" data-a="otros">Otras tres</button></div>`
+  :'<div class="nada"><p>Aquí saldrán tus outfits guardados en Criterio, de tres en tres. Todavía no hay ninguno en la carpeta «Outfits».</p><a class="boton" href="../">Abrir Criterio</a></div>'}
+  ${lk.length?`<section class="sec"><h2>Los que ya has montado</h2><div class="tres dos">${lk.map(tLook).join('')}</div></section>`:''}`}
+function vRopa(){
+  const l=mia(),cs=Object.keys(TIPOS).filter(c=>l.some(p=>catDe(p.tipo)===c)),ver=l.filter(p=>!S.cat||catDe(p.tipo)===S.cat);
+  return`<div class="cabeza fila entre"><h1>Mi ropa</h1><label class="boton si mete">Añadir fotos<input type="file" accept="image/*" multiple id="fotos"></label></div>
+  ${l.length?`<div class="chips"><button data-a="cat" data-x="" aria-pressed="${!S.cat}">Todo ${l.length}</button>${cs.map(c=>`<button data-a="cat" data-x="${c}" aria-pressed="${S.cat===c}">${c}</button>`).join('')}</div>
+  <div class="ropa">${ver.map(p=>`<button class="look pieza" data-a="prenda" data-x="${esc(p.id)}"><span class="foto"><img src="${esc(imgR(p))}" alt="${esc(nom({t:p.tipo,c:p.color}))}" loading="lazy"></span><small>${esc(nom({t:p.tipo,c:p.color}))}</small></button>`).join('')}</div>`
+  :'<div class="nada"><p>Empieza por las diez prendas que más te pones. Haz la foto sobre la cama o en una percha, con el fondo liso, y el fondo se quita solo.</p></div>'}`}
+function vOutfits(){const l=looks();return`<div class="cabeza fila entre"><h1>Outfits</h1><button class="si" data-a="nuevo">Montar uno</button></div>
+  ${l.length?`<div class="tres dos">${l.map(tLook).join('')}</div>`:'<div class="nada"><p>Aquí se quedan los outfits que montes con tu ropa.</p></div>'}`}
+function cuenta(){
+  const ropa=mia(),m=new Map,con=refs.filter(r=>lleva(r).length);
+  for(const r of con){const vistos=new Set;const faltan=[...new Set(lleva(r).filter(x=>!busca(x,ropa).n).map(x=>x.t+'|'+x.c))];
+    for(const x of lleva(r)){const k=x.t+'|'+x.c;if(vistos.has(k))continue;vistos.add(k);const o=m.get(k)||{x,k,n:0,solo:0,...{m:busca(x,ropa)}};o.n++;if(faltan.length===1&&faltan[0]===k)o.solo++;m.set(k,o)}}
+  return{con,l:[...m.values()].sort((a,b)=>b.n-a.n||b.solo-a.solo)}}
+function vRepite(){
+  const{con,l}=cuenta(),f=l.filter(o=>o.m.n<2&&o.n>1),t=l.filter(o=>o.m.n===2),ver=S.ver==='falta'?f:t,sin=refs.length-con.length;
+  return`<div class="cabeza"><h1>Qué me falta</h1><p class="soft">Lo que más se repite en tus outfits guardados, comparado con tu ropa.</p></div>
+  ${con.length?`<div class="chips"><button data-a="ver" data-x="falta" aria-pressed="${S.ver==='falta'}">No lo tengo ${f.length}</button><button data-a="ver" data-x="tengo" aria-pressed="${S.ver==='tengo'}">Lo tengo ${t.length}</button></div>
+  ${!mia().length?'<p style="margin-bottom:16px"><b>Aún no has añadido ropa, así que de momento sale todo como que te falta.</b></p>':''}
+  <ul class="rep">${ver.slice(0,20).map(o=>`<li>${o.m.p?`<img class="mini" src="${esc(imgR(o.m.p))}" alt="">`:`<span class="mini" style="background:${COLORES[o.x.c]||'var(--field)'};border:1px solid var(--line)"></span>`}
+   <span><b>${esc(nom(o.x))}</b><br><span class="est ${o.m.n?'':'falta'}">${ESTADO[o.m.n]}</span>${o.solo?`<br><small class="soft">Es lo único que te falta para ${o.solo} outfit${o.solo>1?'s':''}</small>`:''}</span>
+   <button class="txt" data-a="conesto" data-x="${esc(o.k)}" aria-label="Ver los ${o.n} outfits con ${esc(nom(o.x))}"><span class="cuanto">${o.n}</span></button></li>`).join('')||'<li style="display:block">Nada por aquí.</li>'}</ul>
+  <p class="soft" style="margin-top:16px"><small>El número es en cuántos outfits sale, de ${con.length} mirados. Tócalo para verlos.${sin?` ${sin>1?`Quedan ${sin}`:'Queda 1'} por mirar.`:''}</small></p>`
+  :`<div class="nada"><p>${refs.length?'Tus outfits guardados todavía no dicen qué prendas llevan. Abre uno y márcalas, y aquí se irán sumando.':'Cuando haya outfits en la carpeta «Outfits» de Criterio, aquí verás qué prendas se repiten y cuáles ya tienes.'}</p></div>`}`}
+function vMesa(){
+  const m=S.mesa,g=refs.find(r=>r.id===m.ref),ropa=mia(),cs=Object.keys(TIPOS).filter(c=>ropa.some(p=>catDe(p.tipo)===c)),c=cs.includes(S.mc)?S.mc:cs[0],s=m.piezas.find(p=>p.id===S.sel);
+  return`<div class="mesa"><div><div class="lienzo" id="lienzo">${m.piezas.map(p=>`<button class="p" data-p="${esc(p.id)}" aria-pressed="${p.id===S.sel}" aria-label="${esc(nom({t:D.ropa[p.id]?.tipo||'prenda',c:D.ropa[p.id]?.color}))}" style="left:${num(p.x,-60,100,0)}%;top:${num(p.y,-60,100,0)}%;width:${num(p.w,8,120,40)}%"><img alt="" src="${esc(imgR(D.ropa[p.id]))}"></button>`).join('')}</div>
+  <div class="fila" style="margin-top:12px">${s?'<button data-a="talla" data-x="1.12" aria-label="Más grande">+</button><button data-a="talla" data-x="0.89" aria-label="Más pequeña">−</button><button data-a="frente">Al frente</button><button data-a="fueraP">Quitar</button>':'<small class="soft">Toca una prenda para moverla o cambiar su tamaño.</small>'}</div></div>
+  <div style="display:grid;gap:18px">${g?`<div class="guia"><img src="${esc(imgI(g))}" alt="Inspiración"><small class="soft">${lleva(g).filter(x=>!busca(x,ropa).n).map(x=>'Te falta: '+esc(nom(x).toLowerCase())).join('<br>')||'Tu versión con lo que tienes.'}</small></div>`:''}
+  ${ropa.length?`<div class="chips junta">${cs.map(x=>`<button data-a="mc" data-x="${x}" aria-pressed="${x===c}">${x}</button>`).join('')}</div><div class="cajon">${ropa.filter(p=>catDe(p.tipo)===c).map(p=>`<button data-a="pone" data-x="${esc(p.id)}" aria-pressed="${m.piezas.some(q=>q.id===p.id)}" aria-label="${esc(nom({t:p.tipo,c:p.color}))}" style="background:none"><img alt="" src="${esc(imgR(p))}"></button>`).join('')}</div>`:'<p>Primero añade alguna prenda en «Mi ropa».</p>'}
+  <label class="campo"><b>Nombre</b><input id="m-nom" value="${esc(m.nombre)}" maxlength="60"></label>
+  <div class="fila"><button class="si" data-a="guardaMesa" ${m.piezas.length?'':'disabled'}>Guardar</button><button class="txt" data-a="dejaMesa">Salir sin guardar</button>${m.id?'<button class="txt" data-a="quitaLook">Quitar outfit</button>':''}</div></div></div>`}
+function pinta(){
+  if(!listo)return;const h=location.hash.slice(1)||'hoy',k=S.mesa?'outfits':h;
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  v.innerHTML=S.mesa?vMesa():({hoy:vHoy,ropa:vRopa,outfits:vOutfits,repite:vRepite}[h]||vHoy)()}
+const opTipos=s=>Object.entries(TIPOS).map(([c,l])=>`<optgroup label="${c}">${l.map(t=>`<option ${t===s?'selected':''}>${t}</option>`).join('')}</optgroup>`).join('');
+const opCol=s=>Object.keys(COLORES).map(c=>`<option ${c===s?'selected':''}>${c}</option>`).join('');
+function fIns(id,edita){
+  const r=refs.find(x=>x.id===id);if(!r)return;const l=lleva(r),ropa=mia();S.ins=id;
+  ficha.innerHTML=`<div class="ficha"><img src="${esc(imgI(r))}" alt="Outfit de inspiración"><div><div class="fila entre"><h2>Qué lleva</h2><button class="txt" data-a="cierra">Cerrar</button></div>
+  ${l.length?`<ul class="rep">${l.map((x,i)=>{const m=busca(x,ropa);return`<li>${m.p?`<img class="mini" src="${esc(imgR(m.p))}" alt="La tuya">`:'<span class="mini">+</span>'}<span><b>${esc(nom(x))}</b><br><span class="est ${m.n?'':'falta'}">${ESTADO[m.n]}</span></span>${edita?`<button class="txt" data-a="menos" data-x="${i}">Quitar</button>`:'<span></span>'}</li>`}).join('')}</ul>`:'<p class="soft">Marca qué lleva y te digo qué tienes y qué te falta.</p>'}
+  ${edita||!l.length?`<div class="fila" style="flex-wrap:nowrap"><select id="i-t" aria-label="Prenda">${opTipos()}</select><select id="i-c" aria-label="Color">${opCol()}</select><button data-a="mas">Añadir</button></div>`:'<div><button class="txt" data-a="edita">Corregir prendas</button></div>'}
+  <div class="fila"><button class="si" data-a="montar">Montarlo con mi ropa</button>${enlaceOk(r.enlace)?`<a class="boton" href="${esc(r.enlace)}" target="_blank" rel="noopener noreferrer">Ver original</a>`:''}</div></div></div>`;
+  if(!ficha.open)ficha.showModal()}
+function fPrenda(id){
+  const n=S.lista[0],p=n||{id,...D.ropa[id]};
+  ficha.innerHTML=`<div class="ficha"><img src="${esc(n?(n.con?n.uO:n.uS):imgR(p))}" alt="La prenda"><div><div class="fila entre"><h2>${n?(S.lista.length>1?`Nueva prenda, quedan ${S.lista.length}`:'Nueva prenda'):'Prenda'}</h2><button class="txt" data-a="${n?'salta':'cierra'}">${n?'Descartar':'Cerrar'}</button></div>
+  ${n?`<div class="chips junta"><button data-a="fondo" data-x="" aria-pressed="${!n.con}" ${n.uS?'':'disabled'}>Sin fondo</button><button data-a="fondo" data-x="1" aria-pressed="${!!n.con}">Con fondo</button></div>`:''}
+  <label class="campo"><b>Qué es</b><select id="p-t">${opTipos(p.tipo)}</select></label><label class="campo"><b>Color</b><select id="p-c">${opCol(p.color)}</select></label>
+  <div class="fila"><button class="si" data-a="${n?'mete':'cambia'}" data-x="${esc(id||'')}">Guardar</button>${n?'':`<button class="txt" data-a="quita" data-x="${esc(id)}">Quitar del armario</button>`}</div></div></div>`;
+  if(!ficha.open)ficha.showModal()}
+
+/* ---------- quitar el fondo, en el aparato ---------- */
+let motor;
+const carga=()=>motor||=(async()=>{const o=await import('./quita-fondo/ort.wasm.min.mjs');o.env.wasm.numThreads=1;o.env.wasm.wasmPaths=new URL('quita-fondo/',location.href).href;return{o,s:await o.InferenceSession.create('quita-fondo/u2netp.onnx',{executionProviders:['wasm']})}})().catch(e=>{motor=null;throw e});
+const lona=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};
+const png=(c,t='image/png')=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('imagen')),t));
+async function recorta(f){
+  const u=URL.createObjectURL(f),im=new Image;im.src=u;try{await im.decode()}finally{URL.revokeObjectURL(u)}
+  const e=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*e),h=Math.round(im.naturalHeight*e),[c,x]=lona(w,h);x.drawImage(im,0,0,w,h);
+  const px=x.getImageData(0,0,w,h);let trans=0;for(let i=3;i<px.data.length;i+=4)if(px.data[i]<20)trans++;
+  const[oc,ox]=lona(w,h);ox.fillStyle='#fff';ox.fillRect(0,0,w,h);ox.drawImage(c,0,0);const bO=await png(oc),uO=URL.createObjectURL(bO);
+  if(trans<w*h*.04)try{ // si ya viene recortada (por ejemplo desde Fotos), se deja igual
+    const{o,s}=await carga(),N=320,[k,kx]=lona(N,N);kx.drawImage(c,0,0,N,N);const q=kx.getImageData(0,0,N,N).data;let mx=1;for(let i=0;i<q.length;i++)if(i%4<3&&q[i]>mx)mx=q[i];
+    const t=new Float32Array(3*N*N),M=[.485,.456,.406],Z=[.229,.224,.225];for(let i=0;i<N*N;i++)for(let j=0;j<3;j++)t[j*N*N+i]=(q[i*4+j]/mx-M[j])/Z[j];
+    const r=await s.run({[s.inputNames[0]]:new o.Tensor('float32',t,[1,3,N,N])}),a=r[s.outputNames[0]].data;let lo=1e9,hi=-1e9;for(const y of a){if(y<lo)lo=y;if(y>hi)hi=y}
+    const m=kx.createImageData(N,N);for(let i=0;i<N*N;i++)m.data[i*4+3]=255*(a[i]-lo)/(hi-lo||1);kx.putImageData(m,0,0);
+    const[g,gx]=lona(w,h);gx.imageSmoothingQuality='high';gx.drawImage(k,0,0,w,h);const al=gx.getImageData(0,0,w,h).data;
+    for(let i=3;i<px.data.length;i+=4){const y=Math.min(1,Math.max(0,(al[i]/255-.35)/.35));px.data[i]=Math.round(255*y*y*(3-2*y))}
+    x.putImageData(px,0,0)}catch(err){console.warn(err);return{bO,uO,uS:'',con:true,tipo:'camiseta',color:tono(ox.getImageData(0,0,w,h).data)}}
+  let x0=w,y0=h,x1=0,y1=0,n=0;for(let y=0;y<h;y++)for(let i=0;i<w;i++)if(px.data[(y*w+i)*4+3]>40){n++;if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(n<w*h*.01)return{bO,uO,uS:'',con:true,tipo:'camiseta',color:tono(ox.getImageData(0,0,w,h).data)};
+  const cw=x1-x0+1,ch=y1-y0+1,z=Math.min(1,640/Math.max(cw,ch)),[d,dx]=lona(Math.max(1,Math.round(cw*z)),Math.max(1,Math.round(ch*z)));dx.imageSmoothingQuality='high';dx.drawImage(c,x0,y0,cw,ch,0,0,d.width,d.height);
+  const bS=await png(d);return{bO,bS,uO,uS:URL.createObjectURL(bS),con:false,tipo:'camiseta',color:tono(px.data)}}
+function tono(p){
+  const n={};let T=0;for(let i=0;i<p.length;i+=28){if(p[i+3]<200)continue;const r=p[i]/255,g=p[i+1]/255,b=p[i+2]/255,M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m,s=M?d/M:0;let H=d?(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)*60:0,k;
+    if(M<.22||(l<.2&&s<.4))k='negro';else if(s<.12)k=l>.8?'blanco':l<.25?'negro':'gris';else if(H<14||H>=345)k=l>.62?'rosa':'rojo';else if(H<48)k=s<.42&&l>.5?'beige':l<.45?'marrón':H<36?'naranja':'amarillo';else if(H<68)k=s<.35?'beige':'amarillo';else if(H<165)k='verde';else if(H<255)k='azul';else if(H<295)k='morado';else k='rosa';
+    n[k]=(n[k]||0)+1;T++}
+  return Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||'negro'}
+async function anade(fs){
+  if(!fs.length)return;let i=0,mal=0;
+  for(const f of fs){aviso(`Quitando el fondo: ${++i} de ${fs.length}…`);clearTimeout(aviso.t);try{const p=await recorta(f);p.id='p'+azar();S.lista.push(p)}catch{mal++}}
+  $('#aviso').hidden=true;if(mal)aviso(mal===fs.length?'No he podido abrir la foto. Prueba con otra.':`${mal} no se ha${mal>1?'n':''} podido abrir.`);if(S.lista.length)fPrenda()}
+
+/* ---------- acciones ---------- */
+const acaba=()=>S.lista.length?fPrenda():ficha.close();
+const suelta=p=>{for(const u of[p.uO,p.uS])if(u)URL.revokeObjectURL(u)};
+function meteEn(m,id){const p=D.ropa[id];if(!p||m.piezas.some(q=>q.id===id))return;const c=catDe(p.tipo),[x,y,w]=SITIO[c],n=m.piezas.filter(q=>catDe(D.ropa[q.id]?.tipo)===c).length;m.piezas.push({id,x:x+n*8,y:y+n*6,w})}
+const ponLleva=l=>{pon1('lleva',S.ins,l.map(x=>x.t+'|'+x.c));fIns(S.ins,true);pinta()};
+const A={
+  filtro(x){S.filtro=x;elige();pinta()},otros(){elige();pinta();$('.hoy')?.scrollTo(0,0)},cat(x){S.cat=x;pinta()},ver(x){S.ver=x;pinta()},abre(x){fIns(x)},cierra(){ficha.close()},edita(){fIns(S.ins,true)},
+  menos(i){const l=lleva(refs.find(r=>r.id===S.ins));l.splice(+i,1);ponLleva(l)},
+  mas(){const l=lleva(refs.find(r=>r.id===S.ins));l.push({t:$('#i-t').value,c:$('#i-c').value});ponLleva(l)},
+  conesto(k){const l=refs.filter(r=>lleva(r).some(x=>x.t+'|'+x.c===k)),[t,c]=k.split('|');ficha.innerHTML=`<div style="padding:20px;display:grid;gap:16px"><div class="fila entre"><h2>${esc(nom({t,c}))}</h2><button class="txt" data-a="cierra">Cerrar</button></div><div class="ropa">${l.slice(0,30).map(tarjeta).join('')}</div></div>`;ficha.showModal()},
+  prenda(x){S.lista=[];fPrenda(x)},
+  fondo(x){S.lista[0].tipo=$('#p-t').value;S.lista[0].color=$('#p-c').value;S.lista[0].con=!!x;fPrenda()},salta(){suelta(S.lista.shift());acaba()},
+  async mete(){const p=S.lista[0],b=$('#ficha .si');if(!p||b.disabled)return;const tipo=$('#p-t').value,color=$('#p-c').value;b.disabled=true;b.textContent='Guardando…';
+    try{const bl=p.con?p.bO:p.bS,n=p.id+'.png';await subeFoto(n,bl);pon1('ropa',p.id,{tipo,color,img:n,fecha:Date.now()});S.lista.shift();suelta(p);acaba();pinta()}
+    catch(e){b.disabled=false;b.textContent='Guardar';aviso(e.message==='escribir'?'Tu clave deja ver, pero no guardar.':'No se ha podido guardar. Prueba otra vez.')}},
+  cambia(x){pon1('ropa',x,{...D.ropa[x],tipo:$('#p-t').value,color:$('#p-c').value});ficha.close();pinta()},
+  quita(x){const a=copia(D.ropa[x]);pon1('ropa',x,{...a,fuera:Date.now()});ficha.close();pinta();aviso('Quitada del armario.',()=>{pon1('ropa',x,a);pinta()})},
+  nuevo(){S.mesa={id:'',nombre:'Outfit '+(looks().length+1),ref:'',piezas:[]};S.sel='';pinta();scrollTo(0,0)},
+  mesa(x){S.mesa={...copia(D.looks[x]),id:x};S.mesa.piezas=S.mesa.piezas.filter(p=>D.ropa[p.id]);S.sel='';pinta();scrollTo(0,0)},
+  montar(){const r=refs.find(x=>x.id===S.ins),ropa=mia();S.mesa={id:'',nombre:'Outfit '+(looks().length+1),ref:r.id,piezas:[]};for(const x of lleva(r)){const m=busca(x,ropa);if(m.p)meteEn(S.mesa,m.p.id)}S.sel='';ficha.close();pinta();scrollTo(0,0)},
+  mc(x){S.mc=x;pinta()},pone(x){const m=S.mesa,i=m.piezas.findIndex(p=>p.id===x);if(i<0){meteEn(m,x);S.sel=x}else{m.piezas.splice(i,1);S.sel=''}pinta()},
+  talla(x){const p=S.mesa.piezas.find(p=>p.id===S.sel);if(p){p.w=num(p.w*x,8,120,40);pinta()}},frente(){const l=S.mesa.piezas,i=l.findIndex(p=>p.id===S.sel);l.push(...l.splice(i,1));pinta()},
+  fueraP(){S.mesa.piezas=S.mesa.piezas.filter(p=>p.id!==S.sel);S.sel='';pinta()},
+  dejaMesa(){S.mesa=null;pinta()},
+  guardaMesa(){const{id,...m}=S.mesa;m.nombre=$('#m-nom').value.trim()||'Outfit';m.fecha=m.fecha||Date.now();pon1('looks',id||'l'+azar(),m);S.mesa=null;if(location.hash==='#outfits')pinta();else location.hash='outfits';aviso('Outfit guardado.')},
+  quitaLook(){const x=S.mesa.id,a=copia(D.looks[x]);pon1('looks',x,{...a,fuera:Date.now()});S.mesa=null;pinta();aviso('Outfit quitado.',()=>{pon1('looks',x,a);pinta()})}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset.x)});
+v.addEventListener('input',e=>{if(e.target.id==='m-nom')S.mesa.nombre=e.target.value});
+v.addEventListener('change',e=>{if(e.target.id==='fotos'){const f=[...e.target.files];e.target.value='';anade(f)}});
+ficha.addEventListener('click',e=>{if(e.target===ficha&&!S.lista.length)ficha.close()});ficha.addEventListener('cancel',e=>{if(S.lista.length)e.preventDefault()});
+addEventListener('hashchange',()=>{S.mesa=null;pinta();scrollTo(0,0)});
+// arrastrar en el lienzo
+let ar=null;
+v.addEventListener('pointerdown',e=>{const b=e.target.closest('.p');if(!b){if(e.target.id==='lienzo'&&S.sel){S.sel='';pinta()}return}
+  const p=S.mesa.piezas.find(x=>x.id===b.dataset.p),r=$('#lienzo').getBoundingClientRect();if(S.sel!==p.id){S.sel=p.id;pinta()}
+  ar={p,r,x:e.clientX,y:e.clientY,x0:p.x,y0:p.y,el:$(`.p[data-p="${CSS.escape(p.id)}"]`),id:e.pointerId};e.preventDefault()});
+addEventListener('pointermove',e=>{if(!ar||e.pointerId!==ar.id)return;ar.p.x=num(ar.x0+(e.clientX-ar.x)/ar.r.width*100,-40,92,0);ar.p.y=num(ar.y0+(e.clientY-ar.y)/ar.r.height*100,-40,94,0);ar.el.style.left=ar.p.x+'%';ar.el.style.top=ar.p.y+'%'});
+for(const t of['pointerup','pointercancel'])addEventListener(t,()=>ar=null);
+v.addEventListener('keydown',e=>{const b=e.target.closest('.p'),d={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];if(!b)return;const p=S.mesa.piezas.find(x=>x.id===b.dataset.p);if(d){e.preventDefault();S.sel=p.id;p.x=num(p.x+d[0],-40,92,0);p.y=num(p.y+d[1],-40,94,0)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();S.sel=p.id}else return;pinta();$(`.p[data-p="${CSS.escape(p.id)}"]`).focus()});
+
+/* ---------- arranque ---------- */
+function vEntrar(m){listo=false;v.innerHTML=`<form class="entra" id="entra"><h1>Entrar</h1><p>Pega la misma clave de GitHub que usas en Criterio. Se queda solo en este aparato.</p>${m?`<p><b>${esc(m)}</b></p>`:''}<input type="text" name="username" autocomplete="username" value="criterio" hidden><input id="clave" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-label="Clave" placeholder="Clave" required><button class="si">Entrar</button></form>`}
+v.addEventListener('submit',async e=>{e.preventDefault();const t=$('#clave').value.replace(/\s/g,''),c=(t.match(/(github_pat|ghp)_\w+/)||[t])[0],b=e.target.querySelector('button');b.disabled=true;b.textContent='Comprobando…';clave=c;
+  try{await baja();await(await caja()).put('/clave',new Response(c));pinta();envia()}catch(x){clave='';vEntrar(x instanceof Llave?'Esa clave no sirve para tu espacio de Criterio. Cópiala entera otra vez.':'No hay conexión. Prueba otra vez.')}});
+async function refresca(){try{const a=JSON.stringify([base,refs]);await baja();if(!cola.length)red('');if(a!==JSON.stringify([base,refs])&&!ficha.open&&!S.mesa)pinta()}catch(e){if(e instanceof Llave)vEntrar('La clave ya no vale. Pega una nueva.');else red('Sin conexión. Sigo con lo último que se guardó.')}}
+(async()=>{
+  try{await navigator.serviceWorker.register('sw.js');const mio=()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/armario/sw.js');
+    if(!mio())await new Promise(ok=>{navigator.serviceWorker.addEventListener('controllerchange',()=>mio()&&ok());setTimeout(ok,4000)});navigator.storage?.persist?.()}
+  catch{v.innerHTML='<h1>No se puede abrir aquí</h1><p>Abre la app en Safari, sin navegación privada.</p>';return}
+  const k=await(await caja()).match('/clave');if(!k)return vEntrar();clave=await k.text();
+  try{const g=await(await(await caja()).match('/armario'))?.json();if(g){({sha,base,refs}=g);rehace();listo=true;pinta()}}catch{}
+  await refresca();if(listo&&!v.querySelector('h1'))pinta();envia();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&listo)refresca()});
+  addEventListener('online',()=>{if(listo){refresca();envia()}});setInterval(()=>{if(!document.hidden&&listo)refresca()},12e4);
+})();
+</script>
+</body>
+</html>

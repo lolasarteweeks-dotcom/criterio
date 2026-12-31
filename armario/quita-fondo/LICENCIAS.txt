@@ -1,0 +1,2 @@
+onnxruntime-web 1.31.1, Microsoft, licencia MIT. https://github.com/microsoft/onnxruntime
+Modelo u2netp (U-2-Net), Xuebin Qin y otros, licencia Apache 2.0. https://github.com/xuebinqin/U-2-Net
