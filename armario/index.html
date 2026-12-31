@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Armario</title>
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffffff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';style-src 'unsafe-inline';img-src 'self' blob: data:;connect-src 'self' https://api.github.com;base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';style-src 'unsafe-inline';img-src 'self' blob: data:;media-src blob:;connect-src 'self' https://api.github.com;base-uri 'none';form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png">
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#111;--soft:#6f6f6f;--line:#e8e8e8;--field:#f6f6f6;--pad:clamp(16px,4vw,56px)}
@@ -29,7 +29,7 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;align-i
 header .marca{font-size:17px;font-weight:500;text-decoration:none;flex:1}
 nav{display:flex;gap:28px}nav a{display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;color:var(--soft)}
 nav a[aria-current=page]{color:var(--ink)}nav .mas{order:9;font-size:26px;font-weight:300;line-height:1;min-width:32px}
-.temp{display:grid;grid-template-columns:repeat(3,1fr);max-width:420px;margin-bottom:6px;border:1px solid var(--line)}.temp button{border:0;min-height:44px;padding:0 6px;color:var(--soft)}.temp button[aria-pressed=true]{background:var(--ink);color:#fff}.tipo{font-size:15px;font-weight:500;margin:26px 0 10px}.tipo small{margin-left:4px;font-weight:400}.foto:empty::after{content:""}#enlaceQ{margin-bottom:18px;gap:14px}#enlaceQ input{flex:1;min-width:0}.titulos{display:flex;gap:18px}.titulos button{border:0;padding:0;min-height:44px;background:none;font-size:22px;font-weight:500;letter-spacing:-.015em;color:#b4b4b4}.titulos button[aria-pressed=true]{color:var(--ink)}
+.pieza .foto>img{filter:drop-shadow(0 7px 7px rgba(0,0,0,.13))}.ropa{content-visibility:auto;contain-intrinsic-size:auto 340px}.temp{display:grid;grid-template-columns:repeat(3,1fr);max-width:420px;margin-bottom:6px;border:1px solid var(--line)}.temp button{border:0;min-height:44px;padding:0 6px;color:var(--soft)}.temp button[aria-pressed=true]{background:var(--ink);color:#fff}.tipo{font-size:15px;font-weight:500;margin:26px 0 10px}.tipo small{margin-left:4px;font-weight:400}.foto:empty::after{content:""}#enlaceQ{margin-bottom:18px;gap:14px}#enlaceQ input{flex:1;min-width:0}.titulos{display:flex;gap:18px}.titulos button{border:0;padding:0;min-height:44px;background:none;font-size:22px;font-weight:500;letter-spacing:-.015em;color:#b4b4b4}.titulos button[aria-pressed=true]{color:var(--ink)}
 .etq{display:flex;flex-wrap:wrap;gap:4px 18px}.etq button{border:0;padding:0;min-height:40px;background:none;color:var(--soft)}.etq button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
 .opc{display:grid}.opc button{border:0;border-bottom:1px solid var(--line);justify-content:space-between;padding:0;min-height:58px;font-size:17px}.opc button::after{content:"›";color:var(--soft)}
 main{padding:24px var(--pad) 80px;max-width:1320px;margin:auto}
@@ -37,6 +37,7 @@ main{padding:24px var(--pad) 80px;max-width:1320px;margin:auto}
 .cabeza h1{white-space:nowrap}.cabeza{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;margin-bottom:16px}
 .elige{width:auto;border:0;min-height:44px;padding:0 20px 0 0;color:var(--soft);font-size:16px;text-align:right;appearance:none;-webkit-appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%236f6f6f'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") no-repeat right center}
 .tabs{display:flex;gap:22px;overflow-x:auto;margin:0 calc(-1*var(--pad)) 18px;padding:0 var(--pad);scrollbar-width:none}
+@media(min-width:761px){.tabs{flex-wrap:wrap;row-gap:0}}
 .tabs button{flex:none;border:0;padding:0;min-height:44px;background:none;color:var(--soft)}.tabs button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -1px var(--ink)}
 .look{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:start;gap:10px;align-content:start;border:0;padding:0;min-height:0;text-align:start;width:100%}
 .look .foto{aspect-ratio:3/4;width:100%;background:var(--field);overflow:hidden;display:block}.look .foto>img{width:100%;height:100%;object-fit:cover}
@@ -57,9 +58,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .tira{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.tira button{flex:0 0 92px;border:0;padding:0;aspect-ratio:3/4;min-height:0}.tira img{width:100%;height:100%;object-fit:cover}
 .mesa{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
 .lienzo{position:relative;aspect-ratio:4/5;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-.lienzo .p{position:absolute;border:0;padding:0;min-height:0;background:none;cursor:grab;touch-action:none;display:block}
+#cuerpo{display:block;margin:0 auto;height:min(62dvh,760px);max-width:100%;object-fit:contain;touch-action:pan-y;cursor:grab;background:var(--field)}.lienzo .p{position:absolute;border:0;padding:0;min-height:0;background:none;cursor:grab;touch-action:none;display:block}
 .lienzo .p img{width:100%;-webkit-user-drag:none;pointer-events:none}.lienzo .p[aria-pressed=true]{outline:1px solid var(--ink);outline-offset:3px}
-.manos{display:flex;gap:26px;min-height:44px;align-items:center;justify-content:center;border-bottom:1px solid var(--line)}.manos button{min-width:28px}
+.mesa .fila label.txt{white-space:nowrap}.manos{display:flex;gap:26px;min-height:44px;align-items:center;justify-content:center;border-bottom:1px solid var(--line)}.manos button{min-width:28px}
 .mira{display:block;position:relative;aspect-ratio:3/4;overflow:hidden;width:100%}.mira img{position:absolute}
 .cajon{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.cajon button{flex:0 0 84px;height:104px;padding:8px;border:0;background:var(--field)}.cajon button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ink)}.cajon img{width:100%;height:100%;object-fit:contain}
 .guia{display:flex;gap:14px;align-items:center}.guia img{width:54px;height:72px;object-fit:cover}
@@ -70,19 +71,19 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 @media(max-width:760px){
  header{padding:env(safe-area-inset-top,0px) 0 0}header .marca{display:none}
  nav{position:fixed;inset:auto 0 0 0;gap:0;background:var(--bg);border-top:1px solid var(--line);padding:0 6px env(safe-area-inset-bottom,0px);z-index:5}
- nav a{flex:1;min-height:56px;font-size:14px}nav .mas{order:0;flex:1;min-height:56px;font-size:30px}
+ nav a{flex:1 0 auto;min-height:56px;font-size:13px}nav .mas{order:0;flex:none;min-width:44px;min-height:56px;font-size:30px}
  main{padding-top:10px;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}#aviso{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
  .ficha,.mesa{grid-template-columns:minmax(0,1fr)}.mesa{gap:16px}.ficha>img{height:auto;max-height:48dvh;aspect-ratio:4/5}
  dialog{width:100vw;margin:auto 0 0}
  .hoy{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;margin-inline:calc(-1*var(--pad));scrollbar-width:none}.hoy>*{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}.hoy .foto{aspect-ratio:auto;height:min(133vw,calc(100dvh - 268px))}.hoy .fila{padding-inline:var(--pad)}
  .ropa,.combos{grid-template-columns:repeat(2,minmax(0,1fr))}.ropa{margin-inline:calc(-1*var(--pad) + 4px);gap:24px 4px}.ropa small{padding-inline:12px}.fotos{margin-inline:calc(-1*var(--pad))}
- .lienzo{margin-inline:auto;width:min(100%,41.6dvh)}.ancho{width:100%}
+ #cuerpo{height:47dvh}.lienzo{margin-inline:auto;width:min(100%,41.6dvh)}.ancho{width:100%}
 }
 </style>
 </head>
 <body>
 <header><a class="marca" href="#hoy">Armario</a>
-<nav aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#ropa">Mi ropa</a><button class="txt mas" data-a="suma" aria-label="Añadir">+</button><a href="#outfits">Outfits</a><a href="#repite">Me falta</a></nav></header>
+<nav aria-label="Secciones"><a href="#hoy">Hoy</a><a href="#ropa">Mi ropa</a><a href="#probador">Probador</a><button class="txt mas" data-a="suma" aria-label="Añadir">+</button><a href="#outfits">Outfits</a><a href="#repite">Me falta</a></nav></header>
 <p id="red" role="status" hidden></p>
 <main id="v"><p class="soft">Abriendo tu armario…</p></main>
 <dialog id="ficha" aria-label="Ficha"></dialog>
@@ -109,8 +110,8 @@ class Llave extends Error{}
 const caja=()=>caches.open('criterio-clave');
 let clave='',sha='',base={},cola=lsG('armario-pendiente',[]),enviando=false,espera=0,refs=[],crudas=[],csha='',listo=false;
 const aplica=(d,l)=>{for(const o of l){const c=d[o.col]||={};if(o.d===null)delete c[o.id];else c[o.id]=o.d}return d};
-let D={ropa:{},looks:{},lleva:{},gusta:{},etiq:{},fotos:{},quiero:{}};
-const rehace=()=>{D={ropa:{},looks:{},lleva:{},gusta:{},etiq:{},fotos:{},quiero:{},...aplica(copia(base),cola)};
+let D={ropa:{},looks:{},lleva:{},gusta:{},etiq:{},fotos:{},quiero:{},avatar:{}};
+const rehace=()=>{D={ropa:{},looks:{},lleva:{},gusta:{},etiq:{},fotos:{},quiero:{},avatar:{},...aplica(copia(base),cola)};
   refs=[...Object.entries(D.fotos).filter(([,f])=>!f.fuera&&f.clase==='insp').sort((a,b)=>b[1].fecha-a[1].fecha).map(([id,f])=>foto2(id,f)),...crudas.filter(r=>r.tema||D.gusta[r.id])]};
 const foto2=(id,f)=>({id,img:'ropa/'+f.img,propia:true,aspecto:'',texto:'',uso:'',enlace:'',estado:'dentro',prendas:null});
 const red=t=>{const r=$('#red');r.textContent=t;r.hidden=!t};
@@ -175,7 +176,7 @@ const nom=x=>may(x.t)+(x.c?' '+conc(x.t,x.c):'');
 const enlaceOk=u=>/^https:\/\//.test(u)?u:'';
 
 /* ---------- vistas ---------- */
-const S={nuevas:[],filtro:'',cat:'',temp:'',ar:'',quiero:'',ot:'',et:'',clase:'',elegidos:[],mesa:null,sel:'',ver:'falta',lista:[],conf:''};
+const S={nuevas:[],filtro:'',cat:'',temp:'',modo:'',giro:0,av:null,ar:'',quiero:'',ot:'',et:'',clase:'',elegidos:[],mesa:null,sel:'',ver:'falta',lista:[],conf:''};
 const aviso=(t,f)=>{const a=$('#aviso');a.firstChild.textContent=t;const b=a.lastChild;b.hidden=!f;b.onclick=()=>{a.hidden=true;f?.()};a.hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.hidden=true,f?7000:3500)};
 const mira=(l,al)=>`<span class="mira" role="img" aria-label="${esc(al)}">${(l.piezas||[]).map(p=>`<img alt="" src="${esc(imgR(D.ropa[p.id]))}" style="left:${num(p.x,-60,100,0)}%;top:${num(p.y,-60,100,0)*.9375+3}%;width:${num(p.w,8,120,40)}%">`).join('')}</span>`;
 const pieLook=r=>{const l=lleva(r);if(!l.length)return'';const f=l.filter(x=>!busca(x,mia()).n);return!f.length?'Lo tienes':f.length===1?'Te falta '+esc(nom(f[0]).toLowerCase()):`Tienes ${l.length-f.length} de ${l.length}`};
@@ -187,6 +188,7 @@ const tLook=l=>`<button class="look" data-a="mesa" data-x="${esc(l.id)}" aria-la
 const TEMP={verano:['top','short','sandalia'],invierno:['jersey','sudadera','chaqueta','cazadora de cuero','abrigo','gabardina','plumas','bota','botín','pañuelo','medias']},NTEMP={verano:'Verano',invierno:'Invierno'};
 const temporada=p=>p.temp??(Object.keys(TEMP).find(t=>TEMP[t].includes(p.tipo))||'');
 const PLU={camiseta:'Camisetas',top:'Tops',camisa:'Camisas',jersey:'Jerséis',sudadera:'Sudaderas',chaleco:'Chalecos',vaquero:'Vaqueros','vaquero ancho':'Vaqueros anchos','pantalón':'Pantalones','pantalón ancho':'Pantalones anchos','chándal':'Chándal','falda corta':'Faldas cortas','falda larga':'Faldas largas',short:'Shorts',vestido:'Vestidos',mono:'Monos',chaqueta:'Chaquetas','cazadora de cuero':'Cazadoras de cuero',blazer:'Blazers',abrigo:'Abrigos',gabardina:'Gabardinas',plumas:'Plumas',zapatilla:'Zapatillas',bota:'Botas','botín':'Botines','tacón':'Tacones',sandalia:'Sandalias','mocasín':'Mocasines',bailarina:'Bailarinas',bolso:'Bolsos','cinturón':'Cinturones',gafas:'Gafas',gorra:'Gorras','pañuelo':'Pañuelos',joya:'Joyas',medias:'Medias',corbata:'Corbatas'};
+const TIENDA={Camisetas:['camiseta'],Tops:['top'],Camisas:['camisa'],'Jerséis':['jersey'],Sudaderas:['sudadera'],Chalecos:['chaleco'],Vaqueros:['vaquero','vaquero ancho'],Pantalones:['pantalón ancho','pantalón'],'Chándal':['chándal'],Faldas:['falda larga','falda corta'],Shorts:['short'],Vestidos:['vestido','mono'],Blazers:['blazer'],Chaquetas:['chaqueta','cazadora de cuero'],Abrigos:['abrigo','gabardina','plumas'],Tacones:['tacón'],Zapatillas:['zapatilla'],Botas:['bota','botín'],Zapatos:['mocasín','bailarina'],Sandalias:['sandalia'],Bolsos:['bolso'],Accesorios:['gafas','gorra','cinturón','pañuelo','joya','medias','corbata']};
 // wishlist: prendas que quiere; la foto y el enlace son opcionales
 const quiero=()=>Object.entries(D.quiero).filter(([,p])=>!p.fuera).map(([id,p])=>({id,...p})).sort((a,b)=>b.fecha-a.fecha);
 const tienda=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return''}},nomQ=p=>p.nombre||(p.tipo?nom({t:p.tipo,c:p.color}):tienda(p.enlace)||'Prenda');
@@ -199,18 +201,22 @@ function elige(){
   // primero lo elegido en Criterio y lo que más se puede hacer con su ropa; con azar, para que vaya rotando
   S.elegidos=l.map(r=>[r.id,Math.random()+(cubre(r,ropa)??0)*1.5]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
   lsP('armario-vistos',[...vistos.filter(x=>!S.elegidos.includes(x)),...S.elegidos].slice(-Math.max(0,Math.min(120,F.length-3))))}
+// como app: en Chrome sale el botón del sistema; en Safari se explica en dos pasos
+let pide=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();pide=e;if(listo&&!S.mesa&&!ficha.open)pinta()});addEventListener('appinstalled',()=>{pide=null;pinta();aviso('Ya la tienes como app.')});
+const deApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,safari=/Safari\//.test(navigator.userAgent)&&!/Chrome|CriOS|FxiOS|Edg/.test(navigator.userAgent);
+const instala=()=>!deApp&&(pide||safari)?'<button class="txt soft" data-a="instala" style="display:block;margin:22px auto 0">Instalar como app</button>':'';
 function vHoy(){
   const F=favs();S.elegidos=S.elegidos.filter(i=>F.some(r=>r.id===i));if(!S.elegidos.length&&F.length)elige();
   const as=hayEt(F),el=S.elegidos.map(i=>refs.find(r=>r.id===i)).filter(Boolean);
-  if(!F.length)return'<div class="nada"><h1>¿Qué me pongo?</h1><p class="soft">Añade outfits que te gusten y, cuando no sepas qué ponerte, saldrán aquí.</p>'+metIns('boton si')+'</div>';
+  if(!F.length)return'<div class="nada"><h1>¿Qué me pongo?</h1><p class="soft">Añade outfits que te gusten y, cuando no sepas qué ponerte, saldrán aquí.</p>'+metIns('boton si')+instala()+'</div>';
   return`<div class="cabeza"><h1>¿Qué me pongo?</h1><select class="elige" id="filtro" aria-label="Tipo de outfit"><option value="">Todo</option>${as.map(a=>`<option ${a===S.filtro?'selected':''}>${esc(a)}</option>`).join('')}</select></div>
-  <div class="hoy">${el.map(tHoy).join('')}</div><button class="si ancho" data-a="otros" style="margin-top:16px">Ver otros</button>`}
+  <div class="hoy">${el.map(tHoy).join('')}</div><button class="si ancho" data-a="otros" style="margin-top:16px">Ver otros</button>${instala()}`}
 function vRopa(){
-  const l=mia(),lt=l.filter(p=>!S.temp||[S.temp,''].includes(temporada(p))),cs=Object.keys(TIPOS).filter(c=>lt.some(p=>catDe(p.tipo)===c)),cat=cs.includes(S.cat)?S.cat:'',tipos=Object.values(TIPOS).flat().map(t=>[t,lt.filter(p=>p.tipo===t&&(!cat||catDe(t)===cat))]).filter(x=>x[1].length),mete=(k,t)=>`<label class="${k} mete">${t}<input type="file" accept="image/*" multiple id="fotos"></label>`;
+  const l=mia(),lt=l.filter(p=>!S.temp||[S.temp,''].includes(temporada(p))),cs=Object.keys(TIENDA).filter(c=>lt.some(p=>TIENDA[c].includes(p.tipo))),cat=cs.includes(S.cat)?S.cat:'',tipos=(cat?TIENDA[cat].map(t=>[PLU[t],lt.filter(p=>p.tipo===t)]):cs.map(c=>[c,lt.filter(p=>TIENDA[c].includes(p.tipo))])).filter(x=>x[1].length),mete=(k,t)=>`<label class="${k} mete">${t}<input type="file" accept="image/*" multiple id="fotos"></label>`;
   const cab=(q,b)=>`<div class="cabeza"><div class="titulos"><button data-a="ar" data-x="" aria-pressed="${!q}">Mi ropa</button><button data-a="ar" data-x="q" aria-pressed="${q}">Wishlist ropa</button></div>${b}</div>`;
   if(S.ar){const w=quiero();return cab(true,'<label class="fila mete">Añadir<input type="file" accept="image/*" multiple id="quiero"></label>')+`<form id="enlaceQ" class="fila"><input id="urlQ" type="text" inputmode="url" autocomplete="off" placeholder="O pega el enlace de una tienda" aria-label="Enlace"><button class="txt">Guardar</button></form>${w.length?`<div class="ropa">${w.map(tQuiero).join('')}</div>`:'<p class="soft">Lo que quieres comprar, con su foto o su enlace.</p>'}`}
   if(!l.length)return`${cab(false,'')}<div class="nada"><p class="soft">Empieza por diez prendas. El fondo de la foto se quita solo.</p>${mete('boton si','Añadir fotos')}</div>`;
-  return`${cab(false,mete('fila','Añadir'))}<div class="temp" role="group" aria-label="Temporada">${[['','Todo el año'],['verano','Verano'],['invierno','Invierno']].map(([k,t])=>`<button data-a="temp" data-x="${k}" aria-pressed="${S.temp===k}">${t}</button>`).join('')}</div>${tabs('cat',[['','Todo'],...cs.map(c=>[c,c])],cat)}${tipos.map(([t,x])=>`<h2 class="tipo">${PLU[t]||esc(t)} <small class="soft">${x.length}</small></h2><div class="ropa">${x.map(tPrenda).join('')}</div>`).join('')||'<p class="soft">Nada de esta temporada.</p>'}`}
+  return`${cab(false,mete('fila','Añadir'))}<div class="temp" role="group" aria-label="Temporada">${[['','Todo el año'],['verano','Verano'],['invierno','Invierno']].map(([k,t])=>`<button data-a="temp" data-x="${k}" aria-pressed="${S.temp===k}">${t}</button>`).join('')}</div>${tabs('cat',[['','Todo'],...cs.map(c=>[c,c])],cat)}${tipos.map(([t,x])=>`<h2 class="tipo">${esc(t)} <small class="soft">${x.length}</small></h2><div class="ropa">${x.map(tPrenda).join('')}</div>`).join('')||'<p class="soft">Nada de esta temporada.</p>'}`}
 function vOutfits(){
   const ins=S.ot!=='mios',todo=ins?favs():[...mias(),...looks().map(l=>({...l,look:true,texto:'',aspecto:'',prendas:l.piezas.map(p=>D.ropa[p.id]).filter(Boolean).map(p=>p.tipo+'|'+p.color)}))],et=hayEt(todo);
   if(!et.includes(S.et))S.et='';const l=todo.filter(r=>!S.et||etiq(r).includes(S.et));
@@ -229,17 +235,29 @@ function vRepite(){
   <ul class="rep">${ver.slice(0,S.ver==='falta'?12:40).map(o=>`<li><button class="look" data-a="conesto" data-x="${esc(o.k)}"><img class="mini ${o.m.p?'mia':''}" src="${esc(o.m.p?imgR(o.m.p):imgI(o.r))}" alt="" loading="lazy">
    <span>${esc(nom(o.x))}<br><small class="soft">${o.m.n<2&&o.solo?`Con esto completas ${o.solo} outfit${o.solo>1?'s':''}`:o.m.n===1?'Tienes algo parecido':S.ver==='falta'?'Te falta':''}</small></span><small class="cuanto">${o.n} outfit${o.n>1?'s':''}</small></button></li>`).join('')||`<li class="soft" style="padding:20px 0">${S.ver==='falta'?(l.some(o=>o.m.n<2)?'Todavía no se repite nada que te falte.':'Nada: lo tienes todo.'):'Añade tu ropa y saldrá aquí.'}</li>`}</ul>
   <p style="margin-top:18px"><small class="soft">Contado en ${con.length} de los ${favs().length} outfits que te gustan.</small></p>`}
+const mesaN=()=>{S.sel='';return{id:'',nombre:'Outfit '+(looks().length+1),ref:'',piezas:[]}};
+/* ---------- el avatar ---------- */
+let AV,av0='',tick=0;const modulo=()=>AV||=import('./avatar.js').catch(e=>{AV=null;throw e});
+async function cuerpo(){const m=await modulo(),y=D.avatar.yo,k=y?String(y.fecha):'m';if(k!==av0){S.av=y?{...y,f:y.f.map(f=>({...f,img:imgR(f)}))}:await m.maniqui();av0=k;S.giro=S.av.f.reduce((b,f,i,l)=>Math.cos(f.a)>Math.cos(l[b].a)+1e-3?i:b,0);for(const f of S.av.f)m.imagen(f.img).catch(()=>{})}return m}
+async function viste(){const n=++tick,cv=$('#cuerpo');if(!cv||!S.mesa)return;try{const m=await cuerpo();if(n!==tick)return;if(cv.width!==S.av.w)cv.width=S.av.w;if(cv.height!==S.av.h)cv.height=S.av.h;const L=S.av.f.length;
+  await m.pinta(cv,S.av,((Math.round(S.giro)%L)+L)%L,S.mesa.piezas.map(p=>({tipo:D.ropa[p.id]?.tipo,src:imgR(D.ropa[p.id]),dy:p.ay||0,dw:p.aw||1})).filter(p=>p.src),()=>n===tick)}catch(e){console.warn(e);if(n===tick)aviso('No se ha podido abrir el avatar. Revisa la conexión.')}}
+async function haceAvatar(f){const di=t=>{aviso(t);clearTimeout(aviso.t)};di('Preparando tu avatar…');try{const m=await modulo(),r=await m.crea(f,async c=>{const x=c.getContext('2d'),px=x.getImageData(0,0,c.width,c.height);await sinFondo(c,px);x.putImageData(px,0,0)},di);
+  di('Guardando…');const id=azar().slice(0,8),fr=[];for(const[i,q]of r.f.entries()){const n=`av${id}-${i}.${q.b.type==='image/webp'?'webp':'png'}`;await subeFoto(n,q.b);fr.push({img:n,a:q.a,k:q.k})}
+  pon1('avatar','yo',{w:r.w,h:r.h,sw:r.sw,pie:r.pie,f:fr,fecha:Date.now()});if(S.mesa)pinta();aviso(fr.length>1?'Tu avatar ya gira.':'Tu avatar está listo.')}
+  catch(e){console.warn(e);aviso(e.message==='entera'?'No se te ve de cuerpo entero toda la vuelta. Aleja un poco el móvil y prueba otra vez.':'No he podido abrirlo. Prueba con otro vídeo.')}}
 function vMesa(){
-  const m=S.mesa,g=refs.find(r=>r.id===m.ref),ropa=mia(),cs=Object.keys(TIPOS).filter(c=>ropa.some(p=>catDe(p.tipo)===c)),c=cs.includes(S.mc)?S.mc:cs[0],s=m.piezas.find(p=>p.id===S.sel);
-  return`<div class="cabeza"><button class="txt soft" data-a="dejaMesa">Salir</button><button class="txt" data-a="guardaMesa" ${m.piezas.length?'':'disabled'}>Guardar</button></div><div class="mesa"><div><div class="lienzo" id="lienzo">${m.piezas.map(p=>`<button class="p" data-p="${esc(p.id)}" aria-pressed="${p.id===S.sel}" aria-label="${esc(nom({t:D.ropa[p.id]?.tipo||'prenda',c:D.ropa[p.id]?.color||''}))}" style="left:${num(p.x,-60,100,0)}%;top:${num(p.y,-60,100,0)}%;width:${num(p.w,8,120,40)}%"><img alt="" src="${esc(imgR(D.ropa[p.id]))}"></button>`).join('')}</div>
-  <div class="manos">${s?'<button class="txt" data-a="talla" data-x="0.89" aria-label="Más pequeña">−</button><button class="txt" data-a="talla" data-x="1.12" aria-label="Más grande">+</button><button class="txt" data-a="frente">Al frente</button><button class="txt" data-a="fueraP">Quitar</button>':'<small class="soft">Toca una prenda para moverla</small>'}</div></div>
+  const m=S.mesa,g=refs.find(r=>r.id===m.ref),ropa=mia(),cs=Object.keys(TIENDA).filter(c=>ropa.some(p=>TIENDA[c].includes(p.tipo))),c=cs.includes(S.mc)?S.mc:cs[0],s=m.piezas.find(p=>p.id===S.sel);
+  return`<div class="cabeza"><button class="txt soft" data-a="dejaMesa">Salir</button><button class="txt" data-a="guardaMesa" ${m.piezas.length?'':'disabled'}>Guardar</button></div><div class="mesa"><div>${tabs('modo',[['','En el avatar'],['s','Suelto']],S.modo)}${S.modo?`<div class="lienzo" id="lienzo">${m.piezas.map(p=>`<button class="p" data-p="${esc(p.id)}" aria-pressed="${p.id===S.sel}" aria-label="${esc(nom({t:D.ropa[p.id]?.tipo||'prenda',c:D.ropa[p.id]?.color||''}))}" style="left:${num(p.x,-60,100,0)}%;top:${num(p.y,-60,100,0)}%;width:${num(p.w,8,120,40)}%"><img alt="" src="${esc(imgR(D.ropa[p.id]))}"></button>`).join('')}</div>
+  <div class="manos">${s?'<button class="txt" data-a="talla" data-x="0.89" aria-label="Más pequeña">−</button><button class="txt" data-a="talla" data-x="1.12" aria-label="Más grande">+</button><button class="txt" data-a="frente">Al frente</button><button class="txt" data-a="fueraP">Quitar</button>':'<small class="soft">Toca una prenda para moverla</small>'}</div>`:`<canvas id="cuerpo" width="520" height="900" aria-label="Avatar con la ropa puesta. Arrastra para girarlo"></canvas>
+  <div class="manos">${s?'<button class="txt" data-a="ajusta" data-x="w-" aria-label="Más estrecha">−</button><button class="txt" data-a="ajusta" data-x="w+" aria-label="Más ancha">+</button><button class="txt" data-a="ajusta" data-x="y-" aria-label="Subir">↑</button><button class="txt" data-a="ajusta" data-x="y+" aria-label="Bajar">↓</button><button class="txt" data-a="fueraP">Quitar</button>':`<small class="soft">${D.avatar.yo?.f.length===1?'Con un vídeo dando una vuelta, también girará.':'Arrastra para girar'}</small>`}</div>
+  <div class="fila entre"><label class="fila mete">${D.avatar.yo?'Cambiar mi avatar':'Poner mi cuerpo y mi cara'}<input type="file" accept="video/*,image/*" id="miCuerpo"></label>${D.avatar.yo?'<button class="txt soft" data-a="sinAvatar">Usar maniquí</button>':''}</div>${D.avatar.yo||m.piezas.length?'':'<p class="soft" style="margin-top:4px"><small>Grábate 8 segundos: empieza de frente y da una vuelta despacio. De cuerpo entero, con ropa ajustada, los brazos algo separados y el fondo liso. El móvil, quieto.</small></p>'}`}</div>
   <div style="display:grid;gap:14px">${g?`<div class="guia"><img src="${esc(imgI(g))}" alt="Inspiración"><small class="soft">${lleva(g).filter(x=>!busca(x,ropa).n).map(x=>'Te falta '+esc(nom(x).toLowerCase())).join('<br>')||'Tu versión'}</small></div>`:''}
-  ${ropa.length?`${tabs('mc',cs.map(x=>[x,x]),c)}<div class="cajon">${ropa.filter(p=>catDe(p.tipo)===c).map(p=>`<button data-a="pone" data-x="${esc(p.id)}" aria-pressed="${m.piezas.some(q=>q.id===p.id)}" aria-label="${esc(nom({t:p.tipo,c:p.color}))}"><img alt="" src="${esc(imgR(p))}"></button>`).join('')}</div>`:'<p class="soft">Primero añade prendas en «Mi ropa».</p>'}
+  ${ropa.length?`${tabs('mc',cs.map(x=>[x,x]),c)}<div class="cajon">${ropa.filter(p=>TIENDA[c].includes(p.tipo)).map(p=>`<button data-a="pone" data-x="${esc(p.id)}" aria-pressed="${m.piezas.some(q=>q.id===p.id)}" aria-label="${esc(nom({t:p.tipo,c:p.color}))}"><img alt="" src="${esc(imgR(p))}"></button>`).join('')}</div>`:'<p class="soft">Primero añade prendas en «Mi ropa».</p>'}
   ${botEt('etMesa',m.et||[])}${m.id?'<button class="txt soft" data-a="quitaLook" style="justify-self:start">Quitar outfit</button>':''}</div></div>`}
 function pinta(){
-  if(!listo)return;const h=location.hash.slice(1)||'hoy',k=S.mesa?'outfits':h;
+  if(!listo)return;const h=location.hash.slice(1)||'hoy',k=S.mesa&&h!=='probador'?'outfits':h;if(h==='probador'&&!S.mesa)S.mesa=mesaN();
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  v.innerHTML=S.mesa?vMesa():({hoy:vHoy,ropa:vRopa,outfits:vOutfits,repite:vRepite}[h]||vHoy)()}
+  v.innerHTML=S.mesa?vMesa():({hoy:vHoy,ropa:vRopa,outfits:vOutfits,repite:vRepite}[h]||vHoy)();if($('#cuerpo'))viste()}
 const opTipos=s=>(s===''?'<option value="">Elige</option>':'')+Object.entries(TIPOS).map(([c,l])=>`<optgroup label="${c}">${l.map(t=>`<option ${t===s?'selected':''}>${t}</option>`).join('')}</optgroup>`).join('');
 const opCol=s=>Object.keys(COLORES).map(c=>`<option ${c===s?'selected':''}>${c}</option>`).join('');
 function fIns(id,edita){
@@ -276,18 +294,20 @@ async function quees(c){
     const[t1,p]=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];if(p<.1)return'';return t1==='vaquero'&&c.width/c.height>.6?'vaquero ancho':t1}catch(e){console.warn(e);return''}}
 const lona=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};
 const png=(c,t='image/png')=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('imagen')),t));
+async function sinFondo(c,px){const w=c.width,h=c.height;
+  const{o,s}=await carga(),N=320,[k,kx]=lona(N,N);kx.drawImage(c,0,0,N,N);const q=kx.getImageData(0,0,N,N).data;let mx=1;for(let i=0;i<q.length;i++)if(i%4<3&&q[i]>mx)mx=q[i];
+    const t=new Float32Array(3*N*N),M=[.485,.456,.406],Z=[.229,.224,.225];for(let i=0;i<N*N;i++)for(let j=0;j<3;j++)t[j*N*N+i]=(q[i*4+j]/mx-M[j])/Z[j];
+    const r=await s.run({[s.inputNames[0]]:new o.Tensor('float32',t,[1,3,N,N])}),a=r[s.outputNames[0]].data;let lo=1e9,hi=-1e9;for(const y of a){if(y<lo)lo=y;if(y>hi)hi=y}
+    const m=kx.createImageData(N,N);for(let i=0;i<N*N;i++)m.data[i*4+3]=255*(a[i]-lo)/(hi-lo||1);kx.putImageData(m,0,0);
+    const[g,gx]=lona(w,h);gx.imageSmoothingQuality='high';gx.drawImage(k,0,0,w,h);const al=gx.getImageData(0,0,w,h).data;
+    for(let i=3;i<px.data.length;i+=4){const y=Math.min(1,Math.max(0,(al[i]/255-.35)/.35));px.data[i]=Math.round(255*y*y*(3-2*y))}}
 async function recorta(f){
   const u=URL.createObjectURL(f),im=new Image;im.src=u;try{await im.decode()}finally{URL.revokeObjectURL(u)}
   const e=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*e),h=Math.round(im.naturalHeight*e),[c,x]=lona(w,h);x.drawImage(im,0,0,w,h);
   const px=x.getImageData(0,0,w,h);let trans=0;for(let i=3;i<px.data.length;i+=4)if(px.data[i]<20)trans++;
   const[oc,ox]=lona(w,h);ox.fillStyle='#fff';ox.fillRect(0,0,w,h);ox.drawImage(c,0,0);const bO=await png(oc),uO=URL.createObjectURL(bO);
   if(trans<w*h*.04)try{ // si ya viene recortada (por ejemplo desde Fotos), se deja igual
-    const{o,s}=await carga(),N=320,[k,kx]=lona(N,N);kx.drawImage(c,0,0,N,N);const q=kx.getImageData(0,0,N,N).data;let mx=1;for(let i=0;i<q.length;i++)if(i%4<3&&q[i]>mx)mx=q[i];
-    const t=new Float32Array(3*N*N),M=[.485,.456,.406],Z=[.229,.224,.225];for(let i=0;i<N*N;i++)for(let j=0;j<3;j++)t[j*N*N+i]=(q[i*4+j]/mx-M[j])/Z[j];
-    const r=await s.run({[s.inputNames[0]]:new o.Tensor('float32',t,[1,3,N,N])}),a=r[s.outputNames[0]].data;let lo=1e9,hi=-1e9;for(const y of a){if(y<lo)lo=y;if(y>hi)hi=y}
-    const m=kx.createImageData(N,N);for(let i=0;i<N*N;i++)m.data[i*4+3]=255*(a[i]-lo)/(hi-lo||1);kx.putImageData(m,0,0);
-    const[g,gx]=lona(w,h);gx.imageSmoothingQuality='high';gx.drawImage(k,0,0,w,h);const al=gx.getImageData(0,0,w,h).data;
-    for(let i=3;i<px.data.length;i+=4){const y=Math.min(1,Math.max(0,(al[i]/255-.35)/.35));px.data[i]=Math.round(255*y*y*(3-2*y))}
+    await sinFondo(c,px);
     x.putImageData(px,0,0)}catch(err){console.warn(err);return{bO,uO,uS:'',con:true,tipo:await quees(oc),color:tono(ox.getImageData(0,0,w,h).data)}}
   let x0=w,y0=h,x1=0,y1=0,n=0;for(let y=0;y<h;y++)for(let i=0;i<w;i++)if(px.data[(y*w+i)*4+3]>40){n++;if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}
   if(n<w*h*.01)return{bO,uO,uS:'',con:true,tipo:await quees(oc),color:tono(ox.getImageData(0,0,w,h).data)};
@@ -349,6 +369,9 @@ function meteEn(m,id){const p=D.ropa[id];if(!p||m.piezas.some(q=>q.id===id))retu
 const ponLleva=l=>{pon1('lleva',S.ins,l.map(x=>x.t+'|'+x.c));fIns(S.ins,true);pinta()};
 const A={
   suma(){limpiaN();fSuma()},esto(k){if(k==='prenda'){const l=S.nuevas.map(x=>x.f);limpiaN();ficha.close();anade(l)}else if(k==='quiero'){const l=S.nuevas.map(x=>x.f);limpiaN();guardaQuiero(l)}else guardaFotos(k)},
+  async instala(){if(pide){const p=pide;pide=null;p.prompt();try{await p.userChoice}catch{}return pinta()}const movil=navigator.maxTouchPoints>1;ficha.innerHTML=`<div class="hoja" style="max-width:520px;margin:auto"><div class="fila entre"><h2>Instalar como app</h2><button class="txt soft" data-a="cierra">Cerrar</button></div><p>${movil?'1. Toca Compartir, abajo en Safari.<br>2. Elige «Añadir a pantalla de inicio».':'1. Abre el menú Archivo de Safari.<br>2. Elige «Añadir al Dock».'}</p><p class="soft"><small>La primera vez te pedirá otra vez la clave de Criterio.</small></p></div>`;ficha.showModal()},
+  modo(x){S.modo=x;pinta()},ajusta(x){const p=S.mesa.piezas.find(p=>p.id===S.sel);if(!p)return;if(x[0]==='w')p.aw=num((p.aw||1)*(x[1]==='+'?1.06:.944),.5,2,1);else p.ay=num((p.ay||0)+(x[1]==='+'?.04:-.04),-1,1,0);viste()},
+  sinAvatar(){const a=copia(D.avatar.yo);pon1('avatar','yo',null);pinta();aviso('Ahora sale el maniquí.',()=>{pon1('avatar','yo',a);pinta()})},
   temp(x){S.temp=x;pinta()},ar(x){S.ar=x;$('#aviso').hidden=true;pinta()},deseo(x){fQuiero(x)},
   deseoOk(x){const q=leeQ();if(q.enlace&&!enlaceOk(q.enlace))return aviso('El enlace tiene que empezar por https.');pon1('quiero',x,{...D.quiero[x],...q});ficha.close();pinta()},
   deseoFuera(x){const a=copia(D.quiero[x]);pon1('quiero',x,{...a,fuera:Date.now()});ficha.close();pinta();aviso('Quitada de tu wishlist.',()=>{pon1('quiero',x,a);pinta()})},
@@ -357,7 +380,7 @@ const A={
   et(x){S.et=x;pinta()},ot(x){S.ot=x;S.et='';$('#aviso').hidden=true;pinta()},
   etiqueta(e){const r=quien(S.ins),v=etiq(r),n=v.includes(e)?v.filter(x=>x!==e):[...v,e],y=ficha.scrollTop;pon1('etiq',S.ins,n,1500);fIns(S.ins);ficha.scrollTop=y;pinta()},
   noGusta(){const f=D.fotos[S.ins]&&copia(D.fotos[S.ins]),k=S.ins;if(f){pon1('fotos',k,{...f,fuera:Date.now()});ficha.close();pinta();return aviso('Quitado.',()=>{pon1('fotos',k,f);pinta()})}const x=S.ins,a=D.gusta[x]??null;pon1('gusta',x,false);S.elegidos=[];ficha.close();pinta();aviso('Fuera de tu inspiración.',()=>{pon1('gusta',x,a);pinta()})},
-  usar(x){A.nuevo();meteEn(S.mesa,x);S.mc=Object.keys(TIPOS).find(c=>c!==catDe(D.ropa[x].tipo));ficha.close();pinta()},editaP(x){fPrenda(x,true)},otros(){elige();pinta();$('.hoy')?.scrollTo(0,0);scrollTo(0,0)},cat(x){S.cat=x;pinta()},ver(x){S.ver=x;pinta()},abre(x){fIns(x)},cierra(){ficha.close()},edita(){fIns(S.ins,true)},
+  usar(x){A.nuevo();meteEn(S.mesa,x);ficha.close();pinta()},editaP(x){fPrenda(x,true)},otros(){elige();pinta();$('.hoy')?.scrollTo(0,0);scrollTo(0,0)},cat(x){S.cat=x;pinta()},ver(x){S.ver=x;pinta()},abre(x){fIns(x)},cierra(){ficha.close()},edita(){fIns(S.ins,true)},
   menos(i){const l=lleva(quien(S.ins));l.splice(+i,1);ponLleva(l)},
   mas(){const l=lleva(quien(S.ins));l.push({t:$('#i-t').value,c:$('#i-c').value});ponLleva(l)},
   conesto(k){const l=favs().filter(r=>lleva(r).some(x=>x.t+'|'+x.c===k)),[t,c]=k.split('|');ficha.innerHTML=`<div class="hoja"><div class="fila entre"><h2>${esc(nom({t,c}))}</h2><button class="txt soft" data-a="cierra">Cerrar</button></div><div class="combos" style="gap:8px">${l.slice(0,30).map(tarjeta).join('')}</div>${busca({t,c},mia()).n<2&&!quiero().some(p=>p.tipo===t&&p.color===c)?`<button class="si" data-a="aQuiero" data-x="${esc(k)}">Añadir a mi wishlist</button>`:''}</div>`;ficha.showModal();ficha.scrollTop=0},
@@ -368,19 +391,19 @@ const A={
     catch(e){b.disabled=false;b.textContent='Guardar';aviso(e.message==='escribir'?'Tu clave deja ver, pero no guardar.':'No se ha podido guardar. Prueba otra vez.')}},
   cambia(x){pon1('ropa',x,conT({...D.ropa[x],tipo:$('#p-t').value,color:$('#p-c').value}));ficha.close();pinta()},
   quita(x){const a=copia(D.ropa[x]);pon1('ropa',x,{...a,fuera:Date.now()});ficha.close();pinta();aviso('Quitada del armario.',()=>{pon1('ropa',x,a);pinta()})},
-  nuevo(){S.mesa={id:'',nombre:'Outfit '+(looks().length+1),ref:'',piezas:[]};S.sel='';pinta();scrollTo(0,0)},
+  nuevo(){S.mesa=mesaN();pinta();scrollTo(0,0)},
   mesa(x){S.mesa={...copia(D.looks[x]),id:x,...(D.etiq[x]?{et:copia(D.etiq[x])}:{})};S.mesa.piezas=S.mesa.piezas.filter(p=>D.ropa[p.id]);S.sel='';pinta();scrollTo(0,0)},
   montar(){const r=refs.find(x=>x.id===S.ins),ropa=mia();S.mesa={id:'',nombre:'Outfit '+(looks().length+1),ref:r.id,piezas:[]};for(const x of lleva(r)){const m=busca(x,ropa);if(m.p)meteEn(S.mesa,m.p.id)}S.sel='';ficha.close();pinta();scrollTo(0,0)},
   mc(x){S.mc=x;pinta()},pone(x){const m=S.mesa,i=m.piezas.findIndex(p=>p.id===x);if(i<0){meteEn(m,x);S.sel=x}else{m.piezas.splice(i,1);S.sel=''}pinta()},
   talla(x){const p=S.mesa.piezas.find(p=>p.id===S.sel);if(p){p.w=num(p.w*x,8,120,40);pinta()}},frente(){const l=S.mesa.piezas,i=l.findIndex(p=>p.id===S.sel);l.push(...l.splice(i,1));pinta()},
   fueraP(){S.mesa.piezas=S.mesa.piezas.filter(p=>p.id!==S.sel);S.sel='';pinta()},
   etMesa(e){const m=S.mesa;m.et=(m.et||[]).includes(e)?m.et.filter(x=>x!==e):[...(m.et||[]),e];pinta()},
-  dejaMesa(){S.mesa=null;pinta()},
+  dejaMesa(){S.mesa=null;if(location.hash==='#probador')location.hash='outfits';else pinta()},
   guardaMesa(){const{id:id0,et,...m}=S.mesa,id=id0||'l'+azar();m.nombre||='Outfit';if(et)pon1('etiq',id,et);m.fecha=m.fecha||Date.now();pon1('looks',id,m);S.mesa=null;S.ot='mios';if(location.hash==='#outfits')pinta();else{S.ok=true;location.hash='outfits'}aviso('Outfit guardado.')},
   quitaLook(){const x=S.mesa.id,a=copia(D.looks[x]);pon1('looks',x,{...a,fuera:Date.now()});S.mesa=null;pinta();aviso('Outfit quitado.',()=>{pon1('looks',x,a);pinta()})}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset.x)});
-v.addEventListener('change',e=>{if(e.target.id==='filtro'){S.filtro=e.target.value;elige();return pinta()}if(e.target.id==='quiero'){const f=[...e.target.files];e.target.value='';return guardaQuiero(f)}if(e.target.id==='insp'){const f=[...e.target.files];e.target.value='';return entra(f,'insp')}if(e.target.id==='fotos'){const f=[...e.target.files];e.target.value='';anade(f)}});
+v.addEventListener('change',e=>{if(e.target.id==='filtro'){S.filtro=e.target.value;elige();return pinta()}if(e.target.id==='miCuerpo'){const f=e.target.files[0];e.target.value='';if(f)haceAvatar(f);return}if(e.target.id==='quiero'){const f=[...e.target.files];e.target.value='';return guardaQuiero(f)}if(e.target.id==='insp'){const f=[...e.target.files];e.target.value='';return entra(f,'insp')}if(e.target.id==='fotos'){const f=[...e.target.files];e.target.value='';anade(f)}});
 v.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='enlaceQ'){const m=/https?:\/\/[^\s<>"']+/.exec($('#urlQ').value);try{const u=new URL(m[0]);if(u.protocol==='http:')u.protocol='https:';quieroEnlace(u)}catch{aviso('Eso no parece un enlace.')}}});
 ficha.addEventListener('change',async e=>{if(e.target.id==='fotoQ'&&e.target.files[0]){const id=S.quiero;pon1('quiero',id,{...D.quiero[id],...leeQ()});aviso('Guardando…');try{const x=await fotoQuiero(e.target.files[0]),a=D.quiero[id];pon1('quiero',id,{...a,img:x.img,tipo:a.tipo||x.tipo,color:a.tipo?a.color:x.color});pinta();if(ficha.open&&S.quiero===id)fQuiero(id);aviso('Foto puesta.')}catch{aviso('No he podido abrir la foto. Prueba con otra.')}return}if(e.target.id==='subir'){S.nuevas=[...e.target.files].map(f=>({f,u:URL.createObjectURL(f)}));if(S.nuevas.length)fSuma()}});
 ficha.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='enlace')guardaEnlace($('#url').value)});
@@ -390,11 +413,11 @@ ficha.addEventListener('click',e=>{if(e.target===ficha&&!S.lista.length)ficha.cl
 addEventListener('hashchange',()=>{if(!S.ok)$('#aviso').hidden=true;S.ok=false;S.mesa=null;pinta();scrollTo(0,0)});
 // arrastrar en el lienzo
 let ar=null;
-v.addEventListener('pointerdown',e=>{const b=e.target.closest('.p');if(!b){if(e.target.id==='lienzo'&&S.sel){S.sel='';pinta()}return}
+let gira=null;v.addEventListener('pointerdown',e=>{if(e.target.id==='cuerpo'&&S.av?.f.length>1){gira={x:e.clientX,g:S.giro,id:e.pointerId,w:e.target.clientWidth};e.preventDefault();return}const b=e.target.closest('.p');if(!b){if(e.target.id==='lienzo'&&S.sel){S.sel='';pinta()}return}
   const p=S.mesa.piezas.find(x=>x.id===b.dataset.p),r=$('#lienzo').getBoundingClientRect();if(S.sel!==p.id){S.sel=p.id;pinta()}
   ar={p,r,x:e.clientX,y:e.clientY,x0:p.x,y0:p.y,el:$(`.p[data-p="${CSS.escape(p.id)}"]`),id:e.pointerId};e.preventDefault()});
-addEventListener('pointermove',e=>{if(!ar||e.pointerId!==ar.id)return;ar.p.x=num(ar.x0+(e.clientX-ar.x)/ar.r.width*100,-40,92,0);ar.p.y=num(ar.y0+(e.clientY-ar.y)/ar.r.height*100,-40,94,0);ar.el.style.left=ar.p.x+'%';ar.el.style.top=ar.p.y+'%'});
-for(const t of['pointerup','pointercancel'])addEventListener(t,()=>ar=null);
+addEventListener('pointermove',e=>{if(gira&&e.pointerId===gira.id){const g=gira.g+(e.clientX-gira.x)/gira.w*S.av.f.length*.8,a=Math.round(S.giro);S.giro=g;if(Math.round(g)!==a)viste();return}if(!ar||e.pointerId!==ar.id)return;ar.p.x=num(ar.x0+(e.clientX-ar.x)/ar.r.width*100,-40,92,0);ar.p.y=num(ar.y0+(e.clientY-ar.y)/ar.r.height*100,-40,94,0);ar.el.style.left=ar.p.x+'%';ar.el.style.top=ar.p.y+'%'});
+for(const t of['pointerup','pointercancel'])addEventListener(t,()=>ar=gira=null);
 v.addEventListener('keydown',e=>{const b=e.target.closest('.p'),d={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];if(!b)return;const p=S.mesa.piezas.find(x=>x.id===b.dataset.p);if(d){e.preventDefault();S.sel=p.id;p.x=num(p.x+d[0],-40,92,0);p.y=num(p.y+d[1],-40,94,0)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();S.sel=p.id}else return;pinta();$(`.p[data-p="${CSS.escape(p.id)}"]`).focus()});
 
 /* ---------- arranque ---------- */

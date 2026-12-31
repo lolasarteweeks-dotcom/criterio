@@ -1,3 +1,5 @@
 onnxruntime-web 1.31.1, Microsoft, licencia MIT. https://github.com/microsoft/onnxruntime
 Modelo u2netp (U-2-Net), Xuebin Qin y otros, licencia Apache 2.0. https://github.com/xuebinqin/U-2-Net
 Modelo prendas.onnx: EfficientNet-Lite0, Google, licencia Apache 2.0, convertido a ONNX de 8 bits. https://ai.google.dev/edge/mediapipe/solutions/vision/image_classifier
+
+pose/: MediaPipe Tasks Vision 1.5.0 y Pose Landmarker Lite, de Google, licencia Apache 2.0 (pose/LICENCIA.txt).
