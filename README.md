@@ -1,3 +1,3 @@
 # Criterio
 
-Página para elegir referencias visuales con cupo. Aquí solo está el código: las imágenes y los datos viven en un repositorio privado aparte.
+Página para guardar referencias visuales y ordenarlas en carpetas. Aquí solo está el código: las imágenes y los datos viven en un repositorio privado aparte.

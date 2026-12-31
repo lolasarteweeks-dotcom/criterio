@@ -134,21 +134,24 @@ body.encima main{outline:2px dashed var(--soft);outline-offset:-8px;border-radiu
 @media(max-width:420px){.par{grid-template-columns:minmax(0,1fr)}}
 .parte{margin:36px 0 16px}.carpetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px}
 .carp{display:grid;grid-template-columns:1fr auto;gap:8px 6px;color:inherit;text-decoration:none}.cuatro{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2px;aspect-ratio:1;border-radius:var(--r);overflow:hidden;background:var(--field)}.cuatro img{width:100%;height:100%;object-fit:cover;display:block}.cuatro>*{min-height:0;overflow:hidden}
+.cuatro.una{grid-template-columns:1fr}.vacias{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.vacias a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);text-decoration:none;font-weight:500}
+.parte{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.parte .soft{font-size:15px;font-weight:400;letter-spacing:0}.pasos .chips+.sub{margin-top:16px}.sub{font-size:14px;color:var(--soft);margin-bottom:8px}.foto4 .hoy{grid-column:1/-1}.pliega{margin-top:14px}
+.anade select,.ficha select{appearance:none;-webkit-appearance:none}
 </style>
 </head>
 <body>
 <header>
-  <a class="marca" href="#decidir">Criterio</a>
-  <nav aria-label="Secciones"><a href="#decidir">Decidir</a><a href="#guardados">Guardados</a><a href="#proyectos">Carpetas</a><a href="#criterio">Criterio</a></nav>
+  <a class="marca" href="#guardados">Criterio</a>
+  <nav aria-label="Secciones"><a href="#ordenar">Por ordenar</a><a href="#guardados">Guardados</a></nav>
   <button class="si" data-a="anade">Añadir</button>
 </header>
 <p id="red" role="status" hidden></p>
-<main id="v"><p class="soft">Abriendo tus referencias…</p></main>
+<main id="v"><p class="soft">Abriendo…</p></main>
 <dialog id="ficha" aria-label="Ficha de la referencia"></dialog>
 <div id="aviso" role="status" hidden><span></span><button class="txt" hidden>Deshacer</button></div>
 <script>
 {
-const DIA=864e5, CUPO=12, CUPO_MIRADA=24, ENTRADA=12, CADUCA=14, REPASO=60, ACTIVOS=5;
+const DIA=864e5, TANDA=20; // enlaces o fotos que se pueden añadir de una vez
 /* ---------- datos: el repositorio privado de GitHub ----------
    datos.json lleva las fichas; img/ y vid/, los archivos; cola/, los enlaces por traer (los recoge una GitHub Action).
    Aquí no hay claves ni datos escritos: la clave la escribe la dueña y se queda en su navegador. */
@@ -235,30 +238,25 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const color=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#888888';
 const url=id=>/^(img|vid)\/[\w.-]+$/.test(id||'')?'f/'+id:''; // los sirve sw.js desde el repositorio privado
 const src=r=>esc(url(r.img));
-const alt=r=>esc(r.uso||'Referencia por decidir');
-const S={sel:null,fp:'',fa:'',q:'',lista:[],auto:false,prop:'',ra:'',avisos:[],refs:[],pros:[],listo:{refs:false,pros:false},borr:{},duelo:null,corte:null,vaciar:false,cerrar:false,error:''};
+const alt=r=>esc(r.uso||[pro(r.proyecto)?.nombre,r.aspecto].filter(Boolean).join(', ')||'Por ordenar');
+const S={sel:null,q:'',lista:[],ra:'',refs:[],pros:[],listo:{refs:false,pros:false},borr:{},corte:null,vaciar:false};
 let db=null, assets=null, deshacer=null, tAviso=0, pendiente=false, ocupado=false;
 
 /* ---------- lecturas ---------- */
-const estado=r=>r.estado==='entrada'&&Date.now()-r.entro>CADUCA*DIA?'caducada':r.estado;
-const entrada=()=>S.refs.filter(r=>estado(r)==='entrada').sort((a,b)=>a.entro-b.entro);
+const entrada=()=>S.refs.filter(r=>r.estado==='entrada').sort((a,b)=>a.entro-b.entro); // por ordenar: no caduca y no tiene tope
 const llegando=()=>S.refs.filter(r=>r.estado==='llegando').sort((a,b)=>a.entro-b.entro);
-const dentro=p=>S.refs.filter(r=>r.estado==='dentro'&&r.proyecto===p).sort((a,b)=>a.orden-b.orden);
-const resto=p=>S.refs.filter(r=>r.estado==='resto'&&(!p||r.proyecto===p)).sort((a,b)=>(b.auto?1:0)-(a.auto?1:0)||a.orden-b.orden); // guardado, pero no a la vista
-const fuera=()=>S.refs.filter(r=>['fuera','caducada'].includes(estado(r))).sort((a,b)=>(b.salio||b.entro)-(a.salio||a.entro));
+const guardadas=p=>S.refs.filter(r=>['dentro','resto'].includes(r.estado)&&(!p||r.proyecto===p)).sort((a,b)=>(b.orden||b.entro)-(a.orden||a.entro));
+const fuera=()=>S.refs.filter(r=>r.estado==='fuera').sort((a,b)=>(b.salio||b.entro)-(a.salio||a.entro));
 const pro=id=>S.pros.find(p=>p.id===id);
-const abiertos=()=>S.pros.filter(p=>!p.cerrado).sort((a,b)=>(a.orden||0)-(b.orden||0));
-const tema=p=>pro(p)?.tipo==='tema'; // un tema (pelo, outfits…) no se cierra ni caduca
-const cupo=p=>pro(p)?.cupo||(p==='mirada'?CUPO_MIRADA:CUPO);
-const aspectosDe=p=>Array.isArray(pro(p)?.aspectos)&&pro(p).aspectos.length?pro(p).aspectos:ASPECTOS;
-const todosAsp=()=>[...new Set([...ASPECTOS,...S.pros.flatMap(p=>Array.isArray(p.aspectos)?p.aspectos:[])])];
-const repaso=()=>S.refs.filter(r=>r.estado==='dentro'&&pro(r.proyecto)&&!pro(r.proyecto).cerrado&&!tema(r.proyecto)&&Date.now()-r.revisado>REPASO*DIA).sort((a,b)=>a.revisado-b.revisado);
-const palabras=t=>(t||'').trim().split(/\s+/).filter(Boolean).length;
+const tema=p=>pro(p)?.tipo==='tema'; // un tema es de siempre; un proyecto se acaba
+const abiertos=()=>S.pros.filter(p=>!p.cerrado).sort((a,b)=>(tema(a.id)?1:0)-(tema(b.id)?1:0)||(a.orden||0)-(b.orden||0));
+const etiquetas=p=>[...new Set([...(Array.isArray(pro(p)?.aspectos)&&pro(p).aspectos.length?pro(p).aspectos:ASPECTOS),...guardadas(p).map(r=>r.aspecto).filter(Boolean)])];
 const fecha=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'long'});
 const plural=(n,a,b)=>n+' '+(n===1?a:b);
-const primero=()=>entrada().find(r=>r.id===S.sel)||entrada()[0]||repaso()[0];
-const borr=r=>S.borr[r.id]||={proyecto:abiertos().some(p=>p.id===r.sugerida?.proyecto)?r.sugerida.proyecto:abiertos().some(p=>p.id===S.ultimo)?S.ultimo:null,aspecto:r.sugerida?.aspecto||null,uso:r.sugerida?.uso||''};
-const vista=()=>location.hash.slice(1)||'decidir';
+const primero=()=>entrada().find(r=>r.id===S.sel)||entrada()[0];
+const vale=p=>abiertos().some(x=>x.id===p)?p:null;
+const borr=r=>S.borr[r.id]||={proyecto:vale(r.sugerida?.proyecto),aspecto:vale(r.sugerida?.proyecto)&&r.sugerida.aspecto||null,uso:r.uso||''};
+const vista=()=>location.hash.slice(1)||'guardados';
 
 /* ---------- guardar ---------- */
 function aviso(t,des){clearTimeout(tAviso);deshacer=des||null;$('#aviso span').textContent=t;$('#aviso button').hidden=!des;$('#aviso').hidden=false;tAviso=setTimeout(()=>{$('#aviso').hidden=true;deshacer=null},des?9000:5000)}
@@ -295,7 +293,7 @@ function paleta(c){
 const luz=([r,g,b])=>.3*r+.59*g+.11*b;
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function huella(c){const d=lienzo(c,9,8).getContext('2d').getImageData(0,0,9,8).data;let s='';for(let y=0;y<8;y++)for(let x=0;x<8;x++){const g=i=>luz([d[i],d[i+1],d[i+2]]),i=(y*9+x)*4;s+=g(i)>g(i+4)?1:0}return s}
-const parecida=r=>r.huella&&S.refs.filter(o=>o.id!==r.id&&o.huella&&(estado(o)!=='entrada'||o.entro<r.entro)).find(o=>{let n=0;for(let i=0;i<64;i++)if(o.huella[i]!==r.huella[i])n++;return n<=5});
+const parecida=r=>r.huella&&S.refs.filter(o=>o.id!==r.id&&o.huella&&o.estado!=='fuera').find(o=>{let n=0;for(let i=0;i<64;i++)if(o.huella[i]!==r.huella[i])n++;return n<=5});
 async function preparar(img,sx,sy,sw,sh){
   const W=sw??(img.naturalWidth||img.width),H=sh??(img.naturalHeight||img.height),k=Math.min(1,1600/Math.max(W,H));
   const c=lienzo(img,Math.max(1,Math.round(W*k)),Math.max(1,Math.round(H*k)),sx,sy,sw,sh);
@@ -318,43 +316,43 @@ const limpio=u=>{try{const x=new URL(u),h=x.hostname.replace(/^www\./,'');if(x.p
   if(h.endsWith('youtube.com')&&x.searchParams.get('v'))return`https://www.youtube.com/watch?v=${x.searchParams.get('v')}`;
   return`https://${x.hostname}${x.pathname}`.replace(/\/+$/,'')+'/'}catch{return''}};
 const deDonde=u=>{const h=(()=>{try{return new URL(u).hostname}catch{return''}})();return/instagram\.com$/.test(h)?'Instagram':/tiktok\.com$/.test(h)?'TikTok':/pinterest\.|pin\.it$/.test(h)?'Pinterest':h.replace(/^www\./,'')};
-async function traer(texto){ // guarda los enlaces; la imagen la trae la Action de GitHub
+async function traer(texto,p){ // guarda los enlaces; la imagen la trae la Action de GitHub
   const us=[...new Set((String(texto).match(/https?:\/\/[^\s<>"']+/g)||[]).map(limpio).filter(Boolean))];
   if(!us.length){aviso('Ahí no hay ningún enlace. Copia el enlace de la publicación y pégalo.');return false}
   if(!db||!S.listo.refs){aviso('Aún no se puede guardar aquí. Espera un momento y prueba otra vez.');return false}
-  const nuevos=us.filter(u=>!S.refs.some(r=>limpio(r.enlace||'')===u)),sitio=ENTRADA-entrada().length-llegando().length;
+  const nuevos=us.filter(u=>!S.refs.some(r=>limpio(r.enlace||'')===u));
   if(!nuevos.length){aviso(us.length===1?'Ese enlace ya lo tienes.':'Esos enlaces ya los tienes.');return true}
-  if(sitio<=0){aviso(`Tienes ${ENTRADA} por decidir. Decide alguna antes de añadir más.`);return false}
-  const lote=nuevos.slice(0,sitio),t=Date.now();red('Guardando…');let n=0;
-  for(const[i,u]of lote.entries())try{await db.collection('refs').add({estado:'llegando',enlace:u,entro:t+i});n++}catch{}
+  const lote=nuevos.slice(0,TANDA),t=Date.now(),x=vale(p)?{proyecto:p,al:'dentro'}:{};red('Guardando…');let n=0;
+  for(const[i,u]of lote.entries())try{await db.collection('refs').add({estado:'llegando',enlace:u,entro:t+i,...x});n++}catch{}
   red('');if(!n){aviso('No se ha podido guardar. Prueba otra vez.');return false}
-  aviso(`${n===1?'Enlace guardado.':n+' enlaces guardados.'}${nuevos.length>lote.length?` ${nuevos.length-lote.length} no caben: el máximo es ${ENTRADA}.`:''}`);
-  if(vista()!=='decidir')location.hash='decidir';
+  aviso(`${n===1?'Enlace guardado.':n+' enlaces guardados.'}${nuevos.length>lote.length?` Faltan ${nuevos.length-lote.length}: de una vez caben ${TANDA}.`:''}`);
   llama();return true;
 }
 function llama(){nube.pide('');pinta()} // un archivo en cola/ despierta a la Action
 const espera=()=>{const l=llegando();return l.length?`<div class="card llegan" style="margin-bottom:20px"><h3>${l.length===1?'Un enlace en camino':l.length+' enlaces en camino'}</h3><p class="soft">${'Puedes cerrar la app: la imagen llega sola en un par de minutos.'}</p>${l.map(r=>`<div class="fila entre"><span>${esc(deDonde(r.enlace))}${r.fallo?`: ${esc(r.fallo)}`:''} <span class="soft">${esc(r.enlace.replace(/^https:\/\/(www\.)?[^/]+/,'').slice(0,28))}</span></span><button data-a="quitaenlace" data-x="${esc(r.id)}">Quitar</button></div>`).join('')}${l.some(r=>r.fallo||Date.now()-r.entro>6e5)?'<button data-a="insiste">Volver a intentar</button>':''}</div>`:''};
 const medio=(r,id='')=>r.video?`<video ${id} src="${esc(url(r.video))}" poster="${src(r)}" controls playsinline loop preload="none"></video>`:`<img ${id} src="${src(r)}" alt="${alt(r)}">`;
 const tira=r=>Array.isArray(r.mas)&&r.mas.length?`<div class="mas">${r.mas.map(x=>`<img src="${esc(url(x))}" alt="Otra imagen de la publicación" loading="lazy">`).join('')}</div>`:'';
+const opciones=(p,vacio)=>{const o=x=>`<option value="${esc(x.id)}" ${x.id===p?'selected':''}>${esc(x.nombre)}</option>`,a=abiertos();if(p&&!vale(p)&&pro(p))a.push(pro(p));const g=(t,l)=>l.length?`<optgroup label="${t}">${l.map(o).join('')}</optgroup>`:'';return(vacio?`<option value="">${vacio}</option>`:'')+g('Proyectos',a.filter(x=>!tema(x.id)))+g('Temas',a.filter(x=>tema(x.id)))};
 function verAnade(){
-  ficha.dataset.id='';ficha.innerHTML=`<div class="anade"><div class="fila entre"><h2>Añadir</h2><button data-a="x">Cerrar</button></div><label for="pega"><b>Pega el enlace</b></label><textarea id="pega" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="De Instagram, TikTok o Pinterest. Puedes pegar varios."></textarea><button class="si" data-a="trae">Guardar</button><p class="soft">La imagen se guarda y se ve aquí dentro. No hace falta volver a la otra app.</p><label class="otro">O elige una imagen<input id="meter" type="file" accept="image/*" multiple></label></div>`;
-  if(!ficha.open)ficha.showModal();$('#pega').focus();
+  const h=vista(),aqui=h.startsWith('p-')?vale(h.slice(2)):null;
+  ficha.dataset.id='';ficha.innerHTML=`<div class="anade"><div class="fila entre"><h2>Añadir</h2><button data-a="x">Cerrar</button></div>
+  <button data-a="pegar">Pegar el enlace copiado</button><textarea id="pega" aria-label="Enlace" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Enlace de Instagram, TikTok o Pinterest"></textarea>
+  <div><label for="a-pro"><b>Carpeta</b></label><select id="a-pro" style="margin-top:8px">${opciones(aqui,'Lo decido luego')}</select></div>
+  <button class="si" data-a="trae">Guardar</button><label class="otro">O elige fotos del móvil<input id="meter" type="file" accept="image/*" multiple></label></div>`;
+  if(!ficha.open)ficha.showModal();
 }
-async function meter(files){
+async function meter(files,p){
   files=[...files].filter(f=>f.type.startsWith('image/')||/\.(heic|heif)$/i.test(f.name));
   if(!files.length)return aviso('Ahí no hay ninguna imagen. Guarda o captura la imagen y añádela.');
   if(!db||!assets||!S.listo.refs)return aviso('Aún no se puede guardar aquí. Espera un momento y prueba otra vez.');
-  const sitio=ENTRADA-entrada().length-llegando().length;
-  if(sitio<=0)return aviso(`Tienes ${ENTRADA} por decidir. Decide alguna antes de añadir más.`);
-  const lote=files.slice(0,sitio),t=Date.now();let bien=0,mal=0;
+  const lote=files.slice(0,TANDA),t=Date.now(),va=vale(p)?{estado:'dentro',proyecto:p,uso:'',orden:t}:{estado:'entrada'};let bien=0,mal=0;
   for(const [i,f] of lote.entries()){
     red(`Añadiendo ${i+1} de ${lote.length}…`);
-    try{const g=await abrirImg(f),m=marcoCaptura(g),d=await preparar(g);let c=d;if(m){c=await preparar(g,0,m.y,m.W,m.h);c.antes=[d.img]}await db.collection('refs').add({...c,estado:'entrada',entro:t+i,enlace:''});bien++}catch(e){mal++}
+    try{const g=await abrirImg(f),m=marcoCaptura(g),d=await preparar(g);let c=d;if(m){c=await preparar(g,0,m.y,m.W,m.h);c.antes=[d.img]}await db.collection('refs').add({...c,...va,entro:t+i,enlace:''});bien++}catch(e){mal++}
   }
   red('');
-  const resto=files.length-lote.length;
-  aviso([bien?plural(bien,'imagen por decidir.','imágenes por decidir.'):'',resto?`${resto} no caben: el máximo es ${ENTRADA}.`:'',mal?`${mal} no se han podido abrir.`:''].filter(Boolean).join(' '));
-  if(bien&&vista()!=='decidir')location.hash='decidir';
+  const quedan=files.length-lote.length;
+  aviso([bien?`${plural(bien,'imagen','imágenes')} ${vale(p)?'en '+pro(p).nombre:'por ordenar'}.`:'',quedan?`Faltan ${quedan}: de una vez caben ${TANDA}.`:'',mal?`${mal} no se han podido abrir.`:''].filter(Boolean).join(' '));
 }
 /* ---------- vistas ---------- */
 function pinta(){
@@ -362,106 +360,77 @@ function pinta(){
   if(v.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='file'){pendiente=true;return}
   pendiente=false;
   const h=vista(),n=entrada().length;
-  document.querySelectorAll('nav a').forEach(x=>{const s=x.hash.slice(1);x.toggleAttribute('aria-current',false);if(s===h||(s==='proyectos'&&h.startsWith('p-'))||(s==='guardados'&&h==='fuera'))x.setAttribute('aria-current','page')});
-  $('nav a').textContent=n?`Decidir (${n})`:'Decidir';
+  document.querySelectorAll('nav a').forEach(x=>{x.removeAttribute('aria-current');if((x.hash==='#ordenar')===(h==='ordenar'))x.setAttribute('aria-current','page')});
+  $('nav a').textContent=n?`Por ordenar (${n})`:'Por ordenar';
   if(!S.listo.refs||!S.listo.pros)return;
-  const ab=$('#llevar')?.open;
-  v.innerHTML=h==='proyectos'?vPros():h==='guardados'?vGuardados():h==='criterio'?vCriterio():h==='fuera'?vFuera():h.startsWith('p-')&&pro(h.slice(2))?vPro(pro(h.slice(2))):vDecidir();
-  const av=S.avisos[0];if(av&&(h==='decidir'||h==='guardados'))v.insertAdjacentHTML('afterbegin',`<div class="card fila entre" style="margin-bottom:20px"><div style="flex:1 1 260px"><h3>Repaso del ${fecha(av.fecha)}</h3><p>${esc(av.texto)}</p></div><button data-a="visto">Visto</button></div>`);
-  if(ab&&$('#llevar'))$('#llevar').open=true;
+  const ab=[...v.querySelectorAll('details[open][id]')].map(d=>d.id);
+  v.innerHTML=h==='ordenar'?vOrdenar():h==='fuera'?vFuera():h.startsWith('p-')&&pro(h.slice(2))?vPro(pro(h.slice(2))):vGuardados();
+  for(const id of ab){const d=document.getElementById(id);if(d)d.open=true}
 }
-function vDecidir(){
-  const e=entrada(),rep=repaso(),r=primero();
-  if(!r)return `${espera()}<section class="vacio"><div class="card suelta"><h1>Todo decidido</h1><p class="soft">Copia el enlace de lo que te interese en Instagram, TikTok o Pinterest y pégalo en Añadir. La imagen llega sola.</p></div><div class="card"><h2 style="margin-bottom:16px">Antes de guardar</h2>${reglas()}</div></section>`;
-  if(S.duelo===r.id)return vDuelo(r);
-  if(!e.length)return vRepaso(r,rep.length);
-  const b=borr(r),quedan=Math.max(1,Math.ceil((r.entro+CADUCA*DIA-Date.now())/DIA)),igual=parecida(r),o=r.opinion;
-  const riv=b.proyecto&&b.aspecto?dentro(b.proyecto).filter(x=>x.aspecto===b.aspecto):[];
-  return `${espera()}<section class="conbarra"><div class="cabeza"><h1>¿Se queda?</h1><p class="soft">${e.length===1?'Es la última':'Quedan '+e.length}. Esta sale sola en ${plural(quedan,'día','días')}.</p></div>
-  ${e.length>1&&!S.corte?`<div class="cola">${e.map((x,i)=>`<button data-a="elige" data-x="${x.id}" aria-pressed="${x.id===r.id}" aria-label="Imagen ${i+1}"><img src="${src(x)}" alt=""></button>`).join('')}</div>`:''}
-  <div class="juicio"><div class="lienzo"><div class="marco${S.corte?' cortando':''}">${S.corte?`<img id="grande" src="${src(r)}" alt="Imagen por decidir">`:medio(r,'id="grande"')}${S.corte?caja():''}</div>${S.corte?'':tira(r)}</div>
+function vOrdenar(){
+  const e=entrada(),r=primero();
+  if(!r)return `${espera()}<section class="card suelta"><h1>Nada por ordenar</h1><p class="soft">Lo que añadas sin carpeta espera aquí hasta que quieras. No caduca.</p><button class="si" data-a="anade">Añadir</button></section>`;
+  const b=borr(r),igual=parecida(r),ch=l=>`<div class="chips">${l.map(p=>`<button data-a="bp" data-x="${esc(p.id)}" aria-pressed="${b.proyecto===p.id}">${esc(p.nombre)}</button>`).join('')}</div>`,ps=abiertos().filter(p=>!tema(p.id)),ts=abiertos().filter(p=>tema(p.id));
+  return `${espera()}<section class="conbarra"><div class="cabeza"><h1>¿Dónde va?</h1><p class="soft">${e.length===1?'Queda una':'Quedan '+e.length}. Sin prisa, no caducan.</p></div>
+  ${e.length>1&&!S.corte?`<div class="cola">${e.map((x,i)=>`<button data-a="elige" data-x="${x.id}" aria-pressed="${x.id===r.id}" aria-label="Imagen ${i+1}"><img src="${src(x)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
+  <div class="juicio"><div class="lienzo"><div class="marco${S.corte?' cortando':''}">${S.corte?`<img id="grande" src="${src(r)}" alt="Imagen por ordenar">`:medio(r,'id="grande"')}${S.corte?caja():''}</div>${S.corte?'':tira(r)}</div>
   <div class="pasos">${S.corte?`<div class="final"><button data-a="nocortar">Cancelar</button><button class="si" data-a="cortar">Recortar</button></div>`:`
-  <div class="fila"><button data-a="corte">Recortar</button>${r.antes?.length?'<button data-a="original">Imagen entera</button>':''}</div>
-  ${S.error?`<p class="card">${esc(S.error)}</p>`:''}
-  ${o?`<div class="card voz"><h3>${esc({quedatela:'Yo me la quedaría',fuera:'Yo la dejaría fuera',duda:'Tengo dudas'}[o.veredicto]||'Segunda opinión')}${o.proyecto?', en '+esc(o.proyecto):''}</h3><p>${esc(o.razon)}</p><p class="soft">${esc(o.pregunta)}</p></div>`:''}
-  ${igual?`<div class="card"><p>Se parece mucho a una que ${estado(igual)==='dentro'?'ya tienes en '+esc(pro(igual.proyecto)?.nombre):estado(igual)==='entrada'?'también está por decidir':'ya dejaste fuera'}.</p><div class="compite"><img src="${src(igual)}" alt="La parecida"></div></div>`:''}
-  <fieldset class="card"><legend>¿En qué carpeta?</legend><div class="chips">${abiertos().map(p=>`<button data-a="bp" data-x="${esc(p.id)}" aria-pressed="${b.proyecto===p.id}">${esc(p.nombre)}<span class="n">${dentro(p.id).length}/${cupo(p.id)}</span></button>`).join('')||'<a href="#proyectos">Crea primero una carpeta</a>'}</div></fieldset>
-  <fieldset class="card"><legend>¿Qué te llevas? Una sola cosa</legend><div class="chips">${aspectosDe(b.proyecto).map(x=>`<button data-a="ba" data-x="${esc(x)}" aria-pressed="${b.aspecto===x}">${esc(x)}</button>`).join('')}</div>
-  ${riv.length?`<p class="pie">${riv.length>=4?`Ya tienes ${riv.length} de ${esc(b.aspecto.toLowerCase())}: esta debería sustituir a una.`:`Ya tienes ${riv.length} de ${esc(b.aspecto.toLowerCase())} aquí. ¿Esta es mejor o dice algo distinto?`}</p><div class="compite">${riv.map(x=>`<img src="${src(x)}" alt="${alt(x)}">`).join('')}</div>`:''}</fieldset>
-  <div class="card"><label for="uso"><b>¿Qué harías con ella?</b></label><textarea id="uso" data-b="uso" maxlength="240" placeholder="La sombra dura en la pared, para el retrato de cierre">${esc(b.uso)}</textarea>
-  <label for="enlace" style="display:block;margin-top:14px"><b>Autor o enlace <span class="soft" style="font-weight:400">si lo sabes</span></b></label><input id="enlace" data-b="enlace" maxlength="400" autocapitalize="off" value="${esc(b.enlace??r.enlace)}"></div>
-  <p id="falta" class="soft" style="padding-inline:4px">${falta(b)}</p>
-  <div class="paleta" aria-label="Colores de la imagen">${(r.colores||[]).map(c=>`<i style="background:${color(c)}"></i>`).join('')}</div>
-  <div class="final fija"><button data-a="fuera">Fuera</button><button class="si" data-a="queda">Se queda</button></div>`}
+  <fieldset class="card"><legend>Carpeta</legend>${ps.length?`<p class="sub">Proyectos</p>${ch(ps)}`:''}${ts.length?`<p class="sub">Temas</p>${ch(ts)}`:''}</fieldset>
+  ${b.proyecto?`<fieldset class="card"><legend>Etiqueta <span class="soft" style="font-weight:400">si quieres</span></legend><div class="chips">${etiquetas(b.proyecto).map(x=>`<button data-a="ba" data-x="${esc(x)}" aria-pressed="${b.aspecto===x}">${esc(x)}</button>`).join('')}</div></fieldset>
+  <div class="card"><label for="uso"><b style="display:inline">Para qué la quieres</b> <span class="soft">si quieres</span></label><textarea id="uso" data-b="uso" maxlength="240" style="margin-top:10px" placeholder="La sombra dura, para un retrato">${esc(b.uso)}</textarea></div>`:''}
+  ${igual?`<div class="card"><p>Se parece mucho a una que ${igual.estado==='entrada'?'también está por ordenar':'ya tienes en '+esc(pro(igual.proyecto)?.nombre)}.</p><div class="compite"><img src="${src(igual)}" alt="La parecida"></div></div>`:''}
+  <div class="fila"><button data-a="corte">Recortar</button>${r.antes?.length?'<button data-a="original">Imagen entera</button>':''}<button data-a="fuera">No la quiero</button></div>
+  <div class="final fija"><button data-a="luego">Más tarde</button><button class="si" data-a="queda" ${b.proyecto?'':'disabled'}>${b.proyecto?'Guardar en '+esc(pro(b.proyecto).nombre):'Guardar'}</button></div>`}
   </div></div></section>`;
 }
-const REGLAS=[['Tiene destino','Sabes para qué proyecto es. «Por si acaso» no es un proyecto.'],['Te llevas una sola cosa','La luz, la silueta, la pose. Si solo te sale «me encanta», es un me gusta, no una referencia.'],['Sabrías explicarla','Se la enseñas a quien hace las fotos o el maquillaje y sabe qué hacer. Basta una frase.'],['Mejora lo que ya tienes','Mírala junto a las parecidas. Si dice lo mismo, se queda solo la mejor.']];
-const reglas=()=>`<ol class="reglas">${REGLAS.map(([a,b])=>`<li><h3>${a}</h3><p class="soft">${b}</p></li>`).join('')}</ol>`;
-function vCriterio(){return `<section><h1>Qué merece guardarse</h1><p style="margin-top:12px;max-width:60ch;font-size:19px">Una referencia no es algo que te gusta: es algo que vas a usar. Si falla una de estas cuatro cosas, no entra.</p>
-  <div class="crit"><div class="card">${reglas()}</div>
-  <div class="card"><h2>Lo que no entra</h2><ul class="reglas"><li><h3>Tutoriales, sitios y ofertas</h3><p class="soft">Son cosas que hacer, no referencias. Van a tu lista de tareas.</p></li><li><h3>Ropa que quieres comprarte</h3><p class="soft">Eso es una lista de la compra.</p></li><li><h3>Lo que sale en todos los moodboards</h3><p class="soft">Si todo el mundo parte de ahí, no te distingue.</p></li><li><h3>La quinta imagen igual</h3><p class="soft">Guardar otra no aclara la idea. Elegir, sí.</p></li></ul></div>
-  <div class="card ancho"><h2>Cómo se escribe la frase</h2><div class="par"><p><small>No sirve</small>Me encanta el rollo que tiene</p><p class="bien"><small>Sirve</small>Luz de lado que deja media cara en negro, para el retrato de cierre</p></div><p class="pie">Lo que se ve, más dónde lo usas.</p></div>
-  <div class="card"><h2>Una buena selección</h2><ul class="reglas"><li><h3>Está repartida</h3><p class="soft">De cada doce, cuatro como mucho de la misma cosa.</p></li><li><h3>No sale solo de la moda</h3><p class="soft">Busca también en cine, pintura, arquitectura y calle.</p></li><li><h3>Tiene autor</h3><p class="soft">Apúntalo cuando lo sepas: lo necesitarás para enseñarla y dar crédito.</p></li><li><h3>«Mi mirada» es más exigente</h3><p class="soft">Solo entra lo que seguiría siendo tuyo dentro de un año.</p></li></ul></div>
-  <div class="card"><h2>Lo que la app hace por ti</h2><ul class="reglas"><li><h3>${ENTRADA} por decidir, como máximo</h3><p class="soft">A los ${CADUCA} días sin decidir, salen solas.</p></li><li><h3>${CUPO} por proyecto</h3><p class="soft">Si está lleno, entra una y sale otra. En los temas, lo mejor va delante y el resto queda detrás. En «Mi mirada» caben ${CUPO_MIRADA}.</p></li><li><h3>Repaso a los ${REPASO} días</h3><p class="soft">Te pregunta si cada imagen te sigue sirviendo.</p></li><li><h3>La imagen llega sola</h3><p class="soft">Pegas el enlace y aparece aquí en un par de minutos. Si está claro de qué es, se pone sola en su tema; si no, lo decides tú.</p></li><li><h3>Nada se borra solo</h3><p class="soft">Lo que sale se puede recuperar hasta que tú lo vacíes.</p></li></ul></div></div></section>`}
-/* ---------- galería ---------- */
-const guardadas=()=>S.refs.filter(r=>r.estado==='dentro').sort((a,b)=>b.orden-a.orden);
+/* ---------- guardados ---------- */
 const llano=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function filtradas(){const q=llano(S.q).trim().split(/\s+/).filter(Boolean);return(q.length?[...guardadas(),...resto()]:guardadas()).filter(r=>(!S.auto||r.auto)&&(!S.fp||r.proyecto===S.fp)&&(!S.fa||r.aspecto===S.fa)&&q.every(w=>llano([r.uso,r.aspecto,r.enlace,r.autor,r.texto,pro(r.proyecto)?.nombre].join(' ')).includes(w)))}
-function rejilla(){const l=filtradas();S.lista=l.map(r=>r.id);return l.length?`<div class="foto4">${l.map(r=>`<button data-a="ver" data-x="${r.id}" aria-label="${alt(r)}"><img src="${src(r)}" alt="" loading="lazy"></button>`).join('')}</div>`:'<div class="card nada"><p>Nada con ese filtro.</p></div>'}
-function vGuardados(){
-  const l=guardadas(),nf=fuera().length,na=l.filter(r=>r.auto).length;if(!na)S.auto=false;
-  if(S.fp&&!l.some(r=>r.proyecto===S.fp))S.fp='';if(S.fa&&!l.some(r=>r.aspecto===S.fa))S.fa='';
-  const ps=S.pros.filter(p=>l.some(r=>r.proyecto===p.id)).sort((a,b)=>(a.orden||0)-(b.orden||0)),as=todosAsp().filter(a=>l.some(r=>r.aspecto===a));
-  const ch=(k,x,t,n)=>`<button data-a="${k}" data-x="${esc(x)}" aria-pressed="${S[k]===x}">${esc(t)}<span class="n">${n}</span></button>`;
-  return `<section><div class="cabeza"><h1>Guardados</h1><p><a href="#fuera">Fuera (${nf})</a></p></div>
-  ${l.length?`<div class="chips corre">${ch('fp','','Todo',l.length)}${na?`<button data-a="auto" aria-pressed="${S.auto}">Puestas por Claude<span class="n">${na}</span></button>`:''}${ps.map(p=>ch('fp',p.id,p.nombre,l.filter(r=>r.proyecto===p.id).length)).join('')}</div><div class="chips corre" style="margin-top:6px">${as.map(a=>ch('fa',a,a,l.filter(r=>r.aspecto===a&&(!S.fp||r.proyecto===S.fp)).length)).join('')}</div>
-  <input id="q" class="busca" type="search" placeholder="Buscar: sombra, retrato, autor…" aria-label="Buscar en tus guardados" value="${esc(S.q)}"><div id="rejilla">${rejilla()}</div>`:'<div class="card nada"><h2>Aún no hay nada</h2><p class="soft" style="margin-top:8px">Lo que decidas quedarte aparecerá aquí, junto y con filtros.</p></div>'}</section>`;
+const busca=()=>{const q=llano(S.q).trim().split(/\s+/).filter(Boolean);return guardadas().filter(r=>q.every(w=>llano([r.uso,r.aspecto,r.enlace,r.autor,r.texto,pro(r.proyecto)?.nombre].join(' ')).includes(w)))};
+const rejilla=l=>{S.lista=l.map(r=>r.id);return `<div class="foto4">${l.map(r=>`<button data-a="ver" data-x="${r.id}" aria-label="${alt(r)}"><img src="${src(r)}" alt="" loading="lazy"></button>`).join('')}</div>`};
+const METODO=[['Guarda sin pensar','Copia el enlace, pulsa Añadir y Guardar. Si no eliges carpeta, espera en Por ordenar.'],['Ordena cuando te apetezca','Una imagen, una carpeta. La etiqueta y la frase son opcionales.'],['¿Es para algo que vas a hacer?','Va a ese proyecto. Si solo te gusta, va a su tema.'],['Si dudas, déjala','Pulsa Más tarde. No caduca ni se coloca sola.']];
+function grupos(){
+  const carpeta=p=>{const f=guardadas(p.id);return `<a class="carp" href="#p-${esc(p.id)}"><span class="cuatro${f.length<4?' una':''}">${Array.from({length:f.length<4?1:4},(_,i)=>f[i]?`<img src="${src(f[i])}" alt="" loading="lazy">`:'<i></i>').join('')}</span><b>${esc(p.nombre)}</b><span class="soft">${f.length}</span></a>`};
+  const grupo=(t,d,l)=>{const c=l.filter(p=>guardadas(p.id).length),z=l.filter(p=>!guardadas(p.id).length);return l.length?`<h2 class="parte">${t}<span class="soft">${d}</span></h2>${c.length?`<div class="carpetas">${c.map(carpeta).join('')}</div>`:''}${z.length?`<div class="vacias">${z.map(p=>`<a href="#p-${esc(p.id)}">${esc(p.nombre)}</a>`).join('')}</div>`:''}`:''},a=abiertos(),c=S.pros.filter(p=>p.cerrado);
+  return `${grupo('Proyectos','Algo que vas a hacer',a.filter(p=>!tema(p.id)))}${grupo('Temas','Lo que te gusta siempre',a.filter(p=>tema(p.id)))}
+  <div style="margin-top:44px"><details id="d-nueva"><summary>Carpeta nueva</summary><form class="card nuevo pliega" id="nuevo"><div><label for="n-nombre">Nombre</label><input id="n-nombre" maxlength="40" required></div><div><label for="n-tipo">Qué es</label><select id="n-tipo"><option value="">Un proyecto</option><option value="tema">Un tema</option></select></div><button class="si">Crear</button></form></details>
+  <details id="d-metodo"><summary>Cómo se ordena</summary><div class="card pliega"><ol class="reglas">${METODO.map(([a,b])=>`<li><h3>${a}</h3><p class="soft">${b}</p></li>`).join('')}</ol></div></details>
+  ${c.length?`<details id="d-cerradas"><summary>Carpetas quitadas (${c.length})</summary>${c.map(p=>`<p class="fila entre" style="min-height:52px"><a href="#p-${esc(p.id)}">${esc(p.nombre)}</a><button data-a="reabrir" data-x="${esc(p.id)}">Recuperar</button></p>`).join('')}</details>`:''}
+  <details id="d-copia"><summary>Copia y clave</summary><div class="pliega" style="max-width:68ch;display:grid;gap:16px"><p>Todo está en tu espacio privado de GitHub. Si quieres otra copia, descárgala aquí.</p><div class="fila"><button data-a="bajaCopia">Descargar mis imágenes</button><button data-a="salir">Quitar la clave de este aparato</button></div>
+  <div class="fila"><label class="si">Cargar mis imágenes<input id="cargar" type="file" accept=".json,application/json"></label><span class="soft">No borra ni repite nada de lo que ya haya.</span></div></div></details>
+  <p style="margin-top:12px"><a href="#fuera">Imágenes quitadas (${fuera().length})</a></p></div>`;
 }
-const falta=b=>{const f=[!b.proyecto&&'para qué es',!b.aspecto&&'qué te llevas',palabras(b.uso)<3&&'cómo la usarías, con tres palabras o más'].filter(Boolean);return f.length?'Para quedarse falta: '+f.join(', ')+'.':'Lista para entrar.'};
-function vRepaso(r,n){return `<section class="conbarra"><div class="cabeza"><h1>¿Todavía te sirve?</h1><p class="soft">Lleva más de ${REPASO} días en ${esc(pro(r.proyecto).nombre)}. ${n===1?'Es la última':'Quedan '+n}.</p></div><div class="juicio"><div class="lienzo"><div class="marco"><img src="${src(r)}" alt="${alt(r)}"></div></div><div class="pasos"><div class="card voz"><h3>${esc(r.aspecto)}</h3><p>${esc(r.uso)}</p></div><div class="final fija"><button data-a="fuera">Fuera</button><button class="si" data-a="sigue">Sigue</button></div></div></div></section>`}
-function vDuelo(r){const b=S.borr[r.id],p=pro(b.proyecto),l=dentro(p.id);return `<section><div class="cab"><div><h1>Entra una, sale otra</h1></div><p>${esc(p.nombre)} ya tiene sus ${cupo(p.id)}. Pulsa la que esta mejora. Si no mejora ninguna, no hace falta que entre.</p></div>
-  <div class="juicio"><div class="lienzo"><div class="marco"><img src="${src(r)}" alt="La nueva"></div></div><div><div class="muro tres">${l.map(x=>`<div><button class="ref" data-a="cambia" data-x="${x.id}" aria-label="Sacar: ${alt(x)}"><span class="foto"><img src="${src(x)}" alt=""></span><small>${esc(x.aspecto)}</small></button></div>`).join('')}</div><div class="final" style="margin-top:24px"><button data-a="noduelo">Volver</button><button data-a="fuera">La nueva, fuera</button></div></div></div></section>`}
-function vPros(){
-  const ps=abiertos(),a=ps.filter(p=>!tema(p.id)),te=ps.filter(p=>tema(p.id)),c=S.pros.filter(p=>p.cerrado),normales=a.filter(p=>p.id!=='mirada').length;
-  const carpeta=p=>{const l=dentro(p.id),n=l.length+resto(p.id).length,f=[...l,...resto(p.id)].slice(0,4);return `<a class="carp" href="#p-${esc(p.id)}"><span class="cuatro">${Array.from({length:4},(_,i)=>f[i]?`<img src="${src(f[i])}" alt="" loading="lazy">`:'<i></i>').join('')}</span><b>${esc(p.nombre)}</b><span class="soft">${n}</span></a>`};
-  return `<section><div class="cabeza"><h1>Carpetas</h1></div><h2 class="parte">Proyectos</h2><div class="carpetas">${a.map(carpeta).join('')}</div>${te.length?`<h2 class="parte">Temas</h2><div class="carpetas">${te.map(carpeta).join('')}</div>`:''}<div class="lista" style="margin-top:40px">${normales<ACTIVOS?`<form class="card nuevo" id="nuevo"><h2>Proyecto nuevo</h2><div><label for="n-nombre">Nombre</label><input id="n-nombre" maxlength="40" required></div><div><label for="n-busca">Qué buscas, en una frase</label><input id="n-busca" maxlength="240" required placeholder="Un duelo antiguo contado hoy"></div><button class="si">Crear</button></form>`:`<p class="card">Tienes ${ACTIVOS} proyectos abiertos. Cierra uno para empezar otro.</p>`}</div>
-  ${c.length?`<details style="margin-top:40px"><summary>Cerrados (${c.length})</summary>${c.map(p=>`<p class="fila" style="min-height:44px"><a href="#p-${esc(p.id)}">${esc(p.nombre)}</a><span class="soft">${plural(dentro(p.id).length,'imagen','imágenes')}</span></p>`).join('')}</details>`:''}
-  <details style="margin-top:40px" id="llevar"><summary>Copia y clave</summary><div style="max-width:68ch;display:grid;gap:16px;padding-top:16px">
-  <p>Todo está en tu espacio privado de GitHub. Si quieres otra copia, descárgala aquí.</p><div class="fila"><button data-a="bajaCopia">Descargar mis imágenes</button><button data-a="salir">Quitar la clave de este aparato</button></div>
-  <div class="fila"><label class="si">Cargar mis imágenes<input id="cargar" type="file" accept=".json,application/json"></label><span class="soft">No borra ni repite nada de lo que ya haya.</span></div></div></details></section>`;
+const cuerpoG=()=>{if(!S.q.trim())return grupos();const l=busca();return l.length?`<p class="soft" style="margin-bottom:12px">${plural(l.length,'imagen','imágenes')}</p>${rejilla(l)}`:'<div class="card nada"><p>No hay nada con eso.</p></div>'};
+function vGuardados(){
+  const n=guardadas().length;
+  return `${espera()}<section><div class="cabeza"><h1>Guardados</h1>${n?`<p class="soft">${plural(n,'imagen','imágenes')}</p>`:''}</div>
+  ${n?`<input id="q" class="busca" type="search" placeholder="Buscar en todo" aria-label="Buscar en todo" value="${esc(S.q)}">`:'<div class="card"><h2>Vacía y lista</h2><p class="soft" style="margin-top:8px">Pulsa Añadir para guardar lo primero.</p></div>'}<div id="rejilla">${cuerpoG()}</div></section>`;
 }
 function vPro(p){
-  const l=dentro(p.id),o=resto(p.id),T=tema(p.id),enR=o.length>0&&(S.prop==='resto'||(T&&!l.length)),asR=aspectosDe(p.id).filter(a=>o.some(r=>r.aspecto===a)),ver=enR?o.filter(r=>!S.ra||r.aspecto===S.ra):l;S.lista=ver.map(r=>r.id);const max=cupo(p.id),cta=aspectosDe(p.id).map(a=>[a,l.filter(r=>r.aspecto===a).length]).sort((a,b)=>b[1]-a[1]),hay=cta.filter(x=>x[1]),no=cta.filter(x=>!x[1]).map(x=>x[0].toLowerCase());
-  const cols=l.flatMap(r=>r.colores||[]).map(color).sort((a,b)=>luz(rgb(a))-luz(rgb(b)));
-  const k=p.critica,sob=(k?.sobra||[]).map(s=>[S.refs.find(r=>r.id===s.id&&r.estado==='dentro'&&r.proyecto===p.id),s.razon]).filter(s=>s[0]);
-  return `<section><div class="cab"><div><h1>${esc(p.nombre)}</h1><p class="soft">${T?plural(l.length+o.length,'guardado','guardados'):`${l.length} de ${max}${p.cerrado?'. Cerrado':''}`}</p>${p.id==='outfits'?'<p style="margin-top:8px"><a href="armario/">Armario</a></p>':''}</div>${T?'':`<div><label for="busca">Qué busco</label><textarea id="busca" data-p="${esc(p.id)}" maxlength="240" placeholder="Una frase. Contra esto se juzga cada imagen.">${esc(p.busca)}</textarea></div>`}</div>
-  ${o.length?`<div class="chips" style="margin-bottom:20px"><button data-a="prop" data-x="" aria-pressed="${!enR}">${T?'Lo mejor':'Lo necesario'}<span class="n">${l.length}</span></button><button data-a="prop" data-x="resto" aria-pressed="${enR}">El resto<span class="n">${o.length}</span></button></div>${enR?`${T?'':`<p class="soft" style="margin-bottom:14px">Guardado aquí para cuando lo busques. No cuenta en el proyecto ni aparece en Guardados.</p>`}<div class="chips corre" style="margin-bottom:20px"><button data-a="ra" data-x="" aria-pressed="${!S.ra}">Todo</button>${asR.map(a=>`<button data-a="ra" data-x="${esc(a)}" aria-pressed="${S.ra===a}">${esc(a)}<span class="n">${o.filter(r=>r.aspecto===a).length}</span></button>`).join('')}</div>`:''}`:''}
-  <div class="muro">${ver.map(r=>`<button class="ref" data-a="ver" data-x="${r.id}"><span class="foto"><img src="${src(r)}" alt="${alt(r)}" loading="lazy"></span><small><b>${esc(r.aspecto)}</b><br><span class="soft">${esc(r.uso)}</span></small></button>`).join('')}${p.cerrado||enR||T?'':Array.from({length:Math.max(0,l.length<4?4-l.length:Math.min(max-l.length,(4-l.length%4)%4))},()=>'<div><div class="foto hueco"></div></div>').join('')}</div>
-  ${enR||(T&&l.length)?'':l.length?`<div class="lectura"><div class="card"><h2>De qué va</h2>${hay.map(([a,n])=>`<div class="barra"><span>${esc(a)}</span><i style="width:${n/hay[0][1]*100}%"></i><span>${n}</span></div>`).join('')}<p class="pie">${hay[0][1]>=4&&hay[0][1]/l.length>=.5?`Más de la mitad es ${esc(hay[0][0].toLowerCase())}: estás repitiendo la misma idea. `:''}${no.length?'Sin nada de '+esc(no.join(', '))+'.':'Todo cubierto.'}</p></div>
-  <div class="card"><h2>Sus colores</h2><div class="paleta">${cols.map(c=>`<i style="background:${c}"></i>`).join('')}</div></div>
-  <div class="card" style="grid-column:1/-1"><h2>Crítica</h2>${k?`<div class="cab" style="align-items:start;margin-bottom:16px"><div><h3>Lo que une todo</h3><p>${esc(k.hilo)}</p></div><div><h3>Lo que falta</h3><p>${esc(k.falta)}</p></div></div>${sob.length?`<h3>Las más flojas</h3>${sob.map(([r,t])=>`<div class="sobra"><img src="${src(r)}" alt="${alt(r)}"><p>${esc(t)}</p><button data-a="sacar" data-x="${r.id}">Fuera</button></div>`).join('')}`:''}<p class="pie soft">Del ${fecha(k.fecha)}, con ${plural(k.n,'imagen','imágenes')}.</p>`:''}
-  ${S.error?`<p>${esc(S.error)}</p>`:''}
-  ${k?'':'<p class="soft">Aún no hay ninguna. Pídesela a Claude en el chat.</p>'}</div></div>`:'<p style="margin-top:24px">Vacío. Lo que decidas quedarte para esta carpeta aparecerá aquí.</p>'}
-  ${p.id==='mirada'||T?'':`<p class="fila" style="margin-top:48px">${p.cerrado?`<button data-a="reabrir" data-x="${esc(p.id)}">Reabrir proyecto</button>`:S.cerrar?`<span>Deja de contar y no se borra nada.</span><button class="si" data-a="cerrar" data-x="${esc(p.id)}">Cerrar</button><button data-a="nocerrar">Cancelar</button>`:`<button class="txt" data-a="precerrar">Cerrar proyecto</button>`}</p>`}</section>`;
+  const l=guardadas(p.id),et=etiquetas(p.id).filter(a=>l.some(r=>r.aspecto===a)),sin=l.filter(r=>!r.aspecto).length;if(S.ra&&S.ra!=='-'&&!et.includes(S.ra))S.ra='';
+  const ver=l.filter(r=>!S.ra||(S.ra==='-'?!r.aspecto:r.aspecto===S.ra)),ch=(x,t,n)=>`<button data-a="ra" data-x="${esc(x)}" aria-pressed="${S.ra===x}">${esc(t)}<span class="n">${n}</span></button>`;
+  return `<section><p style="margin-bottom:10px"><a href="#guardados">Guardados</a></p><div class="cabeza"><h1>${esc(p.nombre)}</h1><p class="soft">${plural(l.length,'imagen','imágenes')}</p></div>
+  ${p.id==='outfits'?'<p style="margin-bottom:16px"><a href="armario/">Ver mi armario</a></p>':''}
+  ${et.length?`<div class="chips corre" style="margin-bottom:18px">${ch('','Todo',l.length)}${et.map(a=>ch(a,a,l.filter(r=>r.aspecto===a).length)).join('')}${sin?ch('-','Sin etiqueta',sin):''}</div>`:''}
+  ${l.length?rejilla(ver):`<div class="card nada"><p class="soft">Aún no hay nada aquí.</p>${p.cerrado?'':'<button class="si" data-a="anade" style="margin-top:16px">Añadir aquí</button>'}</div>`}
+  <details id="d-cambia" style="margin-top:44px"><summary>Cambiar esta carpeta</summary><form class="card nuevo pliega" id="cambiar" data-id="${esc(p.id)}"><div><label for="c-nombre">Nombre</label><input id="c-nombre" maxlength="40" required value="${esc(p.nombre)}"></div><div><label for="c-et">Etiquetas, separadas por comas</label><textarea id="c-et" maxlength="400">${esc((p.aspectos?.length?p.aspectos:ASPECTOS).join(', '))}</textarea></div><button class="si">Guardar cambios</button>
+  ${p.cerrado?`<button type="button" data-a="reabrir" data-x="${esc(p.id)}">Recuperar carpeta</button>`:`<button type="button" data-a="cerrar" data-x="${esc(p.id)}">Quitar carpeta</button><p class="soft">Al quitarla no se borra nada. La puedes recuperar.</p>`}</form></details></section>`;
 }
 function vFuera(){
   const l=fuera();
-  return `<section><div class="cab"><div><p><a href="#guardados">Guardados</a></p><h1>Fuera</h1></div><p class="soft">${l.length?'Lo que dejaste salir. Puedes recuperarlo hasta que lo vacíes.':'Aquí irá lo que descartes. Nada se borra sin que tú lo digas.'}</p></div>
-  <div class="muro">${l.map(r=>`<div><span class="foto"><img src="${src(r)}" alt="${alt(r)}" loading="lazy"></span><small>${estado(r)==='caducada'?'Caducó sin decidir':'Salió el '+fecha(r.salio)}</small><button class="txt" data-a="recupera" data-x="${r.id}">Recuperar</button></div>`).join('')}</div>
+  return `<section><div class="cab"><div><p><a href="#guardados">Guardados</a></p><h1>Imágenes quitadas</h1></div><p class="soft">${l.length?'Puedes recuperarlo hasta que lo vacíes.':'Aquí irá lo que quites. Nada se borra sin que tú lo digas.'}</p></div>
+  <div class="muro">${l.map(r=>`<div><span class="foto"><img src="${src(r)}" alt="${alt(r)}" loading="lazy"></span><small>Quitada el ${fecha(r.salio)}</small><button class="txt" data-a="recupera" data-x="${r.id}">Recuperar</button></div>`).join('')}</div>
   ${l.length?`<p class="fila" style="margin-top:44px">${S.vaciar?`<span>Se ${l.length===1?'borra 1 imagen':'borran '+l.length+' imágenes'} para siempre.</span><button class="si" data-a="vaciar">Borrar para siempre</button><button data-a="novaciar">Cancelar</button>`:'<button data-a="prevaciar">Vaciar</button>'}</p>`:''}</section>`;
 }
+const opEt=(p,a)=>`<option value="">Sin etiqueta</option>`+etiquetas(p).map(x=>`<option ${x===a?'selected':''}>${esc(x)}</option>`).join('');
 function verFicha(r){
-  const libres=abiertos().filter(p=>p.id===r.proyecto||r.estado==='resto'||dentro(p.id).length<cupo(p.id)),link=/^https?:\/\//.test(r.enlace||'');
-  const actual=pro(r.proyecto);if(actual&&!libres.includes(actual))libres.push(actual);
-  ficha.dataset.id=r.id;const i=S.lista.indexOf(r.id);
+  const link=/^https?:\/\//.test(r.enlace||''),i=S.lista.indexOf(r.id);ficha.dataset.id=r.id;
   ficha.innerHTML=`<div class="ficha"><div class="media">${medio(r)}${tira(r)}</div><div><div class="fila entre"><div class="fila"><button data-a="pasa" data-x="${esc(S.lista[i-1])}" ${i>0?'':'disabled'}>Anterior</button><button data-a="pasa" data-x="${esc(S.lista[i+1])}" ${i>=0&&i<S.lista.length-1?'':'disabled'}>Siguiente</button></div><button data-a="x">Cerrar</button></div>
-  ${r.auto?`<p class="soft">La colocó Claude: ${esc(r.opinion?.razon||'')} Si está bien, pulsa Guardar.</p>`:''}<div><label for="f-as">Qué me llevo</label><select id="f-as">${[...new Set([r.aspecto,...aspectosDe(r.proyecto)])].map(a=>`<option ${a===r.aspecto?'selected':''}>${esc(a)}</option>`).join('')}</select></div>
-  <div><label for="f-uso">Qué haría con ella</label><textarea id="f-uso" maxlength="240">${esc(r.uso)}</textarea></div>
-  <div><label for="f-pro">Carpeta</label><select id="f-pro">${libres.map(p=>`<option value="${esc(p.id)}" ${p.id===r.proyecto?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select></div>
-  <div><label for="f-en">Autor o enlace</label><input id="f-en" maxlength="400" autocapitalize="off" value="${esc(r.enlace)}">${link?`<a href="${esc(r.enlace)}" target="_blank" rel="noopener">Abrir el original</a>`:''}</div>
-  ${r.razon?`<p class="soft">${esc(r.razon)}</p>`:''}${r.estado==='resto'?`<button data-a="f-sube">${tema(r.proyecto)?'Pasar a lo mejor':'Pasar a lo necesario'}</button>`:resto(r.proyecto).length?'<button data-a="f-baja">Pasar al resto</button>':''}
-  <div class="paleta">${(r.colores||[]).map(c=>`<i style="background:${color(c)}"></i>`).join('')}</div>
-  <div class="final"><button data-a="f-fuera">Fuera</button><button class="si" data-a="f-guarda">Guardar</button></div></div></div>`;
+  ${link?`<a href="${esc(r.enlace)}" target="_blank" rel="noopener">Abrir en ${esc(deDonde(r.enlace))}</a>`:''}
+  <div><label for="f-pro">Carpeta</label><select id="f-pro">${opciones(r.proyecto)}</select></div>
+  <div><label for="f-as">Etiqueta</label><select id="f-as">${opEt(r.proyecto,r.aspecto)}</select></div>
+  <div><label for="f-uso">Para qué la quieres</label><textarea id="f-uso" maxlength="240">${esc(r.uso)}</textarea></div>
+  <div><label for="f-en">Autor o enlace</label><input id="f-en" maxlength="400" autocapitalize="off" value="${esc(r.enlace||r.autor)}"></div>
+  <div class="final"><button data-a="f-fuera">Quitar</button><button class="si" data-a="f-guarda">Guardar</button></div></div></div>`;
   if(!ficha.open)ficha.showModal();ficha.scrollTop=0;
 }
 
@@ -507,34 +476,22 @@ const conAviso=f=>f().catch(()=>{red('');aviso('No se ha podido descargar.')});
 /* ---------- acciones ---------- */
 
 const sacar=(r,t='Fuera.')=>guardar([[r,{estado:'fuera',salio:Date.now()}]],t);
-async function entrar(r,sale){
-  const b=S.borr[r.id],t=Date.now(),c=[];
-  if(sale)c.push([sale,{estado:'fuera',salio:t}]);
-  c.push([r,{estado:tema(b.proyecto)&&dentro(b.proyecto).length>=cupo(b.proyecto)?'resto':'dentro',proyecto:b.proyecto,aspecto:b.aspecto,uso:b.uso.trim(),enlace:(b.enlace??r.enlace??'').trim(),revisado:t,orden:t}]);
-  if(await guardar(c,`Dentro de ${pro(b.proyecto).nombre}.`)){S.ultimo=b.proyecto;delete S.borr[r.id];S.duelo=null;pinta()}
-}
+const siguiente=r=>{const l=entrada(),i=l.findIndex(x=>x.id===r.id);S.sel=l.length>1?l[(i+1)%l.length].id:null};
 const A={
-  bp(x){const b=borr(primero());b.proyecto=b.proyecto===x?null:x;if(b.aspecto&&!aspectosDe(b.proyecto).includes(b.aspecto))b.aspecto=null;pinta()},
+  bp(x){const b=borr(primero());b.proyecto=b.proyecto===x?null:x;b.aspecto=null;pinta()},
   ba(x){const b=borr(primero());b.aspecto=b.aspecto===x?null:x;pinta()},
-  async fuera(){const r=primero();S.duelo=null;S.error='';if(await sacar(r))scrollTo(0,0)},
-  async queda(){const r=primero(),b=borr(r);
-    if(!b.proyecto||!b.aspecto||palabras(b.uso)<3){aviso(falta(b));if(b.proyecto&&b.aspecto)$('#uso').focus();return}
-    S.error='';if(dentro(b.proyecto).length>=cupo(b.proyecto)&&!tema(b.proyecto)){S.duelo=r.id;pinta();scrollTo(0,0);return}
-    await entrar(r);scrollTo(0,0)},
-  async cambia(x){const s=S.refs.find(r=>r.id===x);if(s)await entrar(primero(),s);scrollTo(0,0)},
+  async fuera(){const r=primero();siguiente(r);if(await sacar(r,'Quitada.'))scrollTo(0,0)},
+  luego(){const r=primero();if(entrada().length<2){location.hash='guardados';return}siguiente(r);pinta();scrollTo(0,0)},
+  async queda(){const r=primero(),b=borr(r);if(!vale(b.proyecto))return;siguiente(r);
+    if(await guardar([[r,{estado:'dentro',proyecto:b.proyecto,aspecto:b.aspecto||'',uso:b.uso.trim(),orden:Date.now()}]],`En ${pro(b.proyecto).nombre}.`)){delete S.borr[r.id];pinta();scrollTo(0,0)}},
   anade(){verAnade()},
-  async trae(){if(await traer($('#pega').value))ficha.close()},
+  async trae(){if(await traer($('#pega').value,$('#a-pro').value))ficha.close()},
+  async pegar(){let t='';try{t=await navigator.clipboard.readText()}catch{}if(!$('#pega'))return;if(t.trim())$('#pega').value=t.trim();else{$('#pega').focus();aviso('Mantén pulsado el hueco y elige Pegar.')}},
   insiste(){llama()},
   async quitaenlace(x){const u=S.refs.find(r=>r.id===x);if(!u||u.estado!=='llegando')return;try{await db.doc('refs/'+x).delete();aviso('Enlace quitado.')}catch{aviso('No se ha podido quitar.')}},
-  prop(x){S.prop=x;S.ra='';pinta()}, ra(x){S.ra=x;pinta()},
-  async 'f-sube'(){const r=S.refs.find(q=>q.id===ficha.dataset.id);if(!r)return;if(dentro(r.proyecto).length>=cupo(r.proyecto))return aviso(`Ya hay ${cupo(r.proyecto)}. Pasa antes una al resto.`);const t=Date.now();if(await guardar([[r,{estado:'dentro',orden:t,revisado:t}]],'Hecho: ahora está a la vista.'))ficha.close()},
-  async 'f-baja'(){const r=S.refs.find(q=>q.id===ficha.dataset.id);if(r&&await guardar([[r,{estado:'resto'}]],'En el resto.'))ficha.close()},
-  async visto(){const a=S.avisos[0];S.avisos=[];pinta();if(a)await db.doc('avisos/'+a.id).update({visto:true}).catch(()=>{})},
-  auto(){S.auto=!S.auto;pinta()},
-  elige(x){S.sel=x;S.error='';pinta()}, fp(x){S.fp=S.fp===x?'':x;pinta()}, fa(x){S.fa=S.fa===x?'':x;pinta()},
+  ra(x){S.ra=S.ra===x?'':x;pinta()},
+  elige(x){S.sel=x;pinta()},
   pasa(x){const r=S.refs.find(q=>q.id===x);if(r)verFicha(r)},
-  noduelo(){S.duelo=null;pinta()},
-  sigue(){guardar([[primero(),{revisado:Date.now()}]],'Sigue dentro.')},
   corte(){S.corte={x:0,y:0,w:1,h:1};pinta()}, nocortar(){S.corte=null;pinta()},
   async cortar(){const r=primero(),c=S.corte;if(c.w>.995&&c.h>.995)return A.nocortar();
     red('Recortando…');
@@ -542,36 +499,36 @@ const A={
     red('');pinta()},
   async original(){const r=primero();red('Un momento…');try{const i=new Image;i.src=url(r.antes[0]);await i.decode();const d=await preparar(i);await guardar([[r,{...d,antes:[]}]],'Imagen entera.')}catch{aviso('No se ha podido recuperar.')}red('');pinta()},
   ver(x){const r=S.refs.find(q=>q.id===x);if(r)verFicha(r)},
-  sacar(x){sacar(S.refs.find(r=>r.id===x))},
-  async recupera(x){if(entrada().length>=ENTRADA)return aviso('Ya tienes 12 por decidir. Decide alguna antes.');await guardar([[S.refs.find(r=>r.id===x),{estado:'entrada',entro:Date.now()}]],'Vuelve a estar por decidir.')},
+  async recupera(x){const r=S.refs.find(q=>q.id===x),d=pro(r.proyecto)?'dentro':'entrada';await guardar([[r,{estado:d}]],d==='dentro'?`De vuelta en ${pro(r.proyecto).nombre}.`:'De vuelta en Por ordenar.')},
   prevaciar(){S.vaciar=true;pinta()}, novaciar(){S.vaciar=false;pinta()},
   async vaciar(){const l=fuera();S.vaciar=false;red('Borrando…');let mal=0;
     for(const r of l)try{for(const a of [r.img,r.video,...(r.mas||[]),...(r.antes||[])])await assets.delete(a);await db.doc('refs/'+r.id).delete()}catch{mal++}
     red('');$('#aviso').hidden=true;aviso(mal?`${mal} no se han podido borrar.`:'Vacío.')},
-  precerrar(){S.cerrar=true;pinta()}, nocerrar(){S.cerrar=false;pinta()},
-  async cerrar(x){S.cerrar=false;try{await db.doc('proyectos/'+x).update({cerrado:Date.now()});location.hash='proyectos'}catch{aviso('No se ha podido cerrar.')}},
-  async reabrir(x){if(abiertos().filter(p=>p.id!=='mirada'&&!tema(p.id)).length>=ACTIVOS)return aviso(`Ya hay ${ACTIVOS} proyectos abiertos.`);try{await db.doc('proyectos/'+x).update({cerrado:0})}catch{aviso('No se ha podido reabrir.')}},
+  async cerrar(x){try{await db.doc('proyectos/'+x).update({cerrado:Date.now()});location.hash='guardados';aviso('Carpeta quitada.',()=>A.reabrir(x))}catch{aviso('No se ha podido quitar.')}},
+  async reabrir(x){try{await db.doc('proyectos/'+x).update({cerrado:0});aviso('Carpeta recuperada.')}catch{aviso('No se ha podido recuperar.')}},
   async salir(){await nube.sale();vEntrar()}, bajaCopia(){conAviso(bajaCopia)},
   x(){ficha.close()},
-  async 'f-fuera'(){const r=S.refs.find(q=>q.id===ficha.dataset.id);if(r&&await sacar(r))ficha.close()},
-  async 'f-guarda'(){const r=S.refs.find(q=>q.id===ficha.dataset.id),uso=$('#f-uso').value.trim(),p=$('#f-pro').value;if(!r)return ficha.close();
-    if(palabras(uso)<3)return $('#f-uso').focus();
-    const t=Date.now();if(await guardar([[r,{auto:false,aspecto:$('#f-as').value,uso,proyecto:p,enlace:$('#f-en').value.trim(),revisado:t,...(p!==r.proyecto?{orden:t}:{})}]],'Guardado.'))ficha.close()}
+  async 'f-fuera'(){const r=S.refs.find(q=>q.id===ficha.dataset.id);if(r&&await sacar(r,'Quitada.'))ficha.close()},
+  async 'f-guarda'(){const r=S.refs.find(q=>q.id===ficha.dataset.id),p=$('#f-pro').value;if(!r)return ficha.close();
+    const {auto,...q}=r;if(await guardar([[q,{aspecto:$('#f-as').value,uso:$('#f-uso').value.trim(),proyecto:p,enlace:$('#f-en').value.trim(),...(p!==r.proyecto?{orden:Date.now()}:{})}]],'Guardado.'))ficha.close()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!ocupado)A[b.dataset.a]?.(b.dataset.x)});
 $('#aviso button').onclick=()=>{const d=deshacer;$('#aviso').hidden=true;deshacer=null;d?.().catch(()=>aviso('No se ha podido deshacer.'))};
-v.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#rejilla').innerHTML=rejilla();return}const k=e.target.dataset.b;if(k){if(k==='q')return;const b=borr(primero());b[k]=e.target.value;const f=$('#falta');if(f)f.textContent=falta(b)}});
-v.addEventListener('change',async e=>{if(e.target.id==='cargar'){const f=e.target.files[0];e.target.value='';if(f)cargar(f);return}
-  const p=e.target.dataset.p;if(p){try{await db.doc('proyectos/'+p).update({busca:e.target.value.trim()});aviso('Guardado.')}catch{aviso('No se ha podido guardar.')}}});
+v.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#rejilla').innerHTML=cuerpoG();return}const k=e.target.dataset.b;if(k){const b=borr(primero());b[k]=e.target.value}});
+v.addEventListener('change',async e=>{if(e.target.id==='cargar'){const f=e.target.files[0];e.target.value='';if(f)cargar(f)}});
 v.addEventListener('focusout',()=>setTimeout(()=>{if(pendiente)pinta()},150));
-v.addEventListener('submit',async e=>{e.preventDefault();const n=$('#n-nombre').value.trim(),b=$('#n-busca').value.trim();if(!n||!b)return;try{const r=await db.collection('proyectos').add({nombre:n,busca:b,creado:Date.now(),orden:Date.now(),cerrado:0});document.activeElement?.blur();location.hash='p-'+r.id}catch{aviso('No se ha podido crear.')}});
-ficha.addEventListener('change',e=>{if(e.target.id!=='meter')return;const f=[...e.target.files];e.target.value='';ficha.close();if(f.length)meter(f)});
-addEventListener('paste',e=>{const tx=e.clipboardData?.getData('text')||'',en=e.target.closest?.('input,textarea');if(/^\s*https?:\/\//.test(tx)&&(!en||en.id==='pega')){e.preventDefault();if(en)en.value=tx;return void traer(tx).then(ok=>{if(ok&&ficha.open)ficha.close()})}const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();meter(f)}});
+v.addEventListener('submit',async e=>{e.preventDefault();const f=e.target.id;document.activeElement?.blur();
+  if(f==='nuevo'){const n=$('#n-nombre').value.trim(),t=$('#n-tipo').value;if(!n)return;if(abiertos().some(p=>llano(p.nombre)===llano(n)))return aviso('Ya tienes una carpeta con ese nombre.');
+    try{const r=await db.collection('proyectos').add({nombre:n,...(t?{tipo:t}:{}),creado:Date.now(),orden:Date.now(),cerrado:0});location.hash='p-'+r.id}catch{aviso('No se ha podido crear.')}}
+  if(f==='cambiar'){const n=$('#c-nombre').value.trim(),a=[...new Set($('#c-et').value.split(/[,\n]/).map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,20);if(!n)return;
+    try{await db.doc('proyectos/'+e.target.dataset.id).update({nombre:n,aspectos:a});aviso('Guardado.')}catch{aviso('No se ha podido guardar.')}}});
+ficha.addEventListener('change',e=>{if(e.target.id==='f-pro'){$('#f-as').innerHTML=opEt(e.target.value,$('#f-as').value);return}if(e.target.id!=='meter')return;const f=[...e.target.files],p=$('#a-pro').value;e.target.value='';ficha.close();if(f.length)meter(f,p)});
+addEventListener('paste',e=>{const tx=e.clipboardData?.getData('text')||'',en=e.target.closest?.('input,textarea');if(/^\s*https?:\/\//.test(tx)&&!en){e.preventDefault();if(!ficha.open)verAnade();if($('#pega'))$('#pega').value=tx;return}const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();meter(f)}});
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('encima')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('encima')});
 addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('encima');meter(e.dataTransfer.files)});
 ficha.addEventListener('click',e=>{if(e.target===ficha)ficha.close()});
-addEventListener('hashchange',()=>{S.vaciar=S.cerrar=false;S.prop=S.ra='';S.duelo=S.corte=null;S.error='';document.activeElement?.blur();pinta();scrollTo(0,0)});
+addEventListener('hashchange',()=>{S.vaciar=false;S.ra=S.q='';S.corte=null;document.activeElement?.blur();pinta();scrollTo(0,0)});
 
 /* ---------- arranque ---------- */
 function vEntrar(m){
@@ -580,14 +537,13 @@ function vEntrar(m){
 }
 v.addEventListener('submit',async e=>{if(e.target.id!=='entra')return;e.stopImmediatePropagation();e.preventDefault();const b=e.target.querySelector('button'),t=$('#clave').value.replace(/\s/g,''),c=(t.match(/(github_pat|ghp)_\w+/)||[t])[0];if(!c)return;b.disabled=true;b.textContent='Comprobando…';
   try{await nube.entra(c)}catch(x){return vEntrar(x instanceof Llave?x.message==='permiso'?'La clave es buena, pero no tiene permiso para «criterio-datos». Elige ese repositorio al crearla.':'GitHub no reconoce esa clave. Cópiala entera otra vez.':'No hay conexión. Prueba otra vez.')}
-  document.activeElement?.blur();v.innerHTML='<p class="soft">Abriendo tus referencias…</p>';abrir()},true);
+  document.activeElement?.blur();v.innerHTML='<p class="soft">Abriendo…</p>';abrir()},true);
 let oyendo=false;
 async function refresca(){try{await nube.refresca();if($('#red').textContent.startsWith('Sin conexión'))red('')}catch(e){if(e instanceof Llave)vEntrar('La clave ya no vale. Pega una nueva.');else red('Sin conexión. Sigo intentándolo.')}}
 async function abrir(){
   db=nube.db;assets=nube.assets;
   if(!oyendo){oyendo=true;
     const oye=(col,k,m)=>db.collection(col).oye((l,ya)=>{S[m]=l;if(ya&&k)S.listo[k]=true;pinta()});
-    db.collection('avisos').oye(l=>{S.avisos=l.filter(a=>!a.visto).sort((a,b)=>b.fecha-a.fecha)});
     oye('refs','refs','refs');oye('proyectos','pros','pros');
     nube.alCambiar=n=>{if(n)red('Sin conexión: tus cambios se guardarán en cuanto vuelva.');else if(/^(Sin conexión|Tu clave)/.test($('#red').textContent))red('')};
     nube.soloVer=()=>red('Tu clave deja ver, pero no guardar. En GitHub, pon «Contents» en «Read and write».');
