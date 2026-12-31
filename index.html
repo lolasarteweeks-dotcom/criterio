@@ -132,12 +132,14 @@ body.encima main{outline:2px dashed var(--soft);outline-offset:-8px;border-radiu
  .barra{grid-template-columns:132px minmax(0,1fr) 18px}
 }
 @media(max-width:420px){.par{grid-template-columns:minmax(0,1fr)}}
+.parte{margin:36px 0 16px}.carpetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px}
+.carp{display:grid;grid-template-columns:1fr auto;gap:8px 6px;color:inherit;text-decoration:none}.cuatro{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2px;aspect-ratio:1;border-radius:var(--r);overflow:hidden;background:var(--field)}.cuatro img{width:100%;height:100%;object-fit:cover;display:block}.cuatro>*{min-height:0;overflow:hidden}
 </style>
 </head>
 <body>
 <header>
   <a class="marca" href="#decidir">Criterio</a>
-  <nav aria-label="Secciones"><a href="#decidir">Decidir</a><a href="#guardados">Guardados</a><a href="#proyectos">Proyectos</a><a href="#criterio">Criterio</a></nav>
+  <nav aria-label="Secciones"><a href="#decidir">Decidir</a><a href="#guardados">Guardados</a><a href="#proyectos">Carpetas</a><a href="#criterio">Criterio</a></nav>
   <button class="si" data-a="anade">Añadir</button>
 </header>
 <p id="red" role="status" hidden></p>
@@ -242,14 +244,15 @@ const estado=r=>r.estado==='entrada'&&Date.now()-r.entro>CADUCA*DIA?'caducada':r
 const entrada=()=>S.refs.filter(r=>estado(r)==='entrada').sort((a,b)=>a.entro-b.entro);
 const llegando=()=>S.refs.filter(r=>r.estado==='llegando').sort((a,b)=>a.entro-b.entro);
 const dentro=p=>S.refs.filter(r=>r.estado==='dentro'&&r.proyecto===p).sort((a,b)=>a.orden-b.orden);
-const resto=p=>S.refs.filter(r=>r.estado==='resto'&&(!p||r.proyecto===p)).sort((a,b)=>a.orden-b.orden); // guardado, pero no a la vista
+const resto=p=>S.refs.filter(r=>r.estado==='resto'&&(!p||r.proyecto===p)).sort((a,b)=>(b.auto?1:0)-(a.auto?1:0)||a.orden-b.orden); // guardado, pero no a la vista
 const fuera=()=>S.refs.filter(r=>['fuera','caducada'].includes(estado(r))).sort((a,b)=>(b.salio||b.entro)-(a.salio||a.entro));
 const pro=id=>S.pros.find(p=>p.id===id);
 const abiertos=()=>S.pros.filter(p=>!p.cerrado).sort((a,b)=>(a.orden||0)-(b.orden||0));
+const tema=p=>pro(p)?.tipo==='tema'; // un tema (pelo, outfits…) no se cierra ni caduca
 const cupo=p=>pro(p)?.cupo||(p==='mirada'?CUPO_MIRADA:CUPO);
 const aspectosDe=p=>Array.isArray(pro(p)?.aspectos)&&pro(p).aspectos.length?pro(p).aspectos:ASPECTOS;
 const todosAsp=()=>[...new Set([...ASPECTOS,...S.pros.flatMap(p=>Array.isArray(p.aspectos)?p.aspectos:[])])];
-const repaso=()=>S.refs.filter(r=>r.estado==='dentro'&&pro(r.proyecto)&&!pro(r.proyecto).cerrado&&Date.now()-r.revisado>REPASO*DIA).sort((a,b)=>a.revisado-b.revisado);
+const repaso=()=>S.refs.filter(r=>r.estado==='dentro'&&pro(r.proyecto)&&!pro(r.proyecto).cerrado&&!tema(r.proyecto)&&Date.now()-r.revisado>REPASO*DIA).sort((a,b)=>a.revisado-b.revisado);
 const palabras=t=>(t||'').trim().split(/\s+/).filter(Boolean).length;
 const fecha=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'long'});
 const plural=(n,a,b)=>n+' '+(n===1?a:b);
@@ -382,7 +385,7 @@ function vDecidir(){
   ${S.error?`<p class="card">${esc(S.error)}</p>`:''}
   ${o?`<div class="card voz"><h3>${esc({quedatela:'Yo me la quedaría',fuera:'Yo la dejaría fuera',duda:'Tengo dudas'}[o.veredicto]||'Segunda opinión')}${o.proyecto?', en '+esc(o.proyecto):''}</h3><p>${esc(o.razon)}</p><p class="soft">${esc(o.pregunta)}</p></div>`:''}
   ${igual?`<div class="card"><p>Se parece mucho a una que ${estado(igual)==='dentro'?'ya tienes en '+esc(pro(igual.proyecto)?.nombre):estado(igual)==='entrada'?'también está por decidir':'ya dejaste fuera'}.</p><div class="compite"><img src="${src(igual)}" alt="La parecida"></div></div>`:''}
-  <fieldset class="card"><legend>¿Para qué proyecto?</legend><div class="chips">${abiertos().map(p=>`<button data-a="bp" data-x="${esc(p.id)}" aria-pressed="${b.proyecto===p.id}">${esc(p.nombre)}<span class="n">${dentro(p.id).length}/${cupo(p.id)}</span></button>`).join('')||'<a href="#proyectos">Crea primero un proyecto</a>'}</div></fieldset>
+  <fieldset class="card"><legend>¿En qué carpeta?</legend><div class="chips">${abiertos().map(p=>`<button data-a="bp" data-x="${esc(p.id)}" aria-pressed="${b.proyecto===p.id}">${esc(p.nombre)}<span class="n">${dentro(p.id).length}/${cupo(p.id)}</span></button>`).join('')||'<a href="#proyectos">Crea primero una carpeta</a>'}</div></fieldset>
   <fieldset class="card"><legend>¿Qué te llevas? Una sola cosa</legend><div class="chips">${aspectosDe(b.proyecto).map(x=>`<button data-a="ba" data-x="${esc(x)}" aria-pressed="${b.aspecto===x}">${esc(x)}</button>`).join('')}</div>
   ${riv.length?`<p class="pie">${riv.length>=4?`Ya tienes ${riv.length} de ${esc(b.aspecto.toLowerCase())}: esta debería sustituir a una.`:`Ya tienes ${riv.length} de ${esc(b.aspecto.toLowerCase())} aquí. ¿Esta es mejor o dice algo distinto?`}</p><div class="compite">${riv.map(x=>`<img src="${src(x)}" alt="${alt(x)}">`).join('')}</div>`:''}</fieldset>
   <div class="card"><label for="uso"><b>¿Qué harías con ella?</b></label><textarea id="uso" data-b="uso" maxlength="240" placeholder="La sombra dura en la pared, para el retrato de cierre">${esc(b.uso)}</textarea>
@@ -399,7 +402,7 @@ function vCriterio(){return `<section><h1>Qué merece guardarse</h1><p style="ma
   <div class="card"><h2>Lo que no entra</h2><ul class="reglas"><li><h3>Tutoriales, sitios y ofertas</h3><p class="soft">Son cosas que hacer, no referencias. Van a tu lista de tareas.</p></li><li><h3>Ropa que quieres comprarte</h3><p class="soft">Eso es una lista de la compra.</p></li><li><h3>Lo que sale en todos los moodboards</h3><p class="soft">Si todo el mundo parte de ahí, no te distingue.</p></li><li><h3>La quinta imagen igual</h3><p class="soft">Guardar otra no aclara la idea. Elegir, sí.</p></li></ul></div>
   <div class="card ancho"><h2>Cómo se escribe la frase</h2><div class="par"><p><small>No sirve</small>Me encanta el rollo que tiene</p><p class="bien"><small>Sirve</small>Luz de lado que deja media cara en negro, para el retrato de cierre</p></div><p class="pie">Lo que se ve, más dónde lo usas.</p></div>
   <div class="card"><h2>Una buena selección</h2><ul class="reglas"><li><h3>Está repartida</h3><p class="soft">De cada doce, cuatro como mucho de la misma cosa.</p></li><li><h3>No sale solo de la moda</h3><p class="soft">Busca también en cine, pintura, arquitectura y calle.</p></li><li><h3>Tiene autor</h3><p class="soft">Apúntalo cuando lo sepas: lo necesitarás para enseñarla y dar crédito.</p></li><li><h3>«Mi mirada» es más exigente</h3><p class="soft">Solo entra lo que seguiría siendo tuyo dentro de un año.</p></li></ul></div>
-  <div class="card"><h2>Lo que la app hace por ti</h2><ul class="reglas"><li><h3>${ENTRADA} por decidir, como máximo</h3><p class="soft">A los ${CADUCA} días sin decidir, salen solas.</p></li><li><h3>${CUPO} por proyecto</h3><p class="soft">Si está lleno, entra una y sale otra. En «Mi mirada» caben ${CUPO_MIRADA}.</p></li><li><h3>Repaso a los ${REPASO} días</h3><p class="soft">Te pregunta si cada imagen te sigue sirviendo.</p></li><li><h3>La imagen llega sola</h3><p class="soft">Pegas el enlace y aparece aquí en un par de minutos. Dónde va lo decides tú.</p></li><li><h3>Nada se borra solo</h3><p class="soft">Lo que sale se puede recuperar hasta que tú lo vacíes.</p></li></ul></div></div></section>`}
+  <div class="card"><h2>Lo que la app hace por ti</h2><ul class="reglas"><li><h3>${ENTRADA} por decidir, como máximo</h3><p class="soft">A los ${CADUCA} días sin decidir, salen solas.</p></li><li><h3>${CUPO} por proyecto</h3><p class="soft">Si está lleno, entra una y sale otra. En los temas, lo mejor va delante y el resto queda detrás. En «Mi mirada» caben ${CUPO_MIRADA}.</p></li><li><h3>Repaso a los ${REPASO} días</h3><p class="soft">Te pregunta si cada imagen te sigue sirviendo.</p></li><li><h3>La imagen llega sola</h3><p class="soft">Pegas el enlace y aparece aquí en un par de minutos. Si está claro de qué es, se pone sola en su tema; si no, lo decides tú.</p></li><li><h3>Nada se borra solo</h3><p class="soft">Lo que sale se puede recuperar hasta que tú lo vacíes.</p></li></ul></div></div></section>`}
 /* ---------- galería ---------- */
 const guardadas=()=>S.refs.filter(r=>r.estado==='dentro').sort((a,b)=>b.orden-a.orden);
 const llano=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -419,27 +422,27 @@ function vRepaso(r,n){return `<section class="conbarra"><div class="cabeza"><h1>
 function vDuelo(r){const b=S.borr[r.id],p=pro(b.proyecto),l=dentro(p.id);return `<section><div class="cab"><div><h1>Entra una, sale otra</h1></div><p>${esc(p.nombre)} ya tiene sus ${cupo(p.id)}. Pulsa la que esta mejora. Si no mejora ninguna, no hace falta que entre.</p></div>
   <div class="juicio"><div class="lienzo"><div class="marco"><img src="${src(r)}" alt="La nueva"></div></div><div><div class="muro tres">${l.map(x=>`<div><button class="ref" data-a="cambia" data-x="${x.id}" aria-label="Sacar: ${alt(x)}"><span class="foto"><img src="${src(x)}" alt=""></span><small>${esc(x.aspecto)}</small></button></div>`).join('')}</div><div class="final" style="margin-top:24px"><button data-a="noduelo">Volver</button><button data-a="fuera">La nueva, fuera</button></div></div></div></section>`}
 function vPros(){
-  const a=abiertos(),c=S.pros.filter(p=>p.cerrado),normales=a.filter(p=>p.id!=='mirada').length;
-  return `<section><div class="cabeza"><h1>Proyectos</h1></div><div class="lista">${a.map(p=>{const l=dentro(p.id);return `<a class="card pro" href="#p-${esc(p.id)}"><div><h2>${esc(p.nombre)}</h2><p class="pie soft">${l.length} de ${cupo(p.id)}${p.busca?'. '+esc(p.busca):''}</p></div><div class="tiras">${Array.from({length:6},(_,i)=>`<span>${l[i]?`<img src="${src(l[i])}" alt="">`:''}</span>`).join('')}</div></a>`}).join('')}
-  ${normales<ACTIVOS?`<form class="card nuevo" id="nuevo"><h2>Proyecto nuevo</h2><div><label for="n-nombre">Nombre</label><input id="n-nombre" maxlength="40" required></div><div><label for="n-busca">Qué buscas, en una frase</label><input id="n-busca" maxlength="240" required placeholder="Un duelo antiguo contado hoy"></div><button class="si">Crear</button></form>`:`<p class="card">Tienes ${ACTIVOS} proyectos abiertos. Cierra uno para empezar otro.</p>`}</div>
+  const ps=abiertos(),a=ps.filter(p=>!tema(p.id)),te=ps.filter(p=>tema(p.id)),c=S.pros.filter(p=>p.cerrado),normales=a.filter(p=>p.id!=='mirada').length;
+  const carpeta=p=>{const l=dentro(p.id),n=l.length+resto(p.id).length,f=[...l,...resto(p.id)].slice(0,4);return `<a class="carp" href="#p-${esc(p.id)}"><span class="cuatro">${Array.from({length:4},(_,i)=>f[i]?`<img src="${src(f[i])}" alt="" loading="lazy">`:'<i></i>').join('')}</span><b>${esc(p.nombre)}</b><span class="soft">${n}</span></a>`};
+  return `<section><div class="cabeza"><h1>Carpetas</h1></div><h2 class="parte">Proyectos</h2><div class="carpetas">${a.map(carpeta).join('')}</div>${te.length?`<h2 class="parte">Temas</h2><div class="carpetas">${te.map(carpeta).join('')}</div>`:''}<div class="lista" style="margin-top:40px">${normales<ACTIVOS?`<form class="card nuevo" id="nuevo"><h2>Proyecto nuevo</h2><div><label for="n-nombre">Nombre</label><input id="n-nombre" maxlength="40" required></div><div><label for="n-busca">Qué buscas, en una frase</label><input id="n-busca" maxlength="240" required placeholder="Un duelo antiguo contado hoy"></div><button class="si">Crear</button></form>`:`<p class="card">Tienes ${ACTIVOS} proyectos abiertos. Cierra uno para empezar otro.</p>`}</div>
   ${c.length?`<details style="margin-top:40px"><summary>Cerrados (${c.length})</summary>${c.map(p=>`<p class="fila" style="min-height:44px"><a href="#p-${esc(p.id)}">${esc(p.nombre)}</a><span class="soft">${plural(dentro(p.id).length,'imagen','imágenes')}</span></p>`).join('')}</details>`:''}
   <details style="margin-top:40px" id="llevar"><summary>Copia y clave</summary><div style="max-width:68ch;display:grid;gap:16px;padding-top:16px">
   <p>Todo está en tu espacio privado de GitHub. Si quieres otra copia, descárgala aquí.</p><div class="fila"><button data-a="bajaCopia">Descargar mis imágenes</button><button data-a="salir">Quitar la clave de este aparato</button></div>
   <div class="fila"><label class="si">Cargar mis imágenes<input id="cargar" type="file" accept=".json,application/json"></label><span class="soft">No borra ni repite nada de lo que ya haya.</span></div></div></details></section>`;
 }
 function vPro(p){
-  const l=dentro(p.id),o=resto(p.id),enR=S.prop==='resto'&&o.length>0,asR=aspectosDe(p.id).filter(a=>o.some(r=>r.aspecto===a)),ver=enR?o.filter(r=>!S.ra||r.aspecto===S.ra):l;S.lista=ver.map(r=>r.id);const max=cupo(p.id),cta=aspectosDe(p.id).map(a=>[a,l.filter(r=>r.aspecto===a).length]).sort((a,b)=>b[1]-a[1]),hay=cta.filter(x=>x[1]),no=cta.filter(x=>!x[1]).map(x=>x[0].toLowerCase());
+  const l=dentro(p.id),o=resto(p.id),T=tema(p.id),enR=o.length>0&&(S.prop==='resto'||(T&&!l.length)),asR=aspectosDe(p.id).filter(a=>o.some(r=>r.aspecto===a)),ver=enR?o.filter(r=>!S.ra||r.aspecto===S.ra):l;S.lista=ver.map(r=>r.id);const max=cupo(p.id),cta=aspectosDe(p.id).map(a=>[a,l.filter(r=>r.aspecto===a).length]).sort((a,b)=>b[1]-a[1]),hay=cta.filter(x=>x[1]),no=cta.filter(x=>!x[1]).map(x=>x[0].toLowerCase());
   const cols=l.flatMap(r=>r.colores||[]).map(color).sort((a,b)=>luz(rgb(a))-luz(rgb(b)));
   const k=p.critica,sob=(k?.sobra||[]).map(s=>[S.refs.find(r=>r.id===s.id&&r.estado==='dentro'&&r.proyecto===p.id),s.razon]).filter(s=>s[0]);
-  return `<section><div class="cab"><div><h1>${esc(p.nombre)}</h1><p class="soft">${l.length} de ${max}${p.cerrado?'. Cerrado':''}</p></div><div><label for="busca">Qué busco</label><textarea id="busca" data-p="${esc(p.id)}" maxlength="240" placeholder="Una frase. Contra esto se juzga cada imagen.">${esc(p.busca)}</textarea></div></div>
-  ${o.length?`<div class="chips" style="margin-bottom:20px"><button data-a="prop" data-x="" aria-pressed="${!enR}">Lo necesario<span class="n">${l.length}</span></button><button data-a="prop" data-x="resto" aria-pressed="${enR}">El resto<span class="n">${o.length}</span></button></div>${enR?`<p class="soft" style="margin-bottom:14px">Guardado aquí para cuando lo busques. No cuenta en el proyecto ni aparece en Guardados.</p><div class="chips" style="margin-bottom:20px"><button data-a="ra" data-x="" aria-pressed="${!S.ra}">Todo</button>${asR.map(a=>`<button data-a="ra" data-x="${esc(a)}" aria-pressed="${S.ra===a}">${esc(a)}<span class="n">${o.filter(r=>r.aspecto===a).length}</span></button>`).join('')}</div>`:''}`:''}
-  <div class="muro">${ver.map(r=>`<button class="ref" data-a="ver" data-x="${r.id}"><span class="foto"><img src="${src(r)}" alt="${alt(r)}" loading="lazy"></span><small><b>${esc(r.aspecto)}</b><br><span class="soft">${esc(r.uso)}</span></small></button>`).join('')}${p.cerrado||enR?'':Array.from({length:Math.max(0,l.length<4?4-l.length:Math.min(max-l.length,(4-l.length%4)%4))},()=>'<div><div class="foto hueco"></div></div>').join('')}</div>
-  ${enR?'':l.length?`<div class="lectura"><div class="card"><h2>De qué va</h2>${hay.map(([a,n])=>`<div class="barra"><span>${esc(a)}</span><i style="width:${n/hay[0][1]*100}%"></i><span>${n}</span></div>`).join('')}<p class="pie">${hay[0][1]>=4&&hay[0][1]/l.length>=.5?`Más de la mitad es ${esc(hay[0][0].toLowerCase())}: estás repitiendo la misma idea. `:''}${no.length?'Sin nada de '+esc(no.join(', '))+'.':'Todo cubierto.'}</p></div>
+  return `<section><div class="cab"><div><h1>${esc(p.nombre)}</h1><p class="soft">${T?plural(l.length+o.length,'guardado','guardados'):`${l.length} de ${max}${p.cerrado?'. Cerrado':''}`}</p></div>${T?'':`<div><label for="busca">Qué busco</label><textarea id="busca" data-p="${esc(p.id)}" maxlength="240" placeholder="Una frase. Contra esto se juzga cada imagen.">${esc(p.busca)}</textarea></div>`}</div>
+  ${o.length?`<div class="chips" style="margin-bottom:20px"><button data-a="prop" data-x="" aria-pressed="${!enR}">${T?'Lo mejor':'Lo necesario'}<span class="n">${l.length}</span></button><button data-a="prop" data-x="resto" aria-pressed="${enR}">El resto<span class="n">${o.length}</span></button></div>${enR?`${T?'':`<p class="soft" style="margin-bottom:14px">Guardado aquí para cuando lo busques. No cuenta en el proyecto ni aparece en Guardados.</p>`}<div class="chips corre" style="margin-bottom:20px"><button data-a="ra" data-x="" aria-pressed="${!S.ra}">Todo</button>${asR.map(a=>`<button data-a="ra" data-x="${esc(a)}" aria-pressed="${S.ra===a}">${esc(a)}<span class="n">${o.filter(r=>r.aspecto===a).length}</span></button>`).join('')}</div>`:''}`:''}
+  <div class="muro">${ver.map(r=>`<button class="ref" data-a="ver" data-x="${r.id}"><span class="foto"><img src="${src(r)}" alt="${alt(r)}" loading="lazy"></span><small><b>${esc(r.aspecto)}</b><br><span class="soft">${esc(r.uso)}</span></small></button>`).join('')}${p.cerrado||enR||T?'':Array.from({length:Math.max(0,l.length<4?4-l.length:Math.min(max-l.length,(4-l.length%4)%4))},()=>'<div><div class="foto hueco"></div></div>').join('')}</div>
+  ${enR||(T&&l.length)?'':l.length?`<div class="lectura"><div class="card"><h2>De qué va</h2>${hay.map(([a,n])=>`<div class="barra"><span>${esc(a)}</span><i style="width:${n/hay[0][1]*100}%"></i><span>${n}</span></div>`).join('')}<p class="pie">${hay[0][1]>=4&&hay[0][1]/l.length>=.5?`Más de la mitad es ${esc(hay[0][0].toLowerCase())}: estás repitiendo la misma idea. `:''}${no.length?'Sin nada de '+esc(no.join(', '))+'.':'Todo cubierto.'}</p></div>
   <div class="card"><h2>Sus colores</h2><div class="paleta">${cols.map(c=>`<i style="background:${c}"></i>`).join('')}</div></div>
   <div class="card" style="grid-column:1/-1"><h2>Crítica</h2>${k?`<div class="cab" style="align-items:start;margin-bottom:16px"><div><h3>Lo que une todo</h3><p>${esc(k.hilo)}</p></div><div><h3>Lo que falta</h3><p>${esc(k.falta)}</p></div></div>${sob.length?`<h3>Las más flojas</h3>${sob.map(([r,t])=>`<div class="sobra"><img src="${src(r)}" alt="${alt(r)}"><p>${esc(t)}</p><button data-a="sacar" data-x="${r.id}">Fuera</button></div>`).join('')}`:''}<p class="pie soft">Del ${fecha(k.fecha)}, con ${plural(k.n,'imagen','imágenes')}.</p>`:''}
   ${S.error?`<p>${esc(S.error)}</p>`:''}
-  ${k?'':'<p class="soft">Aún no hay ninguna. Pídesela a Claude en el chat.</p>'}</div></div>`:'<p style="margin-top:24px">Vacío. Lo que decidas quedarte para este proyecto aparecerá aquí.</p>'}
-  ${p.id==='mirada'?'':`<p class="fila" style="margin-top:48px">${p.cerrado?`<button data-a="reabrir" data-x="${esc(p.id)}">Reabrir proyecto</button>`:S.cerrar?`<span>Deja de contar y no se borra nada.</span><button class="si" data-a="cerrar" data-x="${esc(p.id)}">Cerrar</button><button data-a="nocerrar">Cancelar</button>`:`<button class="txt" data-a="precerrar">Cerrar proyecto</button>`}</p>`}</section>`;
+  ${k?'':'<p class="soft">Aún no hay ninguna. Pídesela a Claude en el chat.</p>'}</div></div>`:'<p style="margin-top:24px">Vacío. Lo que decidas quedarte para esta carpeta aparecerá aquí.</p>'}
+  ${p.id==='mirada'||T?'':`<p class="fila" style="margin-top:48px">${p.cerrado?`<button data-a="reabrir" data-x="${esc(p.id)}">Reabrir proyecto</button>`:S.cerrar?`<span>Deja de contar y no se borra nada.</span><button class="si" data-a="cerrar" data-x="${esc(p.id)}">Cerrar</button><button data-a="nocerrar">Cancelar</button>`:`<button class="txt" data-a="precerrar">Cerrar proyecto</button>`}</p>`}</section>`;
 }
 function vFuera(){
   const l=fuera();
@@ -448,15 +451,15 @@ function vFuera(){
   ${l.length?`<p class="fila" style="margin-top:44px">${S.vaciar?`<span>Se ${l.length===1?'borra 1 imagen':'borran '+l.length+' imágenes'} para siempre.</span><button class="si" data-a="vaciar">Borrar para siempre</button><button data-a="novaciar">Cancelar</button>`:'<button data-a="prevaciar">Vaciar</button>'}</p>`:''}</section>`;
 }
 function verFicha(r){
-  const libres=abiertos().filter(p=>p.id===r.proyecto||dentro(p.id).length<cupo(p.id)),link=/^https?:\/\//.test(r.enlace||'');
+  const libres=abiertos().filter(p=>p.id===r.proyecto||r.estado==='resto'||dentro(p.id).length<cupo(p.id)),link=/^https?:\/\//.test(r.enlace||'');
   const actual=pro(r.proyecto);if(actual&&!libres.includes(actual))libres.push(actual);
   ficha.dataset.id=r.id;const i=S.lista.indexOf(r.id);
   ficha.innerHTML=`<div class="ficha"><div class="media">${medio(r)}${tira(r)}</div><div><div class="fila entre"><div class="fila"><button data-a="pasa" data-x="${esc(S.lista[i-1])}" ${i>0?'':'disabled'}>Anterior</button><button data-a="pasa" data-x="${esc(S.lista[i+1])}" ${i>=0&&i<S.lista.length-1?'':'disabled'}>Siguiente</button></div><button data-a="x">Cerrar</button></div>
-  ${r.auto?`<p class="soft">La colocó Claude: ${esc(r.opinion?.razon)} Si está bien, pulsa Guardar.</p>`:''}<div><label for="f-as">Qué me llevo</label><select id="f-as">${[...new Set([r.aspecto,...aspectosDe(r.proyecto)])].map(a=>`<option ${a===r.aspecto?'selected':''}>${esc(a)}</option>`).join('')}</select></div>
+  ${r.auto?`<p class="soft">La colocó Claude: ${esc(r.opinion?.razon||'')} Si está bien, pulsa Guardar.</p>`:''}<div><label for="f-as">Qué me llevo</label><select id="f-as">${[...new Set([r.aspecto,...aspectosDe(r.proyecto)])].map(a=>`<option ${a===r.aspecto?'selected':''}>${esc(a)}</option>`).join('')}</select></div>
   <div><label for="f-uso">Qué haría con ella</label><textarea id="f-uso" maxlength="240">${esc(r.uso)}</textarea></div>
-  <div><label for="f-pro">Proyecto</label><select id="f-pro">${libres.map(p=>`<option value="${esc(p.id)}" ${p.id===r.proyecto?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select></div>
+  <div><label for="f-pro">Carpeta</label><select id="f-pro">${libres.map(p=>`<option value="${esc(p.id)}" ${p.id===r.proyecto?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select></div>
   <div><label for="f-en">Autor o enlace</label><input id="f-en" maxlength="400" autocapitalize="off" value="${esc(r.enlace)}">${link?`<a href="${esc(r.enlace)}" target="_blank" rel="noopener">Abrir el original</a>`:''}</div>
-  ${r.razon?`<p class="soft">${esc(r.razon)}</p>`:''}${r.estado==='resto'?'<button data-a="f-sube">Pasar a lo necesario</button>':resto(r.proyecto).length?'<button data-a="f-baja">Pasar al resto</button>':''}
+  ${r.razon?`<p class="soft">${esc(r.razon)}</p>`:''}${r.estado==='resto'?`<button data-a="f-sube">${tema(r.proyecto)?'Pasar a lo mejor':'Pasar a lo necesario'}</button>`:resto(r.proyecto).length?'<button data-a="f-baja">Pasar al resto</button>':''}
   <div class="paleta">${(r.colores||[]).map(c=>`<i style="background:${color(c)}"></i>`).join('')}</div>
   <div class="final"><button data-a="f-fuera">Fuera</button><button class="si" data-a="f-guarda">Guardar</button></div></div></div>`;
   if(!ficha.open)ficha.showModal();ficha.scrollTop=0;
@@ -507,7 +510,7 @@ const sacar=(r,t='Fuera.')=>guardar([[r,{estado:'fuera',salio:Date.now()}]],t);
 async function entrar(r,sale){
   const b=S.borr[r.id],t=Date.now(),c=[];
   if(sale)c.push([sale,{estado:'fuera',salio:t}]);
-  c.push([r,{estado:'dentro',proyecto:b.proyecto,aspecto:b.aspecto,uso:b.uso.trim(),enlace:(b.enlace??r.enlace??'').trim(),revisado:t,orden:t}]);
+  c.push([r,{estado:tema(b.proyecto)&&dentro(b.proyecto).length>=cupo(b.proyecto)?'resto':'dentro',proyecto:b.proyecto,aspecto:b.aspecto,uso:b.uso.trim(),enlace:(b.enlace??r.enlace??'').trim(),revisado:t,orden:t}]);
   if(await guardar(c,`Dentro de ${pro(b.proyecto).nombre}.`)){S.ultimo=b.proyecto;delete S.borr[r.id];S.duelo=null;pinta()}
 }
 const A={
@@ -516,7 +519,7 @@ const A={
   async fuera(){const r=primero();S.duelo=null;S.error='';if(await sacar(r))scrollTo(0,0)},
   async queda(){const r=primero(),b=borr(r);
     if(!b.proyecto||!b.aspecto||palabras(b.uso)<3){aviso(falta(b));if(b.proyecto&&b.aspecto)$('#uso').focus();return}
-    S.error='';if(dentro(b.proyecto).length>=cupo(b.proyecto)){S.duelo=r.id;pinta();scrollTo(0,0);return}
+    S.error='';if(dentro(b.proyecto).length>=cupo(b.proyecto)&&!tema(b.proyecto)){S.duelo=r.id;pinta();scrollTo(0,0);return}
     await entrar(r);scrollTo(0,0)},
   async cambia(x){const s=S.refs.find(r=>r.id===x);if(s)await entrar(primero(),s);scrollTo(0,0)},
   anade(){verAnade()},
@@ -524,7 +527,7 @@ const A={
   insiste(){llama()},
   async quitaenlace(x){const u=S.refs.find(r=>r.id===x);if(!u||u.estado!=='llegando')return;try{await db.doc('refs/'+x).delete();aviso('Enlace quitado.')}catch{aviso('No se ha podido quitar.')}},
   prop(x){S.prop=x;S.ra='';pinta()}, ra(x){S.ra=x;pinta()},
-  async 'f-sube'(){const r=S.refs.find(q=>q.id===ficha.dataset.id);if(!r)return;if(dentro(r.proyecto).length>=cupo(r.proyecto))return aviso(`Lo necesario está lleno: ${cupo(r.proyecto)}. Pasa antes una al resto.`);const t=Date.now();if(await guardar([[r,{estado:'dentro',orden:t,revisado:t}]],'En lo necesario.'))ficha.close()},
+  async 'f-sube'(){const r=S.refs.find(q=>q.id===ficha.dataset.id);if(!r)return;if(dentro(r.proyecto).length>=cupo(r.proyecto))return aviso(`Ya hay ${cupo(r.proyecto)}. Pasa antes una al resto.`);const t=Date.now();if(await guardar([[r,{estado:'dentro',orden:t,revisado:t}]],'Hecho: ahora está a la vista.'))ficha.close()},
   async 'f-baja'(){const r=S.refs.find(q=>q.id===ficha.dataset.id);if(r&&await guardar([[r,{estado:'resto'}]],'En el resto.'))ficha.close()},
   async visto(){const a=S.avisos[0];S.avisos=[];pinta();if(a)await db.doc('avisos/'+a.id).update({visto:true}).catch(()=>{})},
   auto(){S.auto=!S.auto;pinta()},
@@ -547,7 +550,7 @@ const A={
     red('');$('#aviso').hidden=true;aviso(mal?`${mal} no se han podido borrar.`:'Vacío.')},
   precerrar(){S.cerrar=true;pinta()}, nocerrar(){S.cerrar=false;pinta()},
   async cerrar(x){S.cerrar=false;try{await db.doc('proyectos/'+x).update({cerrado:Date.now()});location.hash='proyectos'}catch{aviso('No se ha podido cerrar.')}},
-  async reabrir(x){if(abiertos().filter(p=>p.id!=='mirada').length>=ACTIVOS)return aviso(`Ya hay ${ACTIVOS} proyectos abiertos.`);try{await db.doc('proyectos/'+x).update({cerrado:0})}catch{aviso('No se ha podido reabrir.')}},
+  async reabrir(x){if(abiertos().filter(p=>p.id!=='mirada'&&!tema(p.id)).length>=ACTIVOS)return aviso(`Ya hay ${ACTIVOS} proyectos abiertos.`);try{await db.doc('proyectos/'+x).update({cerrado:0})}catch{aviso('No se ha podido reabrir.')}},
   async salir(){await nube.sale();vEntrar()}, bajaCopia(){conAviso(bajaCopia)},
   x(){ficha.close()},
   async 'f-fuera'(){const r=S.refs.find(q=>q.id===ficha.dataset.id);if(r&&await sacar(r))ficha.close()},

@@ -1,6 +1,6 @@
 // Criterio: sirve la página sin conexión y trae las imágenes del repositorio privado. Aquí no hay claves ni imágenes escritas.
 const LOCAL=self.location.hostname==='localhost',API=(LOCAL?self.location.origin+'/api':'https://api.github.com')+'/repos/'+(LOCAL?'prueba':self.location.hostname.split('.')[0])+'/criterio-datos/contents/';
-const FIJO='criterio-fijo-2',IMG='criterio-img',MAX=900,BASE=new URL('./',self.location).pathname;
+const FIJO='criterio-fijo-3',IMG='criterio-img',MAX=2200,BASE=new URL('./',self.location).pathname;
 self.addEventListener('install',e=>e.waitUntil(caches.open(FIJO).then(c=>c.addAll(['./','manifest.webmanifest','icono-180.png','icono-512.png'])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(x=>x.startsWith('criterio-fijo-')&&x!==FIJO).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 const nada=s=>new Response('',{status:s});
