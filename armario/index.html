@@ -203,7 +203,7 @@ function vHoy(){
   <div class="hoy">${el.map(tHoy).join('')}</div><button class="si ancho" data-a="otros" style="margin-top:16px">Ver otros</button>`}
 function vRopa(){
   const l=mia(),cs=Object.keys(TIPOS).filter(c=>l.some(p=>catDe(p.tipo)===c)),ver=l.filter(p=>!S.cat||catDe(p.tipo)===S.cat),mete=(k,t)=>`<label class="${k} mete">${t}<input type="file" accept="image/*" multiple id="fotos"></label>`;
-  const cab=(q,b)=>`<div class="cabeza"><div class="titulos"><button data-a="ar" data-x="" aria-pressed="${!q}">Mi ropa</button><button data-a="ar" data-x="q" aria-pressed="${q}">Wishlist</button></div>${b}</div>`;
+  const cab=(q,b)=>`<div class="cabeza"><div class="titulos"><button data-a="ar" data-x="" aria-pressed="${!q}">Mi ropa</button><button data-a="ar" data-x="q" aria-pressed="${q}">Wishlist ropa</button></div>${b}</div>`;
   if(S.ar){const w=quiero();return cab(true,'<label class="fila mete">Añadir<input type="file" accept="image/*" multiple id="quiero"></label>')+`<form id="enlaceQ" class="fila"><input id="urlQ" type="text" inputmode="url" autocomplete="off" placeholder="O pega el enlace de una tienda" aria-label="Enlace"><button class="txt">Guardar</button></form>${w.length?`<div class="ropa">${w.map(tQuiero).join('')}</div>`:'<p class="soft">Lo que quieres comprar, con su foto o su enlace.</p>'}`}
   if(!l.length)return`${cab(false,'')}<div class="nada"><p class="soft">Empieza por diez prendas. El fondo de la foto se quita solo.</p>${mete('boton si','Añadir fotos')}</div>`;
   return`${cab(false,mete('fila','Añadir'))}${tabs('cat',[['','Todo'],...cs.map(c=>[c,c])],S.cat)}<div class="ropa">${ver.map(tPrenda).join('')}</div>`}
