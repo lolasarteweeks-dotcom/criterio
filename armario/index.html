@@ -29,7 +29,7 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;align-i
 header .marca{font-size:17px;font-weight:500;text-decoration:none;flex:1}
 nav{display:flex;gap:28px}nav a{display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;color:var(--soft)}
 nav a[aria-current=page]{color:var(--ink)}nav .mas{order:9;font-size:26px;font-weight:300;line-height:1;min-width:32px}
-.titulos{display:flex;gap:18px}.titulos button{border:0;padding:0;min-height:44px;background:none;font-size:22px;font-weight:500;letter-spacing:-.015em;color:#b4b4b4}.titulos button[aria-pressed=true]{color:var(--ink)}
+.foto:empty::after{content:""}#enlaceQ{margin-bottom:18px;gap:14px}#enlaceQ input{flex:1;min-width:0}.titulos{display:flex;gap:18px}.titulos button{border:0;padding:0;min-height:44px;background:none;font-size:22px;font-weight:500;letter-spacing:-.015em;color:#b4b4b4}.titulos button[aria-pressed=true]{color:var(--ink)}
 .etq{display:flex;flex-wrap:wrap;gap:4px 18px}.etq button{border:0;padding:0;min-height:40px;background:none;color:var(--soft)}.etq button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
 .opc{display:grid}.opc button{border:0;border-bottom:1px solid var(--line);justify-content:space-between;padding:0;min-height:58px;font-size:17px}.opc button::after{content:"›";color:var(--soft)}
 main{padding:24px var(--pad) 80px;max-width:1320px;margin:auto}
@@ -109,8 +109,8 @@ class Llave extends Error{}
 const caja=()=>caches.open('criterio-clave');
 let clave='',sha='',base={},cola=lsG('armario-pendiente',[]),enviando=false,espera=0,refs=[],crudas=[],csha='',listo=false;
 const aplica=(d,l)=>{for(const o of l){const c=d[o.col]||={};if(o.d===null)delete c[o.id];else c[o.id]=o.d}return d};
-let D={ropa:{},looks:{},lleva:{},gusta:{},etiq:{},fotos:{}};
-const rehace=()=>{D={ropa:{},looks:{},lleva:{},gusta:{},etiq:{},fotos:{},...aplica(copia(base),cola)};
+let D={ropa:{},looks:{},lleva:{},gusta:{},etiq:{},fotos:{},quiero:{}};
+const rehace=()=>{D={ropa:{},looks:{},lleva:{},gusta:{},etiq:{},fotos:{},quiero:{},...aplica(copia(base),cola)};
   refs=[...Object.entries(D.fotos).filter(([,f])=>!f.fuera&&f.clase==='insp').sort((a,b)=>b[1].fecha-a[1].fecha).map(([id,f])=>foto2(id,f)),...crudas.filter(r=>r.tema||D.gusta[r.id])]};
 const foto2=(id,f)=>({id,img:'ropa/'+f.img,propia:true,aspecto:'',texto:'',uso:'',enlace:'',estado:'dentro',prendas:null});
 const red=t=>{const r=$('#red');r.textContent=t;r.hidden=!t};
@@ -175,7 +175,7 @@ const nom=x=>may(x.t)+(x.c?' '+conc(x.t,x.c):'');
 const enlaceOk=u=>/^https:\/\//.test(u)?u:'';
 
 /* ---------- vistas ---------- */
-const S={nuevas:[],filtro:'',cat:'',ot:'',et:'',clase:'',elegidos:[],mesa:null,sel:'',ver:'falta',lista:[],conf:''};
+const S={nuevas:[],filtro:'',cat:'',ar:'',quiero:'',ot:'',et:'',clase:'',elegidos:[],mesa:null,sel:'',ver:'falta',lista:[],conf:''};
 const aviso=(t,f)=>{const a=$('#aviso');a.firstChild.textContent=t;const b=a.lastChild;b.hidden=!f;b.onclick=()=>{a.hidden=true;f?.()};a.hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.hidden=true,f?7000:3500)};
 const mira=(l,al)=>`<span class="mira" role="img" aria-label="${esc(al)}">${(l.piezas||[]).map(p=>`<img alt="" src="${esc(imgR(D.ropa[p.id]))}" style="left:${num(p.x,-60,100,0)}%;top:${num(p.y,-60,100,0)*.9375+3}%;width:${num(p.w,8,120,40)}%">`).join('')}</span>`;
 const pieLook=r=>{const l=lleva(r);if(!l.length)return'';const f=l.filter(x=>!busca(x,mia()).n);return!f.length?'Lo tienes':f.length===1?'Te falta '+esc(nom(f[0]).toLowerCase()):`Tienes ${l.length-f.length} de ${l.length}`};
@@ -183,6 +183,10 @@ const foto=r=>`<span class="foto"><img src="${esc(imgI(r))}" alt="Outfit de insp
 const tHoy=(r,i,l)=>`<button class="look" data-a="abre" data-x="${esc(r.id)}">${foto(r)}<span class="fila entre ancho" style="width:100%"><span>${pieLook(r)}</span><small class="soft">${i+1} / ${l.length}</small></span></button>`;
 const tarjeta=r=>`<button class="look" data-a="abre" data-x="${esc(r.id)}">${foto(r)}</button>`;
 const tLook=l=>`<button class="look" data-a="mesa" data-x="${esc(l.id)}" aria-label="${esc(l.nombre)}"><span class="foto">${mira(l,l.nombre)}</span></button>`;
+// wishlist: prendas que quiere; la foto y el enlace son opcionales
+const quiero=()=>Object.entries(D.quiero).filter(([,p])=>!p.fuera).map(([id,p])=>({id,...p})).sort((a,b)=>b.fecha-a.fecha);
+const tienda=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return''}},nomQ=p=>p.nombre||(p.tipo?nom({t:p.tipo,c:p.color}):tienda(p.enlace)||'Prenda');
+const tQuiero=p=>`<button class="look pieza" data-a="deseo" data-x="${esc(p.id)}"><span class="foto">${imgR(p)?`<img src="${esc(imgR(p))}" alt="" loading="lazy">`:''}</span><small>${esc(nomQ(p))}</small></button>`;
 const tPrenda=p=>`<button class="look pieza" data-a="prenda" data-x="${esc(p.id)}"><span class="foto"><img src="${esc(imgR(p))}" alt="" loading="lazy"></span><small>${esc(nom({t:p.tipo,c:p.color}))}</small></button>`;
 const tabs=(a,l,v)=>`<div class="tabs">${l.map(([x,t])=>`<button data-a="${a}" data-x="${esc(x)}" aria-pressed="${x===v}">${esc(t)}</button>`).join('')}</div>`;
 function elige(){
@@ -199,12 +203,14 @@ function vHoy(){
   <div class="hoy">${el.map(tHoy).join('')}</div><button class="si ancho" data-a="otros" style="margin-top:16px">Ver otros</button>`}
 function vRopa(){
   const l=mia(),cs=Object.keys(TIPOS).filter(c=>l.some(p=>catDe(p.tipo)===c)),ver=l.filter(p=>!S.cat||catDe(p.tipo)===S.cat),mete=(k,t)=>`<label class="${k} mete">${t}<input type="file" accept="image/*" multiple id="fotos"></label>`;
-  if(!l.length)return`<div class="nada"><h1>Mi ropa</h1><p class="soft">Empieza por diez prendas. El fondo de la foto se quita solo.</p>${mete('boton si','Añadir fotos')}</div>`;
-  return`<div class="cabeza"><h1>Mi ropa</h1>${mete('fila','Añadir')}</div>${tabs('cat',[['','Todo'],...cs.map(c=>[c,c])],S.cat)}<div class="ropa">${ver.map(tPrenda).join('')}</div>`}
+  const cab=(q,b)=>`<div class="cabeza"><div class="titulos"><button data-a="ar" data-x="" aria-pressed="${!q}">Mi ropa</button><button data-a="ar" data-x="q" aria-pressed="${q}">Wishlist</button></div>${b}</div>`;
+  if(S.ar){const w=quiero();return cab(true,'<label class="fila mete">Añadir<input type="file" accept="image/*" multiple id="quiero"></label>')+`<form id="enlaceQ" class="fila"><input id="urlQ" type="text" inputmode="url" autocomplete="off" placeholder="O pega el enlace de una tienda" aria-label="Enlace"><button class="txt">Guardar</button></form>${w.length?`<div class="ropa">${w.map(tQuiero).join('')}</div>`:'<p class="soft">Lo que quieres comprar, con su foto o su enlace.</p>'}`}
+  if(!l.length)return`${cab(false,'')}<div class="nada"><p class="soft">Empieza por diez prendas. El fondo de la foto se quita solo.</p>${mete('boton si','Añadir fotos')}</div>`;
+  return`${cab(false,mete('fila','Añadir'))}${tabs('cat',[['','Todo'],...cs.map(c=>[c,c])],S.cat)}<div class="ropa">${ver.map(tPrenda).join('')}</div>`}
 function vOutfits(){
   const ins=S.ot!=='mios',todo=ins?favs():[...mias(),...looks().map(l=>({...l,look:true,texto:'',aspecto:'',prendas:l.piezas.map(p=>D.ropa[p.id]).filter(Boolean).map(p=>p.tipo+'|'+p.color)}))],et=hayEt(todo);
   if(!et.includes(S.et))S.et='';const l=todo.filter(r=>!S.et||etiq(r).includes(S.et));
-  return`<div class="cabeza"><div class="titulos"><button data-a="ot" data-x="" aria-pressed="${ins}">Inspiración</button><button data-a="ot" data-x="mios" aria-pressed="${!ins}">Míos</button></div>${ins?metIns('txt'):'<button class="txt" data-a="nuevo">Montar uno</button>'}</div>${et.length?tabs('et',[['','Todo'],...et.map(e=>[e,e])],S.et):''}
+  return`<div class="cabeza"><div class="titulos"><button data-a="ot" data-x="" aria-pressed="${ins}">Inspiración</button><button data-a="ot" data-x="mios" aria-pressed="${!ins}">Míos</button></div>${ins?metIns('fila'):'<button class="txt" data-a="nuevo">Montar uno</button>'}</div>${et.length?tabs('et',[['','Todo'],...et.map(e=>[e,e])],S.et):''}
   ${l.length?`<div class="combos fotos">${l.map(r=>r.look?tLook(r):tarjeta(r)).join('')}</div>`:`<p class="soft">${ins?'Guarda aquí los outfits que de verdad te gustan.':'Aquí van tus outfits: una foto tuya o una combinación con tu ropa.'}</p>`}`}
 function cuenta(){
   const ropa=mia(),m=new Map,con=favs().filter(r=>lleva(r).length);
@@ -286,16 +292,29 @@ function tono(p){
     if(M<.22||(l<.2&&s<.4))k='negro';else if(s<(H>190&&H<250&&l>.4?.07:.12))k=l>.8?'blanco':l<.25?'negro':'gris';else if(H<14||H>=345)k=l>.62?'rosa':'rojo';else if(H<48)k=s<.42&&l>.5?'beige':l<.45?'marrón':H<36?'naranja':'amarillo';else if(H<68)k=s<.35?'beige':'amarillo';else if(H<165)k='verde';else if(H<255)k='azul';else if(H<295)k='morado';else k='rosa';
     n[k]=(n[k]||0)+1;T++}
   return Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||'negro'}
-const CLASE={prenda:'Prenda',insp:'Outfit que me gusta',mio:'Outfit mío'};
+const CLASE={prenda:'Prenda mía',quiero:'Prenda que quiero',insp:'Outfit que me gusta',mio:'Outfit mío'};
+function fQuiero(id){const p=D.quiero[id];if(!p)return;
+  ficha.innerHTML=`<div class="ficha">${imgR(p)?`<img class="suelta" src="${esc(imgR(p))}" alt="${esc(nomQ(p))}">`:'<label class="boton mete" style="margin:24px;align-self:center">Poner foto<input type="file" accept="image/*" id="fotoQ"></label>'}<div><div class="fila entre"><h2>${esc(nomQ(p))}</h2><button class="txt soft" data-a="cierra">Cerrar</button></div>
+  <div class="junto"><label class="campo"><span>Prenda</span><select id="q-t">${p.tipo?'':'<option value="">Elige</option>'}${opTipos(p.tipo||null)}</select></label><label class="campo"><span>Color</span><select id="q-c">${opCol(p.color)}</select></label></div>
+  <label class="campo"><span>Nombre</span><input id="q-n" type="text" maxlength="80" autocomplete="off" value="${esc(p.nombre||'')}"></label><label class="campo"><span>Enlace</span><input id="q-e" type="text" inputmode="url" autocomplete="off" value="${esc(p.enlace||'')}"></label>
+  <button class="si" data-a="deseoOk" data-x="${esc(id)}">Guardar</button>${enlaceOk(p.enlace||'')?`<a class="boton" href="${esc(p.enlace)}" target="_blank" rel="noopener noreferrer">Ver en la tienda</a>`:''}
+  <div class="fila entre">${imgR(p)&&p.tipo?`<button class="txt soft" data-a="comprado" data-x="${esc(id)}">Ya la tengo</button>`:'<span></span>'}<button class="txt soft" data-a="deseoFuera" data-x="${esc(id)}">Quitar</button></div></div></div>`;
+  S.quiero=id;if(!ficha.open)ficha.showModal();ficha.scrollTop=0}
+async function fotoQuiero(f){const q=await recorta(f),n='q'+azar()+'.png';await subeFoto(n,q.con?q.bO:q.bS);suelta(q);return{img:n,tipo:q.tipo||'',color:q.color}}
+const leeQ=()=>({tipo:$('#q-t').value,color:$('#q-c').value,nombre:$('#q-n').value.trim(),enlace:$('#q-e').value.trim().replace(/^http:/,'https:')});
+function aWish(){S.ar='q';if(location.hash==='#ropa')pinta();else{S.ok=true;location.hash='ropa'}}
+async function guardaQuiero(fs){if(!fs.length)return;ficha.close();const ids=[];for(const[i,f]of fs.entries()){aviso(`Guardando ${i+1} de ${fs.length}…`);clearTimeout(aviso.t);try{const x=await fotoQuiero(f),id='q'+azar();pon1('quiero',id,{...x,fecha:Date.now()});ids.push(id)}catch{}}
+  if(!ids.length)return aviso('No he podido abrir la foto. Prueba con otra.');aWish();aviso(ids.length>1?`${ids.length} en tu wishlist.`:'En tu wishlist.')}
+function quieroEnlace(u){const e=u.href;ficha.close();if(quiero().some(p=>p.enlace===e)){aWish();return aviso('Ya está en tu wishlist.')}const id='q'+azar();pon1('quiero',id,{tipo:'',color:'negro',img:'',enlace:e,fecha:Date.now()});aWish();fQuiero(id)}
 function fSuma(){
   const n=S.nuevas.length;
   ficha.innerHTML=`<div class="hoja" style="max-width:520px;margin:auto"><div class="fila entre"><h2>${n>1?`¿Qué son? ${n} fotos`:n?'¿Qué es?':'Añadir'}</h2><button class="txt soft" data-a="cierra">Cerrar</button></div>
   ${n?`<div class="tira">${S.nuevas.slice(0,8).map(f=>`<button tabindex="-1" style="flex-basis:${n>1?92:150}px"><img src="${f.u}" alt=""></button>`).join('')}</div><div class="opc">${Object.entries(CLASE).map(([k,t])=>`<button data-a="esto" data-x="${k}">${t}</button>`).join('')}</div>`
-  :`<label class="boton si mete">Elegir fotos<input type="file" accept="image/*" multiple id="subir"></label><form id="enlace" style="display:grid;gap:14px"><input id="url" type="text" inputmode="url" autocomplete="off" placeholder="O pega un enlace" aria-label="Enlace"><button>Guardar inspiración</button></form>`}</div>`;
+  :`<label class="boton si mete">Elegir fotos<input type="file" accept="image/*" multiple id="subir"></label><form id="enlace" style="display:grid;gap:14px"><input id="url" type="text" inputmode="url" autocomplete="off" placeholder="O pega un enlace" aria-label="Enlace"><button>Guardar enlace</button></form>`}</div>`;
   if(!ficha.open)ficha.showModal();carga().catch(()=>{})}
 const limpiaN=()=>{for(const f of S.nuevas)URL.revokeObjectURL(f.u);S.nuevas=[]};
 // en Outfits lo que llega se guarda directo; en el resto se pregunta qué es
-function entra(f,k){if(!f.length)return;limpiaN();S.nuevas=f.map(f=>({f,u:URL.createObjectURL(f)}));k||=location.hash==='#outfits'&&!ficha.open?(S.ot==='mios'?'mio':'insp'):'';k?guardaFotos(k,true):fSuma()}
+function entra(f,k){if(!f.length)return;limpiaN();S.nuevas=f.map(f=>({f,u:URL.createObjectURL(f)}));k||=location.hash==='#outfits'&&!ficha.open?(S.ot==='mios'?'mio':'insp'):location.hash==='#ropa'&&S.ar&&!ficha.open?'quiero':'';if(k==='quiero'){limpiaN();return guardaQuiero(f)}k?guardaFotos(k,true):fSuma()}
 async function jpg(f){const u=URL.createObjectURL(f),im=new Image;im.src=u;try{await im.decode()}finally{URL.revokeObjectURL(u)}const e=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),[c,x]=lona(Math.round(im.naturalWidth*e),Math.round(im.naturalHeight*e));x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('imagen')),'image/jpeg',.84))}
 async function guardaFotos(clase,ya){ // ya: directo, sin abrir la ficha
   if(ya)aviso('Guardando…');
@@ -305,7 +324,7 @@ async function guardaFotos(clase,ya){ // ya: directo, sin abrir la ficha
   if(ids.length===1&&!ya)fIns(ids[0]);else{ficha.close();aviso(ids.length>1?`${ids.length} guardados.`:'Guardado.')}}
 async function guardaEnlace(t){
   const m=/https?:\/\/[^\s<>"']+/.exec(t);let u;try{u=new URL(m[0])}catch{return aviso('Eso no parece un enlace.')}
-  if(!/(^|\.)(instagram\.com|tiktok\.com|pinterest\.[a-z.]+|pin\.it)$/.test(u.hostname))return aviso('Solo de Instagram, TikTok o Pinterest.');
+  if(!/(^|\.)(instagram\.com|tiktok\.com|pinterest\.[a-z.]+|pin\.it)$/.test(u.hostname)){if(u.protocol==='http:')u.protocol='https:';return quieroEnlace(u)}
   const e='https://'+u.hostname+u.pathname.replace(/\/+$/,'')+'/',ya=crudas.find(r=>r.enlace===e||r.enlace.replace(/\/+$/,'')+'/'===e);ficha.close();
   if(ya){pon1('gusta',ya.id,true);pinta();return aviso('Ya lo tenías: guardado en Inspiración.')}
   // Criterio trae la imagen y le pone este mismo id (uuid5 del enlace)
@@ -323,14 +342,19 @@ const suelta=p=>{for(const u of[p.uO,p.uS])if(u)URL.revokeObjectURL(u)};
 function meteEn(m,id){const p=D.ropa[id];if(!p||m.piezas.some(q=>q.id===id))return;const c=catDe(p.tipo),[x,y,w]=SITIO[c],n=m.piezas.filter(q=>catDe(D.ropa[q.id]?.tipo)===c).length;m.piezas.push({id,x:x+n*8,y:y+n*6,w})}
 const ponLleva=l=>{pon1('lleva',S.ins,l.map(x=>x.t+'|'+x.c));fIns(S.ins,true);pinta()};
 const A={
-  suma(){limpiaN();fSuma()},esto(k){if(k==='prenda'){const l=S.nuevas.map(x=>x.f);limpiaN();ficha.close();anade(l)}else guardaFotos(k)},
+  suma(){limpiaN();fSuma()},esto(k){if(k==='prenda'){const l=S.nuevas.map(x=>x.f);limpiaN();ficha.close();anade(l)}else if(k==='quiero'){const l=S.nuevas.map(x=>x.f);limpiaN();guardaQuiero(l)}else guardaFotos(k)},
+  ar(x){S.ar=x;$('#aviso').hidden=true;pinta()},deseo(x){fQuiero(x)},
+  deseoOk(x){const q=leeQ();if(q.enlace&&!enlaceOk(q.enlace))return aviso('El enlace tiene que empezar por https.');pon1('quiero',x,{...D.quiero[x],...q});ficha.close();pinta()},
+  deseoFuera(x){const a=copia(D.quiero[x]);pon1('quiero',x,{...a,fuera:Date.now()});ficha.close();pinta();aviso('Quitada de tu wishlist.',()=>{pon1('quiero',x,a);pinta()})},
+  comprado(x){const a=copia(D.quiero[x]);pon1('ropa',x,{tipo:$('#q-t').value,color:$('#q-c').value,img:a.img,fecha:Date.now()});pon1('quiero',x,{...a,fuera:Date.now(),comprado:true});ficha.close();S.ar='';pinta();aviso('Ya está en tu ropa.',()=>{pon1('ropa',x,null);pon1('quiero',x,a);S.ar='q';pinta()})},
+  aQuiero(k){const[t,c]=k.split('|');pon1('quiero','q'+azar(),{tipo:t,color:c,img:'',enlace:'',fecha:Date.now()});ficha.close();aviso('En tu wishlist.')},
   et(x){S.et=x;pinta()},ot(x){S.ot=x;S.et='';$('#aviso').hidden=true;pinta()},
   etiqueta(e){const r=quien(S.ins),v=etiq(r),n=v.includes(e)?v.filter(x=>x!==e):[...v,e],y=ficha.scrollTop;pon1('etiq',S.ins,n,1500);fIns(S.ins);ficha.scrollTop=y;pinta()},
   noGusta(){const f=D.fotos[S.ins]&&copia(D.fotos[S.ins]),k=S.ins;if(f){pon1('fotos',k,{...f,fuera:Date.now()});ficha.close();pinta();return aviso('Quitado.',()=>{pon1('fotos',k,f);pinta()})}const x=S.ins,a=D.gusta[x]??null;pon1('gusta',x,false);S.elegidos=[];ficha.close();pinta();aviso('Fuera de tu inspiración.',()=>{pon1('gusta',x,a);pinta()})},
   usar(x){A.nuevo();meteEn(S.mesa,x);S.mc=Object.keys(TIPOS).find(c=>c!==catDe(D.ropa[x].tipo));ficha.close();pinta()},editaP(x){fPrenda(x,true)},otros(){elige();pinta();$('.hoy')?.scrollTo(0,0);scrollTo(0,0)},cat(x){S.cat=x;pinta()},ver(x){S.ver=x;pinta()},abre(x){fIns(x)},cierra(){ficha.close()},edita(){fIns(S.ins,true)},
   menos(i){const l=lleva(quien(S.ins));l.splice(+i,1);ponLleva(l)},
   mas(){const l=lleva(quien(S.ins));l.push({t:$('#i-t').value,c:$('#i-c').value});ponLleva(l)},
-  conesto(k){const l=favs().filter(r=>lleva(r).some(x=>x.t+'|'+x.c===k)),[t,c]=k.split('|');ficha.innerHTML=`<div class="hoja"><div class="fila entre"><h2>${esc(nom({t,c}))}</h2><button class="txt soft" data-a="cierra">Cerrar</button></div><div class="combos" style="gap:8px">${l.slice(0,30).map(tarjeta).join('')}</div></div>`;ficha.showModal();ficha.scrollTop=0},
+  conesto(k){const l=favs().filter(r=>lleva(r).some(x=>x.t+'|'+x.c===k)),[t,c]=k.split('|');ficha.innerHTML=`<div class="hoja"><div class="fila entre"><h2>${esc(nom({t,c}))}</h2><button class="txt soft" data-a="cierra">Cerrar</button></div><div class="combos" style="gap:8px">${l.slice(0,30).map(tarjeta).join('')}</div>${busca({t,c},mia()).n<2&&!quiero().some(p=>p.tipo===t&&p.color===c)?`<button class="si" data-a="aQuiero" data-x="${esc(k)}">Añadir a mi wishlist</button>`:''}</div>`;ficha.showModal();ficha.scrollTop=0},
   prenda(x){S.lista=[];fPrenda(x)},
   fondo(x){S.lista[0].tipo=$('#p-t').value;S.lista[0].color=$('#p-c').value;S.lista[0].con=!!x;fPrenda()},salta(){suelta(S.lista.shift());acaba()},
   async mete(){const p=S.lista[0],b=$('#ficha .si');if(!p||b.disabled)return;const tipo=$('#p-t').value;if(!tipo){$('#p-t').focus();return aviso('Dime qué prenda es.')}const color=$('#p-c').value;b.disabled=true;b.textContent='Guardando…';
@@ -350,8 +374,9 @@ const A={
   quitaLook(){const x=S.mesa.id,a=copia(D.looks[x]);pon1('looks',x,{...a,fuera:Date.now()});S.mesa=null;pinta();aviso('Outfit quitado.',()=>{pon1('looks',x,a);pinta()})}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset.x)});
-v.addEventListener('change',e=>{if(e.target.id==='filtro'){S.filtro=e.target.value;elige();return pinta()}if(e.target.id==='insp'){const f=[...e.target.files];e.target.value='';return entra(f,'insp')}if(e.target.id==='fotos'){const f=[...e.target.files];e.target.value='';anade(f)}});
-ficha.addEventListener('change',e=>{if(e.target.id==='subir'){S.nuevas=[...e.target.files].map(f=>({f,u:URL.createObjectURL(f)}));if(S.nuevas.length)fSuma()}});
+v.addEventListener('change',e=>{if(e.target.id==='filtro'){S.filtro=e.target.value;elige();return pinta()}if(e.target.id==='quiero'){const f=[...e.target.files];e.target.value='';return guardaQuiero(f)}if(e.target.id==='insp'){const f=[...e.target.files];e.target.value='';return entra(f,'insp')}if(e.target.id==='fotos'){const f=[...e.target.files];e.target.value='';anade(f)}});
+v.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='enlaceQ'){const m=/https?:\/\/[^\s<>"']+/.exec($('#urlQ').value);try{const u=new URL(m[0]);if(u.protocol==='http:')u.protocol='https:';quieroEnlace(u)}catch{aviso('Eso no parece un enlace.')}}});
+ficha.addEventListener('change',async e=>{if(e.target.id==='fotoQ'&&e.target.files[0]){const id=S.quiero;pon1('quiero',id,{...D.quiero[id],...leeQ()});aviso('Guardando…');try{const x=await fotoQuiero(e.target.files[0]),a=D.quiero[id];pon1('quiero',id,{...a,img:x.img,tipo:a.tipo||x.tipo,color:a.tipo?a.color:x.color});pinta();if(ficha.open&&S.quiero===id)fQuiero(id);aviso('Foto puesta.')}catch{aviso('No he podido abrir la foto. Prueba con otra.')}return}if(e.target.id==='subir'){S.nuevas=[...e.target.files].map(f=>({f,u:URL.createObjectURL(f)}));if(S.nuevas.length)fSuma()}});
 ficha.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='enlace')guardaEnlace($('#url').value)});
 addEventListener('paste',e=>{if(!listo||S.mesa||e.target.closest?.('input'))return;const f=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/')),t=e.clipboardData?.getData('text')||'';if(f.length){e.preventDefault();entra(f)}else if(/^\s*https?:/.test(t)){e.preventDefault();guardaEnlace(t)}});
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));if(listo&&!S.mesa)entra(f)});
@@ -368,7 +393,7 @@ v.addEventListener('keydown',e=>{const b=e.target.closest('.p'),d={ArrowLeft:[-2
 
 /* ---------- arranque ---------- */
 function vEntrar(m){listo=false;v.innerHTML=`<form class="entra" id="entra"><h1>Armario</h1><p>Pega la misma clave de GitHub que usas en Criterio. Se queda solo en este aparato.</p>${m?`<p><b>${esc(m)}</b></p>`:''}<input type="text" name="username" autocomplete="username" value="criterio" hidden><input id="clave" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-label="Clave" placeholder="Clave" required><button class="si">Entrar</button></form>`}
-v.addEventListener('submit',async e=>{e.preventDefault();const t=$('#clave').value.replace(/\s/g,''),c=(t.match(/(github_pat|ghp)_\w+/)||[t])[0],b=e.target.querySelector('button');b.disabled=true;b.textContent='Comprobando…';clave=c;
+v.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id==='enlaceQ')return;const t=$('#clave').value.replace(/\s/g,''),c=(t.match(/(github_pat|ghp)_\w+/)||[t])[0],b=e.target.querySelector('button');b.disabled=true;b.textContent='Comprobando…';clave=c;
   try{await baja();await(await caja()).put('/clave',new Response(c));pinta();envia()}catch(x){clave='';vEntrar(x instanceof Llave?'Esa clave no sirve para tu espacio de Criterio. Cópiala entera otra vez.':'No hay conexión. Prueba otra vez.')}});
 async function refresca(){try{const a=JSON.stringify([base,csha]);await baja();if(!cola.length)red('');if(a!==JSON.stringify([base,csha])&&!ficha.open&&!S.mesa)pinta()}catch(e){if(e instanceof Llave)vEntrar('La clave ya no vale. Pega una nueva.');else red('Sin conexión. Sigo con lo último que se guardó.')}}
 (async()=>{
