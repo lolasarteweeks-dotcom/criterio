@@ -11,7 +11,7 @@ async function imagen(tipo,nombre){
   const k=await(await caches.open('criterio-clave')).match('/clave');if(!k)return nada(401);
   let q;try{q=await fetch(API+(ins?'img/':'armario/ropa/')+nombre,{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+await k.text()}})}catch{return nada(503)}
   if(!q.ok)return nada(q.status);
-  const n=new Response(await q.blob(),{headers:{'Content-Type':nombre.endsWith('.png')?'image/png':nombre.endsWith('.webp')?'image/webp':'image/jpeg'}});
+  const n=new Response(await q.blob(),{headers:{'Content-Type':nombre.endsWith('.png')?'image/png':nombre.endsWith('.webp')?'image/webp':/\.(mp4|mov)$/.test(nombre)?'video/mp4':'image/jpeg'}});
   try{await c.put(u,n.clone())}catch{}
   return n;
 }
