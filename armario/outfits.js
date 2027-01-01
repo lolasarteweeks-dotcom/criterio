@@ -3,6 +3,7 @@ const lona=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,M
 const med=l=>{const s=[...l].sort((a,b)=>a-b);return s[s.length>>1]??0},lim=(x,a,b)=>Math.min(b,Math.max(a,x));
 const UMBRAL=globalThis.__u||.35;let motor;const carga=()=>motor||=(async()=>{const u=new URL('quita-fondo/pose/',location.href).href,m=await import(u+'vision_bundle.mjs'),w={wasmLoaderPath:u+'vision_wasm_internal.js',wasmBinaryPath:u+'vision_wasm_internal.wasm'};
   const[p,s]=[await m.PoseLandmarker.createFromOptions(w,{baseOptions:{modelAssetPath:u+'pose.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:5,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5}),await m.ImageSegmenter.createFromOptions(w,{baseOptions:{modelAssetPath:u+'persona.tflite',delegate:'CPU'},runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true})];return{p,s}})().catch(e=>{motor=null;throw e});
+const m2=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
 // quién sale en el fotograma: caja y puntos de cada persona que se ve casi entera
 function gente(p,c,solo){
   const W=c.width,H=c.height,r=p.detect(c).landmarks||[],l=[];
@@ -11,11 +12,14 @@ function gente(p,c,solo){
     if(!(T>H*.09)||!ve(11)&&!ve(12)||!ve(23)&&!ve(24)||C[1]-S[1]<T*.8)continue;
     const rod=ve(25)||ve(26),tob=ve(27)||ve(28),cara=ve(0)||ve(7)||ve(8);if(!rod)continue;
     const K0=[(P(25)[0]+P(26)[0])/2,(P(25)[1]+P(26)[1])/2],A=[27,28,29,30,31,32].filter(ve).map(P),xs=q.filter((z,i)=>ve(i)).map(z=>z.x*W),pies=tob?Math.max(...A.map(a=>a[1]))+T*.12:H;
+    // de pie y recta: los dos pies en el suelo, sin cruzar ni levantar nada, y el cuerpo derecho
+    const ab=x=>Math.abs(x)/T,pa=ve(27)&&ve(28),Am=pa?m2(P(27),P(28)):null,br=Math.max(0,...[15,16].filter(ve).map(i=>(S[1]+T*.15-P(i)[1])/T)),lej=Math.max(0,...[15,16].filter(ve).map(i=>ab(P(i)[0]-C[0])-.75));
+    const derecha=lim(1-(pa?ab(P(27)[1]-P(28)[1])*2.4+ab(Am[0]-C[0])*.8+Math.max(0,ab(P(27)[0]-P(28)[0])-.55)*.8+Math.max(0,1.25-(Am[1]-C[1])/T)*1.2:.55)-ab(P(25)[1]-P(26)[1])*1.8-ab(S[0]-C[0])*1.3-br*.7-lej*.6,-.4,1);
     const K=[(P(25)[0]+P(26)[0])/2,(P(25)[1]+P(26)[1])/2],recto=lim((K[1]-C[1])/T,0,1);
     const x0=Math.max(0,Math.min(...xs)-T*.55),x1=Math.min(W,Math.max(...xs)+T*.55),y0=Math.max(0,S[1]-T*1.0),y1=Math.min(H,pies+T*.12);
     const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],ca=m(P(7),P(8)),pi=i=>ve(i)?P(i):null;const Hs=[[ca,ca,.5],[ca,S,.36],[S,C,.62],[P(11),P(12),.34],[P(23),P(24),.42]];for(const[a,b,r]of[[11,13,.32],[13,15,.3],[12,14,.32],[14,16,.3],[23,25,.42],[24,26,.42],[25,27,.42],[26,28,.42],[27,31,.24],[28,32,.24],[27,29,.24],[28,30,.24]])if(pi(a)&&pi(b))Hs.push([P(a),P(b),r]);
     if(tob)Hs.push([C,K0,.5],[K0,m(P(27),P(28)),.45]);else Hs.push([C,K0,.5],[K0,[K0[0],H],.45]);
-    l.push({H:Hs,izq:Math.min(...xs)-T*.3,der:Math.max(...xs)+T*.3,x0,y0,w:x1-x0,h:y1-y0,T,S,C,K,A:tob?[(P(27)[0]+P(28)[0])/2,(P(27)[1]+P(28)[1])/2]:null,tob,cara,recto,frente:Math.min(1,Math.hypot(P(11)[0]-P(12)[0],0)/T/.62)})}
+    l.push({H:Hs,izq:Math.min(...xs)-T*.3,der:Math.max(...xs)+T*.3,x0,y0,w:x1-x0,h:y1-y0,T,S,C,K,A:tob?[(P(27)[0]+P(28)[0])/2,(P(27)[1]+P(28)[1])/2]:null,tob,cara,recto,derecha,eje:pa?Math.atan2(Am[0]-S[0],Am[1]-S[1])*180/Math.PI:0,frente:Math.min(1,Math.hypot(P(11)[0]-P(12)[0],0)/T/.62)})}
   l.sort((a,b)=>b.T-a.T);const g=l.filter(p=>p.T>l[0].T*.55).slice(0,solo?1:5);
   for(const a of g)for(const b of g){if(a===b||a.y0>b.y0+b.h||b.y0>a.y0+a.h)continue;const m=(a.C[0]+a.S[0]+b.C[0]+b.S[0])/4,j=a.T*.06;if(b.C[0]>a.C[0]&&a.x0+a.w>m+j)a.w=Math.max(a.T*.5,m+j-a.x0);else if(b.C[0]<a.C[0]&&a.x0<m-j){a.w-=m-j-a.x0;a.x0=m-j}}
   for(const a of g)a.otros=l.filter(b=>b!==a);return g}
@@ -49,7 +53,7 @@ function corta(s,c,g){
   if(v[cen]&&tam[v[cen]]>mx*.4)mejor=v[cen];let x0=W,y0=H,x1=0,y1=0,t=0;
   const va=i=>i===mejor||i&&tam[i]>mx*.02&&sx[i]>g.izq&&sx[i]<g.der,cer=new Uint8Array(W*H);for(let j=0;j<H;j++){let u=-9;for(let i=0;i<W;i++){if(va(v[j*W+i]))u=i;if(i-u<4)cer[j*W+i]=1}u=W+9;for(let i=W-1;i>=0;i--){if(va(v[j*W+i]))u=i;if(u-i<4)cer[j*W+i]=1}}for(let i=0;i<W;i++)for(const[a,b,c]of[[0,H,1],[H-1,-1,-1]]){let u=-9;for(let j=a,n=0;j!==b;j+=c,n++){if(va(v[j*W+i]))u=n;if(n-u<4)cer[j*W+i]=1}}
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i,ok=v[k]?va(v[k]):cer[k];if(!ok)al[k]=0;D[k*4+3]=al[k];if(al[k]>60){t++;if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}
-  if(t<W*H*.05)return null;x.putImageData(px,0,0);const[f,fx]=lona(x1-x0+1,y1-y0+1);fx.drawImage(o,-x0,-y0);return f}
+  if(t<W*H*.05)return null;x.putImageData(px,0,0);const[f,fx]=lona(x1-x0+1,y1-y0+1);fx.drawImage(o,-x0,-y0);f.caja=[g.x0+x0/e,g.y0+y0/e,f.width/e,f.height/e];return f}
 const espera=(el,ev,ms)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('video')),ms);el.addEventListener(ev,()=>{clearTimeout(t);ok()},{once:true});el.addEventListener('error',()=>{clearTimeout(t);no(new Error('video'))},{once:true})});
 // los fotogramas de un vídeo, de uno en uno; cierra() lo suelta
 export async function abreVideo(f){
@@ -59,20 +63,25 @@ export async function abreVideo(f){
     return{cierra,tomas:Array.from({length:n},(_,i)=>async()=>{const q=espera(v,'seeked',12000);v.currentTime=Math.min(d-.04,.03+i*d/n);await q;const[c,x]=lona(v.videoWidth*e,v.videoHeight*e);x.drawImage(v,0,0,c.width,c.height);return c})}}catch(e){cierra();throw e}}
 /* tomas: lienzos en orden, o funciones que los dan (así un vídeo no llena la memoria). video: mezcla los que se repiten y descarta los que solo aparecen un instante.
    Devuelve [{corte,foto}] en el orden en que salen; corte es null si no hay nadie claro. */
-export async function outfits(tomas,{video=false,di=()=>{},tope=14}={}){
+export async function outfits(tomas,{video=false,di=()=>{},tope=14,letras=[],quiero=[]}={}){
   di('Preparando…');const{p,s}=await carga(),V=[];const respira=()=>new Promise(z=>setTimeout(z));
   const toma=async i=>typeof tomas[i]==='function'?tomas[i]():tomas[i];
   for(let i=0;i<tomas.length;i++){if(video&&i%5===0)di(`Buscando outfits: ${Math.round(100*i/tomas.length)} %`);await respira();let c;try{c=await toma(i)}catch(e){console.warn(e);continue}
     let G;try{G=gente(p,c)}catch(e){console.warn(e);continue}
     for(const g of G){const h=huella(s,c,g);if(h.ropa<.05||h.t[0]<80)continue;const ni=nitidez(c,g);
-      V.push({...h,g,i,ni,q:(g.tob?1:.35)+(g.cara?.35:0)+.5*g.frente+.5*g.recto+.5*Math.min(1,g.h/c.height/.8)})}}
+      const le=(letras[i]||[]).some(b=>{const x=b[0]*c.width,y=b[1]*c.height,w=b[2]*c.width;return x<g.x0+g.w*.8&&x+w>g.x0+g.w*.2&&y>g.S[1]-g.T*.3&&y<g.y0+g.h});V.push({...h,g,i,ni,le,q:(g.tob?1:.35)+(g.cara?.35:0)+.5*g.frente+.5*g.recto+.5*Math.min(1,g.h/c.height/.8)})}}
   if(!V.length)return[];const mn=med(V.map(v=>v.ni))||1;for(const v of V)v.q+=.5*Math.min(1.4,v.ni/mn);
   let L;if(!video)L=V.map(v=>[v]);else{
     // se van juntando los grupos más parecidos hasta que los que quedan son looks distintos
     L=V.map(v=>[v]);const n=L.length,X=V.map(a=>V.map(b=>dist(a,b)+(a.i===b.i?.6:Math.abs(a.i-b.i)<5?-.08:0))),D=X.map(r=>r.slice()),vivo=V.map(()=>true);
     for(;;){let m=UMBRAL,a=-1,b=-1;for(let i=0;i<n;i++)if(vivo[i])for(let j=i+1;j<n;j++)if(vivo[j]&&D[i][j]<m){m=D[i][j];a=i;b=j}if(a<0)break;const na=L[a].length,nb=L[b].length;for(let k=0;k<n;k++)if(vivo[k]&&k!==a&&k!==b)D[a][k]=D[k][a]=(D[a][k]*na+D[b][k]*nb)/(na+nb);L[a].push(...L[b]);vivo[b]=false}
     L=L.filter((g,i)=>vivo[i]);const min=V.length>20?2:1;L=L.filter(g=>g.length>=min);if(!L.length)L=[V]}
-  let S=L.map(g=>({v:g.reduce((a,b)=>b.q>a.q?b:a),n:g.length}));const qm=Math.max(...S.map(x=>x.v.q));if(video)S=S.filter(x=>x.v.q>qm-.58);
+  // de cada look, el fotograma en el que se ve mejor: de pie, recta, nítida y sin letras encima
+  const mejor=g=>{const e=g.length>4?g.map(a=>g.reduce((s,b)=>s+dist(a,b),0)/g.length):g.map(()=>0),l=med(e)*1.3+.01;return g.filter((a,i)=>e[i]<=l).reduce((a,b)=>nota(b)>nota(a)?b:a)},nota=v=>v.q+1.9*v.g.derecha+(v.g.tob?.5:0)-(v.le?.45:0)-(video&&v.ni<mn*.6?.5:0);
+  if(quiero.length){ // se rehacen unos outfits ya guardados: el mismo look, mejor fotograma
+    const R=[];for(const[k,u]of quiero.entries()){const c=await u(),g=gente(p,c,true)[0];if(!g)continue;const h=huella(s,c,g),d=V.map(v=>({v,d:dist(h,v)})),m=Math.min(...d.map(x=>x.d));if(m<.3)R.push({v:mejor(d.filter(x=>x.d<Math.max(m+.07,.16)).map(x=>x.v)),n:9,k})}
+    const sal=[];for(const{v,k}of R){const c=await toma(v.i),q=corta(s,c,v.g);if(q)sal.push({corte:q,foto:c,i:v.i,k,g:v.g})}return sal}
+  let S=L.map(g=>({v:mejor(g),n:g.length,q:Math.max(...g.map(v=>v.q))}));const qm=Math.max(...S.map(x=>x.q));if(video)S=S.filter(x=>x.q>qm-.58);
   S=S.sort((a,b)=>b.n-a.n).slice(0,tope).sort((a,b)=>a.v.i-b.v.i||a.v.g.x0-b.v.g.x0);const sal=[];
-  for(const[i,{v,n}]of S.entries()){di(`Quitando el fondo: ${i+1} de ${S.length}`);await respira();const c=await toma(v.i),k=corta(s,c,v.g);if(k)sal.push({corte:k,foto:c,i:v.i,n,q:v.q})}
+  for(const[i,{v,n}]of S.entries()){di(`Quitando el fondo: ${i+1} de ${S.length}`);await respira();const c=await toma(v.i),k=corta(s,c,v.g);if(k)sal.push({corte:k,foto:c,i:v.i,n,q:v.q,g:v.g,derecha:v.g.derecha})}
   return sal}
