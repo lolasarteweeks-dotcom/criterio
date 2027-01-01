@@ -79,7 +79,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
  .ropa,.combos{grid-template-columns:repeat(2,minmax(0,1fr))}.ropa{margin-inline:calc(-1*var(--pad) + 4px);gap:24px 4px}.ropa small{padding-inline:12px}.fotos{margin-inline:calc(-1*var(--pad))}
  #cuerpo{height:47dvh}.lienzo{margin-inline:auto;width:min(100%,41.6dvh)}.ancho{width:100%}
 }
-</style>
+.pieza .foto{position:relative}.sinf{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:13px;color:#8a8a8a}</style>
 </head>
 <body>
 <header><a class="marca" href="#hoy">Armario</a>
@@ -192,7 +192,7 @@ const TIENDA={Camisetas:['camiseta'],Tops:['top'],Camisas:['camisa'],'Jerséis':
 // wishlist: prendas que quiere; la foto y el enlace son opcionales
 const quiero=()=>Object.entries(D.quiero).filter(([,p])=>!p.fuera).map(([id,p])=>({id,...p})).sort((a,b)=>b.fecha-a.fecha);
 const tienda=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return''}},nomQ=p=>p.nombre||(p.tipo?nom({t:p.tipo,c:p.color}):tienda(p.enlace)||'Prenda');
-const tQuiero=p=>`<button class="look pieza" data-a="deseo" data-x="${esc(p.id)}"><span class="foto">${imgR(p)?`<img src="${esc(imgR(p))}" alt="" loading="lazy">`:''}</span><small>${esc(nomQ(p))}</small></button>`;
+const tQuiero=p=>`<button class="look pieza" data-a="deseo" data-x="${esc(p.id)}"><span class="foto">${imgR(p)?`<img src="${esc(imgR(p))}" alt="" loading="lazy">`:'<i class="sinf">Sin foto</i>'}</span><small>${esc(nomQ(p))}</small></button>`;
 const tPrenda=p=>`<button class="look pieza" data-a="prenda" data-x="${esc(p.id)}"><span class="foto"><img src="${esc(imgR(p))}" alt="" loading="lazy"></span><small>${esc(nom({t:p.tipo,c:p.color}))}</small></button>`;
 const tabs=(a,l,v)=>`<div class="tabs">${l.map(([x,t])=>`<button data-a="${a}" data-x="${esc(x)}" aria-pressed="${x===v}">${esc(t)}</button>`).join('')}</div>`;
 function elige(){
