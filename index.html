@@ -549,6 +549,7 @@ function verFicha(r){
   if(!ficha.open)ficha.showModal();ficha.scrollTop=0;
 }
 
+ficha.addEventListener('error',e=>{const m=e.target;if(m.tagName!=='VIDEO')return;const r=S.refs.find(q=>q.id===ficha.dataset.id);if(r)m.outerHTML=`<img src="${src(r)}" alt="${alt(r)}"><p class="soft" style="padding:12px 20px;line-height:1.4">Este navegador no abre este vídeo. Prueba en Safari o en el iPhone.</p>`},true); // los de Pinterest en HLS solo los abre Safari
 /* ---------- recorte ---------- */
 const caja=()=>{const c=S.corte;return `<div class="rec" style="left:${c.x*100}%;top:${c.y*100}%;width:${c.w*100}%;height:${c.h*100}%">${['nw','ne','sw','se'].map(k=>`<button data-c="${k}" aria-label="Esquina del recorte"></button>`).join('')}</div>`};
 function ajusta(){const c=S.corte,e=$('.rec');if(e)Object.assign(e.style,{left:c.x*100+'%',top:c.y*100+'%',width:c.w*100+'%',height:c.h*100+'%'})}
