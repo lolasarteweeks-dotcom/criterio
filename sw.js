@@ -22,7 +22,7 @@ self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);if(u.origin!==self.location.origin||!u.pathname.startsWith(BASE)||e.request.method!=='GET')return;
   const p=u.pathname.slice(BASE.length);
   if(/^f\/(img|vid)\/[\w.-]+$/.test(p))return e.respondWith(archivo(e.request,p.slice(2)));
-  if(p.startsWith('api/')||p.startsWith('armario/'))return; // el armario es otra página, con su propio sw.js
+  if(p.startsWith('api/')||p.startsWith('armario/')||p.startsWith('atajo/'))return; // el armario es otra página, con su propio sw.js
   // la página: primero la red, para que las versiones nuevas lleguen solas
   e.respondWith(fetch(e.request.url,{cache:'no-cache'}).then(r=>{if(r.ok){const k=r.clone();e.waitUntil(caches.open(FIJO).then(c=>c.put(e.request.mode==='navigate'?'./':e.request,k)))}return r}).catch(async()=>await caches.match(e.request.mode==='navigate'?BASE:e.request,{cacheName:FIJO})||nada(503)));
 });
