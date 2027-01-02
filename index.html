@@ -143,12 +143,27 @@ body.encima main{outline:2px dashed var(--soft);outline-offset:-8px;border-radiu
 .hoja{background:var(--field);border-radius:16px;padding:14px;display:grid;place-items:center;min-height:200px}.hoja img{max-width:100%;max-height:46dvh;display:block;box-shadow:0 2px 14px rgba(0,0,0,.16)}
 @media(max-width:820px){.barraEl{bottom:calc(64px + env(safe-area-inset-bottom,0px))}body:has(.barraEl) #aviso{bottom:calc(186px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:820px){.lienzo img,.lienzo video{max-height:31vh}.orden .card .sub{display:none}.orden .card .chips+.sub+.chips{margin-top:8px}.orden .card{padding:14px}.orden .juicio{gap:12px}.orden .cabeza{margin-bottom:12px}.media>img,.media>video{max-height:70dvh}.cola{margin-bottom:12px}}
+/* vista clara */
+main{max-width:1180px;padding-top:clamp(18px,2.4vw,30px);padding-bottom:64px}header{justify-content:space-between;padding-inline:max(var(--pad),calc((100vw - 1180px)/2 + var(--pad)))}header .marca{font-size:22px}
+.grupo{display:flex;justify-content:space-between;align-items:center;margin:26px 0 8px}.grupo h2{font-size:22px}.grupo button{background:none;color:var(--soft);padding:0}#rejilla>.grupo:first-child{margin-top:0}
+.tapas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tapa{position:relative;display:flex;align-items:end;aspect-ratio:3/2;border-radius:18px;overflow:hidden;background:var(--card);color:var(--ink);text-decoration:none;padding:14px 16px;text-align:start;min-height:0;width:100%}
+.tapa b{position:relative;font-size:19px;line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}.tapa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.tapa.foto{color:#fff}.tapa.foto::after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.78))}.tapa.foto b{z-index:1}
+.pendiente{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;padding:10px 18px 10px 10px;margin-bottom:26px;color:inherit;text-decoration:none}.pendiente img{width:52px;height:52px;border-radius:12px;object-fit:cover}.pendiente span{flex:1}
+.volver{display:flex;flex-wrap:wrap;gap:4px 22px;margin-bottom:6px}.volver a,.volver button{display:flex;align-items:center;min-height:44px;color:var(--soft);text-decoration:none;font-weight:500;padding:0}.titulo{flex-wrap:nowrap;margin-bottom:20px}.titulo button{flex:none}.linea{margin-bottom:16px}
+.busca{margin:0 0 24px}.nada{padding:72px 20px}
+.ajustes{max-width:620px}.ajustes h1{margin-bottom:18px}.ajustes details,.renglon{border-top:1px solid var(--line)}.ajustes summary,.renglon{display:flex;align-items:center;min-height:60px;width:100%;color:inherit;text-decoration:none;font-weight:500;background:none;border-radius:0;padding:0;text-align:start}.ajustes summary{justify-content:space-between}.ajustes summary::before{display:none}.ajustes .pliega{margin:0 0 22px}.ajustes .otro{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;background:var(--field);font-weight:500;cursor:pointer}.ajustes input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+button.renglon{border:0;border-top:1px solid var(--line)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}#a-mano{display:grid;gap:12px}
+#ficha:has(.anade){width:min(480px,calc(100vw - 32px))}
+.orden .chips button{background:var(--card)}.orden .chips{gap:10px}
+@media(max-width:820px){.tapas{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tapa{padding:12px 14px}.tapa b{font-size:17px}main{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}#aviso{bottom:calc(20px + env(safe-area-inset-bottom,0px))}.barraEl{bottom:calc(14px + env(safe-area-inset-bottom,0px))}body:has(.barraEl) #aviso{bottom:calc(136px + env(safe-area-inset-bottom,0px))}#ficha:has(.anade){width:100vw}.orden .lienzo{background:none}.orden .lienzo img,.orden .lienzo video{max-height:40vh;border-radius:14px}}
 </style>
 </head>
 <body>
 <header>
   <a class="marca" href="#guardados">Criterio</a>
-  <nav aria-label="Secciones"><a href="#ordenar">Por ordenar</a><a href="#guardados">Guardados</a></nav>
   <button class="si" data-a="anade">Añadir</button>
 </header>
 <p id="red" role="status" hidden></p>
@@ -245,7 +260,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const color=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#888888';
 const url=id=>/^(img|vid)\/[\w.-]+$/.test(id||'')?'f/'+id:''; // los sirve sw.js desde el repositorio privado
 const src=r=>esc(url(r.img));
-const alt=r=>esc(r.uso||[pro(r.proyecto)?.nombre,r.aspecto].filter(Boolean).join(', ')||'Por ordenar');
+const alt=r=>esc(r.uso||[pro(r.proyecto)?.nombre,r.aspecto].filter(Boolean).join(', ')||'Sin carpeta');
 const S={sel:null,q:'',lista:[],ra:'',refs:[],pros:[],listo:{refs:false,pros:false},va:null,nota:'',tiras:{},el:null,mb:null,corte:null,vaciar:false};
 let db=null, assets=null, deshacer=null, tAviso=0, pendiente=false, ocupado=false;
 
@@ -361,21 +376,22 @@ async function traer(texto,p){ // guarda los enlaces; la imagen la trae la Actio
   llama();return true;
 }
 function llama(){nube.pide('');pinta()} // un archivo en cola/ despierta a la Action
-const espera=()=>{const l=llegando();return l.length?`<div class="card llegan" style="margin-bottom:20px"><h3>${l.length===1?'Un enlace en camino':l.length+' enlaces en camino'}</h3><p class="soft">${'Puedes cerrar la app: la imagen llega sola en un par de minutos.'}</p>${l.map(r=>`<div class="fila entre"><span>${esc(deDonde(r.enlace))}${r.fallo?`: ${esc(r.fallo)}`:''} <span class="soft">${esc(r.enlace.replace(/^https:\/\/(www\.)?[^/]+/,'').slice(0,28))}</span></span><button data-a="quitaenlace" data-x="${esc(r.id)}">Quitar</button></div>`).join('')}${l.some(r=>r.fallo||Date.now()-r.entro>6e5)?'<button data-a="insiste">Volver a intentar</button>':''}</div>`:''};
+const espera=()=>{const l=llegando(),m=l.filter(r=>r.fallo||Date.now()-r.entro>6e5);if(!l.length)return'';
+  return `${l.length>m.length?`<p class="linea soft">${l.length-m.length===1?'Llega una foto en un momento.':`Llegan ${l.length-m.length} fotos en un momento.`}</p>`:''}${m.length?`<div class="card llegan" style="margin-bottom:20px"><h3>${m.length===1?'Una foto no ha llegado':m.length+' fotos no han llegado'}</h3>${m.map(r=>`<div class="fila entre"><span>${esc(deDonde(r.enlace))}${r.fallo?`: ${esc(r.fallo)}`:''}</span><button data-a="quitaenlace" data-x="${esc(r.id)}">Quitar</button></div>`).join('')}<button data-a="insiste">Volver a intentar</button></div>`:''}`};
 const medio=(r,id='')=>r.video?`<video ${id} src="${esc(url(r.video))}" poster="${src(r)}" controls playsinline loop preload="none"></video>`:`<img ${id} src="${src(r)}" alt="${alt(r)}">`;
 const tira=r=>Array.isArray(r.mas)&&r.mas.length?`<div class="mas">${r.mas.map(x=>`<img src="${esc(url(x))}" alt="Otra imagen de la publicación" loading="lazy">`).join('')}</div>`:'';
 const opciones=(p,vacio)=>{const o=x=>`<option value="${esc(x.id)}" ${x.id===p?'selected':''}>${esc(x.nombre)}</option>`,a=abiertos();if(p&&!vale(p)&&pro(p))a.push(pro(p));const g=(t,l)=>l.length?`<optgroup label="${t}">${l.map(o).join('')}</optgroup>`:'';return(vacio?`<option value="">${vacio}</option>`:'')+g('Proyectos',a.filter(x=>!tema(x.id)))+g('Temas',a.filter(x=>tema(x.id)))};
-const fichas=(sel,a,vacio)=>{const b=(x,t)=>`<button data-a="${a}" data-x="${esc(x)}" aria-pressed="${(sel||'')===x}">${esc(t)}</button>`;return `<div class="chips">${vacio?b('',vacio):''}${abiertos().map(p=>b(p.id,p.nombre)).join('')}<button class="mas1" data-a="nueva" data-x="tema" data-y="va">Tema nuevo</button></div>`};
-const diceSitio=()=>{const{c,uso}=destino(S.va);return c?`Se guardará en ${esc(sitio(c))}.`:uso?'Con esa nota no lo tengo claro. Te esperará en Por ordenar.':'Elige un tema o escribe una nota y se clasifica sola.'};
+const eligeCarpeta=()=>`<select id="a-pro" aria-label="Carpeta">${opciones(S.va,'Sin elegir')}<option value="+">Crear un tema nuevo</option></select>`;
+const diceSitio=()=>{const{c,uso}=destino(S.va);return c?`Se guardará en ${esc(sitio(c))}.`:uso?'No lo tengo claro. Elige carpeta o la ordenas luego.':'Con una nota se coloca sola.'};
 function verAnade(sigue){
   const h=vista();if(!sigue)S.nota='';S.va=h.startsWith('p-')?vale(h.slice(2)):null;
   ficha.dataset.id='';ficha.innerHTML=`<div class="anade"><div class="fila entre"><h2>Añadir</h2><button data-a="x">Cerrar</button></div>
-  <div><p class="sub">¿Dónde va?</p><div id="a-va">${fichas(S.va,'va','Sin elegir')}</div></div>
-  <div><label for="a-nota" class="sub" style="display:block">Nota</label><textarea id="a-nota" maxlength="240" rows="2" placeholder="Por ejemplo, peinado recogido para Entropía">${esc(S.nota)}</textarea><p class="soft pie" id="a-sitio" aria-live="polite">${diceSitio()}</p></div>
+  <div><label for="a-nota" class="sub" style="display:block">Nota</label><textarea id="a-nota" maxlength="240" rows="2" placeholder="Qué es o para qué la quieres">${esc(S.nota)}</textarea></div>
+  <div><label for="a-pro" class="sub" style="display:block">Carpeta</label><div id="a-va">${eligeCarpeta()}</div><p class="soft pie" id="a-sitio" aria-live="polite">${diceSitio()}</p></div>
   <p class="dice" role="status" hidden></p>
-  <button class="si grande" data-a="pegar">Pegar y guardar</button>
-  <label class="otro">Elegir fotos del móvil<input id="meter" type="file" accept="image/*" multiple></label>
-  <details id="a-mano"><summary>Escribir el enlace</summary><div class="pliega" style="display:grid;gap:12px"><textarea id="pega" aria-label="Enlace" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Enlace de Instagram, TikTok o Pinterest"></textarea><button data-a="trae">Guardar</button></div></details></div>`;
+  <button class="si grande" data-a="pegar">Pegar enlace y guardar</button>
+  <div class="dos"><label class="otro">Subir fotos<input id="meter" type="file" accept="image/*" multiple></label><button data-a="aMano">Escribir enlace</button></div>
+  <div id="a-mano" hidden><textarea id="pega" aria-label="Enlace" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Enlace de Instagram, TikTok o Pinterest"></textarea><button data-a="trae">Guardar</button></div></div>`;
   if(!ficha.open)ficha.showModal();ficha.scrollTop=0;
 }
 const cabE=t=>`<div class="fila entre"><h2>${t}</h2><button type="button" data-a="x">Cerrar</button></div><p class="dice" role="status" hidden></p>`;
@@ -393,7 +409,7 @@ async function creaCarpeta(f){
   const n=$('#n-nombre').value.trim(),t=f.dataset.tipo,de=f.dataset.desde;if(!n)return aviso('Falta el nombre.');
   const ya=S.pros.find(p=>llano(p.nombre)===llano(n));if(ya)return aviso(ya.cerrado?'Esa carpeta la quitaste. Recupérala en Guardados.':'Ya tienes una carpeta con ese nombre.');
   const r=await db.collection('proyectos').add({nombre:n,...(t?{tipo:t}:{}),aspectos:[],creado:Date.now(),orden:Date.now(),cerrado:0});
-  if(de==='va'){verAnade(true);S.va=r.id;$('#a-sitio').innerHTML=diceSitio();$('#a-va').innerHTML=fichas(S.va,'va','Sin elegir');return aviso(`${n} creada.`)}
+  if(de==='va'){verAnade(true);S.va=r.id;$('#a-sitio').innerHTML=diceSitio();$('#a-va').innerHTML=eligeCarpeta();return aviso(`${n} creada.`)}
   ficha.close();if(de==='orden')return A.bp(r.id);location.hash='p-'+r.id;
 }
 function verCarpeta(p){
@@ -439,34 +455,30 @@ async function meter(files,p){
   }
   red('');
   const quedan=files.length-lote.length;
-  aviso([bien?`${plural(bien,'imagen','imágenes')} ${c?'en '+sitio(c):'por ordenar'}.`:'',quedan?`Faltan ${quedan}: de una vez caben ${TANDA}.`:'',mal?`${mal} no se han podido abrir.`:''].filter(Boolean).join(' '));
+  aviso([bien?`${plural(bien,'imagen','imágenes')} ${c?'en '+sitio(c):'sin carpeta'}.`:'',quedan?`Faltan ${quedan}: de una vez caben ${TANDA}.`:'',mal?`${mal} no se han podido abrir.`:''].filter(Boolean).join(' '));
 }
 /* ---------- vistas ---------- */
 function pinta(){
   const a=document.activeElement;
   if(v.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='file'){pendiente=true;return}
   pendiente=false;
-  const h=vista(),n=entrada().length;
-  document.querySelectorAll('nav a').forEach(x=>{x.removeAttribute('aria-current');if((x.hash==='#ordenar')===(h==='ordenar'))x.setAttribute('aria-current','page')});
-  $('nav a').textContent=n?`Por ordenar (${n})`:'Por ordenar';
+  const h=vista();
   if(!S.listo.refs||!S.listo.pros)return;
   const ab=[...v.querySelectorAll('details[open][id]')].map(d=>d.id);
-  v.innerHTML=h==='ordenar'?vOrdenar():h==='fuera'?vFuera():h.startsWith('p-')&&pro(h.slice(2))?vPro(pro(h.slice(2))):vGuardados();
+  v.innerHTML=h==='ordenar'?vOrdenar():h==='fuera'?vFuera():h==='ajustes'?vAjustes():h.startsWith('p-')&&pro(h.slice(2))?vPro(pro(h.slice(2))):vGuardados();
   for(const id of ab){const d=document.getElementById(id);if(d)d.open=true}
 }
 function vOrdenar(){
   const e=entrada(),r=primero();
-  if(!r)return `${espera()}<section class="card suelta"><h1>Nada por ordenar</h1><p class="soft">Lo que añadas sin carpeta espera aquí hasta que quieras. No caduca.</p><button class="si" data-a="anade">Añadir</button></section>`;
+  if(!r)return `${espera()}<section>${volver()}<div class="nada"><h1>Todo ordenado</h1></div></section>`;
   const igual=parecida(r),sg=vale(r.sugerida?.proyecto),ch=l=>`<div class="chips">${l.map(p=>`<button data-a="bp" data-x="${esc(p.id)}">${esc(p.nombre)}</button>`).join('')}</div>`,ps=abiertos().filter(p=>!tema(p.id)),ts=abiertos().filter(p=>tema(p.id));
-  return `${espera()}<section class="orden"><div class="cabeza junta"><h1>¿Dónde va?</h1><p class="soft">${e.length===1?'Queda una':'Quedan '+e.length}</p></div>
-  ${e.length>1&&!S.corte?`<div class="cola">${e.map((x,i)=>`<button data-a="elige" data-x="${x.id}" aria-pressed="${x.id===r.id}" aria-label="Imagen ${i+1}"><img src="${src(x)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
+  return `<section class="orden">${volver()}<div class="cabeza junta"><h1>¿Dónde va?</h1>${e.length>1?`<p class="soft">Quedan ${e.length}</p>`:''}</div>
   <div class="juicio"><div class="lienzo"><div class="marco${S.corte?' cortando':''}">${S.corte?`<img id="grande" src="${src(r)}" alt="Imagen por ordenar">`:medio(r,'id="grande"')}${S.corte?caja():''}</div>${S.corte?'':tira(r)}</div>
   <div class="pasos">${S.corte?`<div class="final"><button data-a="nocortar">Cancelar</button><button class="si" data-a="cortar">Recortar</button></div>`:`
   ${sg?`<button class="si grande" data-a="bp" data-x="${esc(sg)}">Guardar en ${esc(pro(sg).nombre)}</button>`:''}
-  ${r.uso?`<p>${esc(r.uso)}</p>`:''}<div class="card">${ps.length?`<p class="sub">Proyectos</p>${ch(ps)}`:''}<p class="sub">Temas</p>${ch(ts).replace(/<\/div>$/,'<button class="mas1" data-a="nueva" data-x="tema" data-y="orden">Tema nuevo</button></div>')}<p class="soft pie">Un toque y queda guardada. La etiqueta se pone luego, si quieres.</p></div>
-  ${igual?`<div class="card"><p>Se parece mucho a una que ${igual.estado==='entrada'?'también está por ordenar':'ya tienes en '+esc(pro(igual.proyecto)?.nombre)}.</p><div class="compite"><img src="${src(igual)}" alt="La parecida"></div></div>`:''}
-  <div class="fila"><button data-a="corte">Recortar</button>${r.antes?.length?'<button data-a="original">Imagen entera</button>':''}</div>
-  <div class="final"><button data-a="fuera">No la quiero</button><button data-a="luego">Más tarde</button></div>`}
+  ${r.uso?`<p>${esc(r.uso)}</p>`:''}${ch([...ps,...ts].filter(p=>p.id!==sg)).replace(/<\/div>$/,'<button class="mas1" data-a="nueva" data-x="tema" data-y="orden">Tema nuevo</button></div>')}
+  ${igual?`<div class="card"><p>Se parece mucho a una que ${igual.estado==='entrada'?'también está sin carpeta':'ya tienes en '+esc(pro(igual.proyecto)?.nombre)}.</p><div class="compite"><img src="${src(igual)}" alt="La parecida"></div></div>`:''}
+  <p class="volver"><button class="txt" data-a="luego">Más tarde</button><button class="txt" data-a="fuera">No la quiero</button><button class="txt" data-a="corte">Recortar</button>${r.antes?.length?'<button class="txt" data-a="original">Entera</button>':''}</p>`}
   </div></div></section>`;
 }
 /* ---------- guardados ---------- */
@@ -476,41 +488,38 @@ const columnas=()=>innerWidth<=820?2:Math.min(6,Math.max(3,Math.floor(Math.min(i
 const rejilla=l=>{S.lista=l.map(r=>r.id);const n=columnas(),c=Array.from({length:n},()=>[]),alto=Array(n).fill(0);
   for(const r of l){const k=Math.min(1.9,Math.max(.6,(r.h||4)/(r.w||3))),i=alto.indexOf(Math.min(...alto));c[i].push(`<button data-a="ver" data-x="${r.id}" aria-label="${alt(r)}"${S.el?` aria-pressed="${S.el.includes(r.id)}"`:''} style="aspect-ratio:${(1/k).toFixed(3)}"><img src="${src(r)}" alt="" loading="lazy"></button>`);alto[i]+=k+.05}
   return `<div class="muros" style="--n:${n}">${c.map(x=>`<div>${x.join('')}</div>`).join('')}</div>`};
-/* lo guardado vuelve a salir: lo último y, cada día, unas cuantas de antes */
-const deHoy=l=>{const d=Math.floor(Date.now()/DIA),z=r=>{let n=d;for(const c of r.id)n=Math.imul(n^c.charCodeAt(0),16777619)>>>0;return n};return[...l].sort((a,b)=>z(a)-z(b)).slice(0,12)};
-const franja=(k,t,d,l)=>{S.tiras[k]=l.map(r=>r.id);return `<h2 class="parte">${t}<span class="soft">${d}</span></h2><div class="franja">${l.map(r=>`<button data-a="verTira" data-x="${k}:${r.id}" aria-label="${alt(r)}"><img src="${src(r)}" alt="" loading="lazy"></button>`).join('')}</div>`};
-function franjas(){const l=guardadas().sort((a,b)=>b.entro-a.entro);return l.length>=20?franja('hoy','Para hoy','Cambia cada día',deHoy(l.slice(8))):l.length>=4?franja('ult','Lo último','',l.slice(0,12)):''}
-const METODO=[['Guarda sin pensar','Copia el enlace, pulsa Añadir y Pegar y guardar. Con una nota se clasifica sola; si no está claro, espera en Por ordenar.'],['Ordena cuando te apetezca','Toca una carpeta y pasa a la siguiente. La etiqueta y la nota son opcionales.'],['¿Es para algo que vas a hacer?','Va a ese proyecto. Si solo te gusta, va a su tema.'],['Si dudas, déjala','Pulsa Más tarde. No caduca ni se coloca sola.']];
+const volver=(a='guardados',t='Volver')=>`<p class="volver"><a href="#${a}">${t}</a></p>`;
 function grupos(){
-  const carpeta=p=>{const f=guardadas(p.id);return `<a class="carp" href="#p-${esc(p.id)}"><span class="cuatro${f.length<4?' una':''}">${Array.from({length:f.length<4?1:4},(_,i)=>f[i]?`<img src="${src(f[i])}" alt="" loading="lazy">`:'<i></i>').join('')}</span><b>${esc(p.nombre)}</b><span class="soft">${f.length}</span></a>`};
-  const grupo=(t,d,l)=>{const c=l.filter(p=>guardadas(p.id).length),z=l.filter(p=>!guardadas(p.id).length);return `<div class="parte"><div><h2>${t}</h2><p class="soft">${d}</p></div><div class="fila" style="flex:none;gap:8px"><button data-a="nueva" data-x="${t==='Temas'?'tema':''}" aria-label="${t==='Temas'?'Tema nuevo':'Proyecto nuevo'}">Nuevo</button>${l.length?`<button data-a="nombres" data-x="${t}" aria-label="Editar nombres de ${t.toLowerCase()}">Editar</button>`:''}</div></div>${c.length?`<div class="carpetas">${c.map(carpeta).join('')}</div>`:''}${z.length?`<div class="vacias">${z.map(p=>`<a href="#p-${esc(p.id)}">${esc(p.nombre)}</a>`).join('')}</div>`:''}`},a=abiertos(),c=S.pros.filter(p=>p.cerrado);
-  return `${franjas()}${grupo('Proyectos','Algo que vas a hacer',a.filter(p=>!tema(p.id)))}${grupo('Temas','Lo que te gusta siempre',a.filter(p=>tema(p.id)))}
-  <div style="margin-top:44px">
-  <details id="d-metodo"><summary>Cómo se ordena</summary><div class="card pliega"><ol class="reglas">${METODO.map(([a,b])=>`<li><h3>${a}</h3><p class="soft">${b}</p></li>`).join('')}</ol></div></details>
-  ${c.length?`<details id="d-cerradas"><summary>Carpetas quitadas (${c.length})</summary>${c.map(p=>`<p class="fila entre" style="min-height:52px"><a href="#p-${esc(p.id)}">${esc(p.nombre)}</a><button data-a="reabrir" data-x="${esc(p.id)}">Recuperar</button></p>`).join('')}</details>`:''}
-  <details id="d-atajo"><summary>Guardar desde Compartir</summary><div class="card pliega" style="display:grid;gap:16px"><ol class="reglas"><li><h3>Copia la clave</h3><p class="soft">No se la mandes a nadie, ni tampoco el atajo una vez puesto.</p></li><li><h3>Añade el atajo</h3><p class="soft">Descárgalo y ábrelo: se añade en la app Atajos. Cuando pida la clave, pégala.</p></li><li><h3>Ya está</h3><p class="soft">En Instagram, TikTok o Pinterest: Compartir, y «Guardar en Criterio». Te espera en Por ordenar.</p></li></ol><button class="si" data-a="copiaClave">Copiar la clave</button><a class="boton" href="atajo/Guardar%20en%20Criterio.shortcut" target="_blank" rel="noopener">Añadir el atajo</a></div></details>
-  <details id="d-copia"><summary>Copia y clave</summary><div class="pliega" style="max-width:68ch;display:grid;gap:16px"><p>Todo está en tu espacio privado de GitHub. Si quieres otra copia, descárgala aquí.</p><div class="fila"><button data-a="bajaCopia">Descargar mis imágenes</button><button data-a="salir">Quitar la clave de este aparato</button></div>
-  <div class="fila"><label class="si">Cargar mis imágenes<input id="cargar" type="file" accept=".json,application/json"></label><span class="soft">No borra ni repite nada de lo que ya haya.</span></div></div></details>
-  <p style="margin-top:12px"><a href="#fuera">Imágenes quitadas (${fuera().length})</a></p></div>`;
+  const tapa=p=>{const f=guardadas(p.id)[0];return `<a class="tapa${f?' foto':''}" href="#p-${esc(p.id)}">${f?`<img src="${src(f)}" alt="" loading="lazy">`:''}<b>${esc(p.nombre)}</b></a>`},a=abiertos();
+  const grupo=(t,l,x,n)=>`<div class="grupo"><h2>${t}</h2><button data-a="nueva" data-x="${x}" aria-label="${n}">Nuevo</button></div><div class="tapas">${l.map(tapa).join('')}</div>`;
+  return grupo('Proyectos',a.filter(p=>!tema(p.id)),'','Nuevo proyecto')+grupo('Temas',a.filter(p=>tema(p.id)),'tema','Nuevo tema')+'<p class="volver" style="margin-top:36px"><a href="#ajustes">Ajustes</a></p>';
+}
+function vAjustes(){
+  const c=S.pros.filter(p=>p.cerrado);
+  return `<section class="ajustes">${volver()}<h1>Ajustes</h1>
+  <details id="d-atajo"><summary>Guardar desde el iPhone con Compartir</summary><div class="pliega" style="display:grid;gap:16px"><ol class="reglas"><li><h3>Copia la clave</h3><p class="soft">No se la mandes a nadie, ni tampoco el atajo una vez puesto.</p></li><li><h3>Añade el atajo</h3><p class="soft">Descárgalo y ábrelo. Cuando pida la clave, pégala.</p></li><li><h3>Ya está</h3><p class="soft">En Instagram, TikTok o Pinterest: Compartir, y «Guardar en Criterio».</p></li></ol><button class="si" data-a="copiaClave">Copiar la clave</button><a class="boton" href="atajo/Guardar%20en%20Criterio.shortcut" target="_blank" rel="noopener">Añadir el atajo</a></div></details>
+  <button class="renglon" data-a="nombres" data-x="Temas">Cambiar los nombres</button>
+  ${c.length?`<details id="d-cerradas"><summary>Carpetas quitadas</summary>${c.map(p=>`<p class="fila entre" style="min-height:52px"><a href="#p-${esc(p.id)}">${esc(p.nombre)}</a><button data-a="reabrir" data-x="${esc(p.id)}">Recuperar</button></p>`).join('')}</details>`:''}
+  <a class="renglon" href="#fuera">Fotos quitadas</a>
+  <details id="d-copia"><summary>Copia y clave</summary><div class="pliega" style="display:grid;gap:16px"><p>Todo está en tu espacio privado de GitHub. Si quieres otra copia, descárgala aquí.</p><div class="fila"><button data-a="bajaCopia">Descargar mis fotos</button><label class="otro">Cargar una copia<input id="cargar" type="file" accept=".json,application/json"></label><button data-a="salir">Quitar la clave de este aparato</button></div></div></details></section>`;
 }
 const cuerpoG=()=>{if(!S.q.trim())return grupos();const l=busca();return l.length?`<p class="soft" style="margin-bottom:12px">${plural(l.length,'imagen','imágenes')}</p>${rejilla(l)}`:'<div class="card nada"><p>No hay nada con eso.</p></div>'};
 function vGuardados(){
-  const n=guardadas().length;
-  return `${espera()}<section><div class="cabeza"><h1>Guardados</h1>${n?`<p class="soft">${plural(n,'imagen','imágenes')}</p>`:''}</div>
-  ${n?`<input id="q" class="busca" type="search" placeholder="Buscar en todo" aria-label="Buscar en todo" value="${esc(S.q)}">`:'<div class="card"><h2>Vacía y lista</h2><p class="soft" style="margin-top:8px">Pulsa Añadir para guardar lo primero.</p></div>'}<div id="rejilla">${cuerpoG()}</div></section>`;
+  const n=guardadas().length,e=entrada().length;
+  return `${espera()}<section>${e?`<a class="pendiente" href="#ordenar"><img src="${src(entrada()[0])}" alt=""><span>${e===1?'Una foto sin carpeta':e+' fotos sin carpeta'}</span><b>Ordenar</b></a>`:''}
+  ${n>=20?`<input id="q" class="busca" type="search" placeholder="Buscar" aria-label="Buscar" value="${esc(S.q)}">`:''}<div id="rejilla">${cuerpoG()}</div></section>`;
 }
 function vPro(p){
-  const l=guardadas(p.id),et=etiquetas(p.id).filter(a=>l.some(r=>r.aspecto===a)),sin=l.filter(r=>!r.aspecto).length;if(S.ra&&S.ra!=='-'&&!et.includes(S.ra))S.ra='';
-  const ver=l.filter(r=>!S.ra||(S.ra==='-'?!r.aspecto:r.aspecto===S.ra)),ch=(x,t,n)=>`<button data-a="ra" data-x="${esc(x)}" aria-pressed="${S.ra===x}">${esc(t)}<span class="n">${n}</span></button>`;
-  return `${espera()}<section><p style="margin-bottom:10px"><a href="#guardados">Guardados</a></p><div class="fila entre" style="flex-wrap:nowrap;margin-bottom:18px"><div><h1>${esc(p.nombre)}</h1><p class="soft" style="margin-top:6px">${plural(l.length,'imagen','imágenes')}</p></div><div class="fila" style="flex:none">${S.el?'':`${l.length>1?'<button data-a="elegir">Elegir</button>':''}<button data-a="carpeta" data-x="${esc(p.id)}">Editar</button>`}</div></div>
-  ${p.id==='outfits'?'<p style="margin-bottom:16px"><a href="armario/">Ver mi armario</a></p>':''}
-  ${et.length?`<div class="chips corre" style="margin-bottom:18px">${ch('','Todo',l.length)}${et.map(a=>ch(a,a,l.filter(r=>r.aspecto===a).length)).join('')}${sin?ch('-','Sin etiqueta',sin):''}</div>`:''}
-  ${l.length?rejilla(ver):`<div class="card nada"><p class="soft">Aún no hay nada aquí.</p>${p.cerrado?'':'<button class="si" data-a="anade" style="margin-top:16px">Añadir aquí</button>'}</div>`}
-  ${S.el?barraEl():''}</section>`;
+  const l=guardadas(p.id),et=etiquetas(p.id).filter(a=>l.some(r=>r.aspecto===a)),sin=l.filter(r=>!r.aspecto).length;if(et.length<2||S.ra&&S.ra!=='-'&&!et.includes(S.ra))S.ra='';
+  const ver=l.filter(r=>!S.ra||(S.ra==='-'?!r.aspecto:r.aspecto===S.ra)),ch=(x,t)=>`<button data-a="ra" data-x="${esc(x)}" aria-pressed="${S.ra===x}">${esc(t)}</button>`;
+  return `${espera()}<section>${volver()}<div class="fila entre titulo"><h1>${esc(p.nombre)}</h1>${!S.el&&l.length>1?'<button data-a="elegir">Elegir</button>':''}</div>
+  ${et.length>1?`<div class="chips corre" style="margin-bottom:18px">${ch('','Todo')}${et.map(a=>ch(a,a)).join('')}${sin?ch('-','Otras'):''}</div>`:''}
+  ${l.length?rejilla(ver):`<div class="nada"><p class="soft">Aún no hay nada aquí.</p>${p.cerrado?'':'<button class="si" data-a="anade" style="margin-top:16px">Añadir aquí</button>'}</div>`}
+  ${S.el?barraEl():`<p class="volver" style="margin-top:36px">${p.id==='outfits'?'<a href="armario/">Ver mi armario</a>':''}<button class="txt" data-a="carpeta" data-x="${esc(p.id)}">Editar carpeta</button></p>`}</section>`;
 }
 function vFuera(){
   const l=fuera();
-  return `<section><div class="cab"><div><p><a href="#guardados">Guardados</a></p><h1>Imágenes quitadas</h1></div><p class="soft">${l.length?'Puedes recuperarlas hasta que las borres.':'Aquí irá lo que quites. Nada se borra sin que tú lo digas.'}</p></div>
+  return `<section><div class="cab"><div>${volver('ajustes')}<h1>Fotos quitadas</h1></div><p class="soft">${l.length?'Puedes recuperarlas hasta que las borres.':'Aquí irá lo que quites. Nada se borra sin que tú lo digas.'}</p></div>
   <div class="muro">${l.map(r=>`<div><span class="foto"><img src="${src(r)}" alt="${alt(r)}" loading="lazy"></span><small>Quitada el ${fecha(r.salio)}</small><button class="txt" data-a="recupera" data-x="${r.id}">Recuperar</button></div>`).join('')}</div>
   ${l.length?`<p class="fila" style="margin-top:44px">${S.vaciar?`<span>Se ${l.length===1?'borra 1 imagen':'borran '+l.length+' imágenes'} para siempre.</span><button class="si" data-a="vaciar">Borrar para siempre</button><button data-a="novaciar">Cancelar</button>`:'<button data-a="prevaciar">Vaciar</button>'}</p>`:''}</section>`;
 }
@@ -633,6 +642,7 @@ function coloresDe(rs){
 }
 const sacar=(r,t='Fuera.')=>guardar([[r,{estado:'fuera',salio:Date.now()}]],t);
 const siguiente=r=>{const l=entrada(),i=l.findIndex(x=>x.id===r.id);S.sel=l.length>1?l[(i+1)%l.length].id:null};
+const abreMano=()=>{$('#a-mano').hidden=false};
 const marcaMb=(a,x)=>ficha.querySelectorAll(`[data-a=${a}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===x));
 const A={
   async bp(x){const r=primero();if(!r||!vale(x))return;const s=r.sugerida;siguiente(r);
@@ -640,13 +650,12 @@ const A={
   async fuera(){const r=primero();siguiente(r);if(await sacar(r,'Quitada.'))scrollTo(0,0)},
   luego(){const r=primero();if(entrada().length<2){location.hash='guardados';return}siguiente(r);pinta();scrollTo(0,0)},
   anade(){verAnade()},
-  va(x){S.va=x||null;$('#a-sitio').innerHTML=diceSitio();$('#a-va').innerHTML=fichas(S.va,'va','Sin elegir')},
+  aMano(){abreMano();$('#pega').focus()},
   async trae(){if(await traer($('#pega').value,S.va))ficha.close()},
   async pegar(){const c=await portapapeles();if(!$('#a-va'))return;
     if(c.foto){ficha.close();return meter([c.foto],S.va)}
     if(c.texto){if(await traer(c.texto,S.va))ficha.close();return}
-    $('#a-mano').open=true;$('#pega').focus();aviso('Mantén pulsado el hueco y elige Pegar.')},
-  verTira(x){const[k,id]=x.split(':');S.lista=S.tiras[k]||[];A.ver(id)},
+    abreMano();$('#pega').focus();aviso('Mantén pulsado el hueco y elige Pegar.')},
   elegir(){S.el=[];pinta()}, noelegir(){S.el=null;pinta()},
   moodboard(){const l=elegidas();if(l.length<2)return;if(l.length>MAXMB)return aviso(`En un moodboard caben ${MAXMB}. Quita ${l.length-MAXMB}.`);
     S.mb={ids:l.map(r=>r.id),t:pro(vista().slice(2))?.nombre||'',f:'v',paleta:true,autores:false,fotos:{}};verMood();montaMood()},
@@ -670,7 +679,7 @@ const A={
     red('');pinta()},
   async original(){const r=primero();red('Un momento…');try{const i=new Image;i.src=url(r.antes[0]);await i.decode();const d=await preparar(i);await guardar([[r,{...d,antes:[]}]],'Imagen entera.')}catch{aviso('No se ha podido recuperar.')}red('');pinta()},
   ver(x){if(S.el&&!ficha.open){const q=S.el.includes(x);S.el=q?S.el.filter(i=>i!==x):[...S.el,x];v.querySelector(`[data-a=ver][data-x="${x}"]`)?.setAttribute('aria-pressed',!q);$('.barraEl').outerHTML=barraEl();return}const r=S.refs.find(q=>q.id===x);if(r)verFicha(r)},
-  async recupera(x){const r=S.refs.find(q=>q.id===x),d=pro(r.proyecto)?'dentro':'entrada';await guardar([[r,{estado:d}]],d==='dentro'?`De vuelta en ${pro(r.proyecto).nombre}.`:'De vuelta en Por ordenar.')},
+  async recupera(x){const r=S.refs.find(q=>q.id===x),d=pro(r.proyecto)?'dentro':'entrada';await guardar([[r,{estado:d}]],d==='dentro'?`De vuelta en ${pro(r.proyecto).nombre}.`:'De vuelta, sin carpeta.')},
   prevaciar(){S.vaciar=true;pinta()}, novaciar(){S.vaciar=false;pinta()},
   async vaciar(){const l=fuera();S.vaciar=false;red('Borrando…');let mal=0;
     for(const r of l)try{for(const a of [r.img,r.video,...(r.mas||[]),...(r.antes||[])])await assets.delete(a);await db.doc('refs/'+r.id).delete()}catch{mal++}
@@ -690,8 +699,8 @@ v.addEventListener('change',async e=>{if(e.target.id==='cargar'){const f=e.targe
 v.addEventListener('focusout',()=>setTimeout(()=>{if(pendiente)pinta()},150));
 let tMb=0;ficha.addEventListener('input',e=>{if(e.target.id==='a-nota'){S.nota=e.target.value;$('#a-sitio').innerHTML=diceSitio();return}if(e.target.id!=='mb-t')return;S.mb.t=e.target.value;clearTimeout(tMb);tMb=setTimeout(montaMood,350)});
 ficha.addEventListener('close',()=>{if(S.mb?.ver)URL.revokeObjectURL(S.mb.ver);S.mb=null});
-ficha.addEventListener('change',e=>{if(e.target.id==='f-pro'){$('#f-as').innerHTML=opEt(e.target.value,$('#f-as').value);return}if(e.target.id!=='meter')return;const f=[...e.target.files],p=S.va;e.target.value='';ficha.close();if(f.length)meter(f,p)});
-addEventListener('paste',e=>{const tx=e.clipboardData?.getData('text')||'',en=e.target.closest?.('input,textarea');if(/^\s*https?:\/\//.test(tx)&&!en){e.preventDefault();if(!$('#pega')||!ficha.open)verAnade();$('#a-mano').open=true;$('#pega').value=tx;return}const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();if(!ficha.open)S.nota='';meter(f,ficha.open?S.va:null)}});
+ficha.addEventListener('change',e=>{if(e.target.id==='a-pro'){if(e.target.value==='+')return A.nueva('tema',{dataset:{y:'va'}});S.va=e.target.value||null;$('#a-sitio').innerHTML=diceSitio();return}if(e.target.id==='f-pro'){$('#f-as').innerHTML=opEt(e.target.value,$('#f-as').value);return}if(e.target.id!=='meter')return;const f=[...e.target.files],p=S.va;e.target.value='';ficha.close();if(f.length)meter(f,p)});
+addEventListener('paste',e=>{const tx=e.clipboardData?.getData('text')||'',en=e.target.closest?.('input,textarea');if(/^\s*https?:\/\//.test(tx)&&!en){e.preventDefault();if(!$('#pega')||!ficha.open)verAnade();abreMano();$('#pega').value=tx;return}const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();if(!ficha.open)S.nota='';meter(f,ficha.open?S.va:null)}});
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('encima')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('encima')});
 addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('encima');S.nota='';meter(e.dataTransfer.files)});
