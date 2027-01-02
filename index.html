@@ -134,7 +134,7 @@ body.encima main{outline:2px dashed var(--soft);outline-offset:-8px;border-radiu
 .cuatro.una{grid-template-columns:1fr}.vacias{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.vacias a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);text-decoration:none;font-weight:500}
 .parte{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.parte .soft{font-size:15px;font-weight:400;letter-spacing:0}.pasos .chips+.sub{margin-top:16px}.sub{font-size:14px;color:var(--soft);margin-bottom:8px}.pliega{margin-top:14px}
 .anade select,.ficha select{appearance:none;-webkit-appearance:none}
-.boton{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:22px;background:var(--field);text-decoration:none;font-weight:500}.grande{min-height:54px;border-radius:27px;font-size:17px;font-weight:600;width:100%}.cabeza.junta{flex-wrap:nowrap;align-items:baseline}.cabeza.junta p{flex:none}.dice{background:var(--field);border-radius:12px;padding:10px 14px}.nombres{border:0;margin:0;padding:0;display:grid;gap:8px}.parte button{flex:none}.parte p{margin-top:4px}.card .sub:not(:first-child){margin-top:16px}
+.mas1{background:none!important;box-shadow:inset 0 0 0 1.5px var(--line)}.boton{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:22px;background:var(--field);text-decoration:none;font-weight:500}.grande{min-height:54px;border-radius:27px;font-size:17px;font-weight:600;width:100%}.cabeza.junta{flex-wrap:nowrap;align-items:baseline}.cabeza.junta p{flex:none}.dice{background:var(--field);border-radius:12px;padding:10px 14px}.nombres{border:0;margin:0;padding:0;display:grid;gap:8px}.parte button{flex:none}.parte p{margin-top:4px}.card .sub:not(:first-child){margin-top:16px}
 .muros{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-items:start}.muros>div{display:grid;gap:8px}.muros button{display:block;width:100%;min-height:0;padding:0;border-radius:12px;overflow:hidden}.muros img{width:100%;height:100%;object-fit:cover;display:block}
 .franja{display:flex;gap:8px;overflow-x:auto;margin-inline:calc(-1*var(--pad));padding:2px var(--pad);scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-left:var(--pad)}.franja button{flex:none;width:132px;aspect-ratio:3/4;min-height:0;padding:0;border-radius:14px;overflow:hidden;scroll-snap-align:start}.franja img{width:100%;height:100%;object-fit:cover;display:block}
 .ficha>.media{touch-action:pan-y pinch-zoom}
@@ -340,7 +340,7 @@ const espera=()=>{const l=llegando();return l.length?`<div class="card llegan" s
 const medio=(r,id='')=>r.video?`<video ${id} src="${esc(url(r.video))}" poster="${src(r)}" controls playsinline loop preload="none"></video>`:`<img ${id} src="${src(r)}" alt="${alt(r)}">`;
 const tira=r=>Array.isArray(r.mas)&&r.mas.length?`<div class="mas">${r.mas.map(x=>`<img src="${esc(url(x))}" alt="Otra imagen de la publicación" loading="lazy">`).join('')}</div>`:'';
 const opciones=(p,vacio)=>{const o=x=>`<option value="${esc(x.id)}" ${x.id===p?'selected':''}>${esc(x.nombre)}</option>`,a=abiertos();if(p&&!vale(p)&&pro(p))a.push(pro(p));const g=(t,l)=>l.length?`<optgroup label="${t}">${l.map(o).join('')}</optgroup>`:'';return(vacio?`<option value="">${vacio}</option>`:'')+g('Proyectos',a.filter(x=>!tema(x.id)))+g('Temas',a.filter(x=>tema(x.id)))};
-const fichas=(sel,a,vacio)=>{const b=(x,t)=>`<button data-a="${a}" data-x="${esc(x)}" aria-pressed="${(sel||'')===x}">${esc(t)}</button>`;return `<div class="chips">${vacio?b('',vacio):''}${abiertos().map(p=>b(p.id,p.nombre)).join('')}</div>`};
+const fichas=(sel,a,vacio)=>{const b=(x,t)=>`<button data-a="${a}" data-x="${esc(x)}" aria-pressed="${(sel||'')===x}">${esc(t)}</button>`;return `<div class="chips">${vacio?b('',vacio):''}${abiertos().map(p=>b(p.id,p.nombre)).join('')}<button class="mas1" data-a="nueva" data-x="tema" data-y="va">Tema nuevo</button></div>`};
 function verAnade(){
   const h=vista();S.va=h.startsWith('p-')?vale(h.slice(2)):null;
   ficha.dataset.id='';ficha.innerHTML=`<div class="anade"><div class="fila entre"><h2>Añadir</h2><button data-a="x">Cerrar</button></div>
@@ -356,6 +356,18 @@ function verNombres(t){
   const g=(t,l)=>l.length?`<fieldset class="nombres"><legend>${t}</legend>${l.map(p=>`<input data-id="${esc(p.id)}" aria-label="Nombre de ${esc(p.nombre)}" maxlength="40" required value="${esc(p.nombre)}">`).join('')}</fieldset>`:'',te=abiertos().filter(p=>tema(p.id)),pr=abiertos().filter(p=>!tema(p.id));
   ficha.dataset.id='';ficha.innerHTML=`<form class="anade" id="nombres">${cabE('Editar nombres')}${t==='Proyectos'?g('Proyectos',pr)+g('Temas',te):g('Temas',te)+g('Proyectos',pr)}<button class="si grande">Guardar</button></form>`;
   if(!ficha.open)ficha.showModal();ficha.scrollTop=0;
+}
+function verNueva(tipo,desde){ // desde: '' en Guardados, 'va' al añadir, 'orden' al ordenar
+  const q=(x,t)=>`<button type="button" data-a="nTipo" data-x="${x}" aria-pressed="${x===tipo}">${t}</button>`;
+  ficha.dataset.id='';ficha.innerHTML=`<form class="anade" id="nuevo" data-tipo="${tipo}" data-desde="${desde}">${cabE('Carpeta nueva')}<div class="chips">${q('tema','Tema')}${q('','Proyecto')}</div><div><label for="n-nombre"><b>Nombre</b></label><input id="n-nombre" maxlength="40" required autocomplete="off" placeholder="Por ejemplo, Bodas" style="margin-top:8px"></div><p class="soft pie" style="margin:0">Un tema es algo que te gusta siempre. Un proyecto es algo que vas a hacer.</p><button class="si grande">Crear</button></form>`;
+  if(!ficha.open)ficha.showModal();ficha.scrollTop=0;$('#n-nombre').focus();
+}
+async function creaCarpeta(f){
+  const n=$('#n-nombre').value.trim(),t=f.dataset.tipo,de=f.dataset.desde;if(!n)return aviso('Falta el nombre.');
+  const ya=S.pros.find(p=>llano(p.nombre)===llano(n));if(ya)return aviso(ya.cerrado?'Esa carpeta la quitaste. Recupérala en Guardados.':'Ya tienes una carpeta con ese nombre.');
+  const r=await db.collection('proyectos').add({nombre:n,...(t?{tipo:t}:{}),aspectos:[],creado:Date.now(),orden:Date.now(),cerrado:0});
+  if(de==='va'){verAnade();S.va=r.id;$('#a-va').innerHTML=fichas(S.va,'va','Lo decido luego');return aviso(`${n} creada.`)}
+  ficha.close();if(de==='orden')return A.bp(r.id);location.hash='p-'+r.id;
 }
 function verCarpeta(p){
   const n=a=>guardadas(p.id).filter(r=>r.aspecto===a).length;
@@ -382,7 +394,7 @@ async function guardaCarpeta(f){
   for(const[id,a]of rs)await db.doc('refs/'+id).update({aspecto:pasaA.get(a)});await db.doc('proyectos/'+p.id).update({nombre:n,aspectos:et});
   aviso('Carpeta cambiada.',async()=>{await db.doc('proyectos/'+p.id).update(antes);for(const[id,a]of rs)await db.doc('refs/'+id).update({aspecto:a})});
 }
-ficha.addEventListener('submit',e=>{e.preventDefault();const g={nombres:guardaNombres,carpeta:guardaCarpeta}[e.target.id];g?.(e.target).catch(()=>aviso('No se ha podido guardar.'))});
+ficha.addEventListener('submit',e=>{e.preventDefault();const g={nuevo:creaCarpeta,nombres:guardaNombres,carpeta:guardaCarpeta}[e.target.id];g?.(e.target).catch(()=>aviso('No se ha podido guardar.'))});
 async function portapapeles(){ // enlace o imagen que se haya copiado
   if(navigator.clipboard.read)try{for(const i of await navigator.clipboard.read()){
     const t=i.types.find(x=>x==='text/plain')||i.types.find(x=>x==='text/uri-list');if(t){const x=(await(await i.getType(t)).text()).trim();if(x)return{texto:x}}
@@ -424,7 +436,7 @@ function vOrdenar(){
   <div class="juicio"><div class="lienzo"><div class="marco${S.corte?' cortando':''}">${S.corte?`<img id="grande" src="${src(r)}" alt="Imagen por ordenar">`:medio(r,'id="grande"')}${S.corte?caja():''}</div>${S.corte?'':tira(r)}</div>
   <div class="pasos">${S.corte?`<div class="final"><button data-a="nocortar">Cancelar</button><button class="si" data-a="cortar">Recortar</button></div>`:`
   ${sg?`<button class="si grande" data-a="bp" data-x="${esc(sg)}">Guardar en ${esc(pro(sg).nombre)}</button>`:''}
-  <div class="card">${ps.length?`<p class="sub">Proyectos</p>${ch(ps)}`:''}${ts.length?`<p class="sub">Temas</p>${ch(ts)}`:''}<p class="soft pie">Un toque y queda guardada. La etiqueta se pone luego, si quieres.</p></div>
+  <div class="card">${ps.length?`<p class="sub">Proyectos</p>${ch(ps)}`:''}<p class="sub">Temas</p>${ch(ts).replace(/<\/div>$/,'<button class="mas1" data-a="nueva" data-x="tema" data-y="orden">Tema nuevo</button></div>')}<p class="soft pie">Un toque y queda guardada. La etiqueta se pone luego, si quieres.</p></div>
   ${igual?`<div class="card"><p>Se parece mucho a una que ${igual.estado==='entrada'?'también está por ordenar':'ya tienes en '+esc(pro(igual.proyecto)?.nombre)}.</p><div class="compite"><img src="${src(igual)}" alt="La parecida"></div></div>`:''}
   <div class="fila"><button data-a="corte">Recortar</button>${r.antes?.length?'<button data-a="original">Imagen entera</button>':''}</div>
   <div class="final"><button data-a="fuera">No la quiero</button><button data-a="luego">Más tarde</button></div>`}
@@ -444,9 +456,9 @@ function franjas(){const l=guardadas().sort((a,b)=>b.entro-a.entro);return l.len
 const METODO=[['Guarda sin pensar','Copia el enlace, pulsa Añadir y Pegar y guardar. Si no eliges carpeta, espera en Por ordenar.'],['Ordena cuando te apetezca','Toca una carpeta y pasa a la siguiente. La etiqueta y la nota son opcionales.'],['¿Es para algo que vas a hacer?','Va a ese proyecto. Si solo te gusta, va a su tema.'],['Si dudas, déjala','Pulsa Más tarde. No caduca ni se coloca sola.']];
 function grupos(){
   const carpeta=p=>{const f=guardadas(p.id);return `<a class="carp" href="#p-${esc(p.id)}"><span class="cuatro${f.length<4?' una':''}">${Array.from({length:f.length<4?1:4},(_,i)=>f[i]?`<img src="${src(f[i])}" alt="" loading="lazy">`:'<i></i>').join('')}</span><b>${esc(p.nombre)}</b><span class="soft">${f.length}</span></a>`};
-  const grupo=(t,d,l)=>{const c=l.filter(p=>guardadas(p.id).length),z=l.filter(p=>!guardadas(p.id).length);return l.length?`<div class="parte"><div><h2>${t}</h2><p class="soft">${d}</p></div><button data-a="nombres" data-x="${t}" aria-label="Editar nombres de ${t.toLowerCase()}">Editar</button></div>${c.length?`<div class="carpetas">${c.map(carpeta).join('')}</div>`:''}${z.length?`<div class="vacias">${z.map(p=>`<a href="#p-${esc(p.id)}">${esc(p.nombre)}</a>`).join('')}</div>`:''}`:''},a=abiertos(),c=S.pros.filter(p=>p.cerrado);
+  const grupo=(t,d,l)=>{const c=l.filter(p=>guardadas(p.id).length),z=l.filter(p=>!guardadas(p.id).length);return `<div class="parte"><div><h2>${t}</h2><p class="soft">${d}</p></div><div class="fila" style="flex:none;gap:8px"><button data-a="nueva" data-x="${t==='Temas'?'tema':''}" aria-label="${t==='Temas'?'Tema nuevo':'Proyecto nuevo'}">Nuevo</button>${l.length?`<button data-a="nombres" data-x="${t}" aria-label="Editar nombres de ${t.toLowerCase()}">Editar</button>`:''}</div></div>${c.length?`<div class="carpetas">${c.map(carpeta).join('')}</div>`:''}${z.length?`<div class="vacias">${z.map(p=>`<a href="#p-${esc(p.id)}">${esc(p.nombre)}</a>`).join('')}</div>`:''}`},a=abiertos(),c=S.pros.filter(p=>p.cerrado);
   return `${franjas()}${grupo('Proyectos','Algo que vas a hacer',a.filter(p=>!tema(p.id)))}${grupo('Temas','Lo que te gusta siempre',a.filter(p=>tema(p.id)))}
-  <div style="margin-top:44px"><details id="d-nueva"><summary>Carpeta nueva</summary><form class="card nuevo pliega" id="nuevo"><div><label for="n-nombre">Nombre</label><input id="n-nombre" maxlength="40" required></div><div><label for="n-tipo">Qué es</label><select id="n-tipo"><option value="">Un proyecto</option><option value="tema">Un tema</option></select></div><button class="si">Crear</button></form></details>
+  <div style="margin-top:44px">
   <details id="d-metodo"><summary>Cómo se ordena</summary><div class="card pliega"><ol class="reglas">${METODO.map(([a,b])=>`<li><h3>${a}</h3><p class="soft">${b}</p></li>`).join('')}</ol></div></details>
   ${c.length?`<details id="d-cerradas"><summary>Carpetas quitadas (${c.length})</summary>${c.map(p=>`<p class="fila entre" style="min-height:52px"><a href="#p-${esc(p.id)}">${esc(p.nombre)}</a><button data-a="reabrir" data-x="${esc(p.id)}">Recuperar</button></p>`).join('')}</details>`:''}
   <details id="d-atajo"><summary>Guardar desde Compartir</summary><div class="card pliega" style="display:grid;gap:16px"><ol class="reglas"><li><h3>Copia la clave</h3><p class="soft">No se la mandes a nadie, ni tampoco el atajo una vez puesto.</p></li><li><h3>Añade el atajo</h3><p class="soft">Descárgalo y ábrelo: se añade en la app Atajos. Cuando pida la clave, pégala.</p></li><li><h3>Ya está</h3><p class="soft">En Instagram, TikTok o Pinterest: Compartir, y «Guardar en Criterio». Te espera en Por ordenar.</p></li></ol><button class="si" data-a="copiaClave">Copiar la clave</button><a class="boton" href="atajo/Guardar%20en%20Criterio.shortcut" target="_blank" rel="noopener">Añadir el atajo</a></div></details>
@@ -619,7 +631,7 @@ const A={
   async moverA(x){const l=elegidas(),t=Date.now();if(!vale(x)||!l.length)return;ficha.close();
     if(await guardar(l.map((r,i)=>[r,{proyecto:x,aspecto:propias(pro(x)).includes(r.aspecto)?r.aspecto:'',orden:t-i}]),`${plural(l.length,'imagen','imágenes')} en ${pro(x).nombre}.`)){S.el=null;pinta()}},
   async quitarEl(){const l=elegidas(),t=Date.now();if(l.length&&await guardar(l.map(r=>[r,{estado:'fuera',salio:t}]),`${plural(l.length,'imagen quitada','imágenes quitadas')}.`)){S.el=null;pinta()}},
-  insiste(){llama()}, nombres(x){verNombres(x)}, carpeta(x){const p=pro(x);if(p)verCarpeta(p)},
+  insiste(){llama()}, nombres(x){verNombres(x)}, nueva(x,b){verNueva(x,b?.dataset.y||'')}, nTipo(x){const f=$('#nuevo');f.dataset.tipo=x;marcaMb('nTipo',x)}, carpeta(x){const p=pro(x);if(p)verCarpeta(p)},
   async quitaenlace(x){const u=S.refs.find(r=>r.id===x);if(!u||u.estado!=='llegando')return;try{await db.doc('refs/'+x).delete();aviso('Enlace quitado.')}catch{aviso('No se ha podido quitar.')}},
   ra(x){S.ra=S.ra===x?'':x;pinta()},
   elige(x){S.sel=x;pinta()},
@@ -644,15 +656,11 @@ const A={
   async 'f-guarda'(){const r=S.refs.find(q=>q.id===ficha.dataset.id),p=$('#f-pro').value;if(!r)return ficha.close();
     const {auto,...q}=r;if(await guardar([[q,{aspecto:$('#f-as').value,uso:$('#f-uso').value.trim(),proyecto:p,enlace:$('#f-en').value.trim(),...(p!==r.proyecto?{orden:Date.now()}:{})}]],'Guardado.'))ficha.close()}
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!ocupado)A[b.dataset.a]?.(b.dataset.x)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!ocupado)A[b.dataset.a]?.(b.dataset.x,b)});
 $('#aviso button').onclick=()=>{const d=deshacer;$('#aviso').hidden=true;deshacer=null;d?.().catch(()=>aviso('No se ha podido deshacer.'))};
 v.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#rejilla').innerHTML=cuerpoG()}});
 v.addEventListener('change',async e=>{if(e.target.id==='cargar'){const f=e.target.files[0];e.target.value='';if(f)cargar(f)}});
 v.addEventListener('focusout',()=>setTimeout(()=>{if(pendiente)pinta()},150));
-v.addEventListener('submit',async e=>{e.preventDefault();const f=e.target.id;document.activeElement?.blur();
-  if(f==='nuevo'){const n=$('#n-nombre').value.trim(),t=$('#n-tipo').value;if(!n)return;if(abiertos().some(p=>llano(p.nombre)===llano(n)))return aviso('Ya tienes una carpeta con ese nombre.');
-    try{const r=await db.collection('proyectos').add({nombre:n,...(t?{tipo:t}:{}),aspectos:[],creado:Date.now(),orden:Date.now(),cerrado:0});location.hash='p-'+r.id}catch{aviso('No se ha podido crear.')}}
-});
 let tMb=0;ficha.addEventListener('input',e=>{if(e.target.id!=='mb-t')return;S.mb.t=e.target.value;clearTimeout(tMb);tMb=setTimeout(montaMood,350)});
 ficha.addEventListener('close',()=>{if(S.mb?.ver)URL.revokeObjectURL(S.mb.ver);S.mb=null});
 ficha.addEventListener('change',e=>{if(e.target.id==='f-pro'){$('#f-as').innerHTML=opEt(e.target.value,$('#f-as').value);return}if(e.target.id!=='meter')return;const f=[...e.target.files],p=S.va;e.target.value='';ficha.close();if(f.length)meter(f,p)});
