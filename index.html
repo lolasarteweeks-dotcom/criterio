@@ -233,6 +233,7 @@ const nube=(()=>{
     async abre(){const r=await(await caja()).match('/clave');clave=r?await r.text():'';if(!clave)return false;try{const g=await(await(await caja()).match('/datos'))?.json();if(g){base=g.base;sha=g.sha}}catch{}return true},
     async entra(c){clave=c;const r=await gh('');if([403,404].includes(r.status))throw new Llave('permiso');if(!r.ok)throw new Error(r.status);await(await caja()).put('/clave',new Response(c))},
     async sale(){clave=sha='';base={};cargado=false;const c=await caja();await c.delete('/clave');await c.delete('/datos');await caches.delete('criterio-img')},
+    copiaClave(){if(!clave)throw 0;return navigator.clipboard.writeText(clave)},
     guardado(){if(sha){cargado=true;avisa()}},
     async refresca(){if(enviando||!clave)return;const antes=sha;await baja();if(!cargado||sha!==antes){cargado=true;avisa()}}
   };
@@ -448,6 +449,7 @@ function grupos(){
   <div style="margin-top:44px"><details id="d-nueva"><summary>Carpeta nueva</summary><form class="card nuevo pliega" id="nuevo"><div><label for="n-nombre">Nombre</label><input id="n-nombre" maxlength="40" required></div><div><label for="n-tipo">Qué es</label><select id="n-tipo"><option value="">Un proyecto</option><option value="tema">Un tema</option></select></div><button class="si">Crear</button></form></details>
   <details id="d-metodo"><summary>Cómo se ordena</summary><div class="card pliega"><ol class="reglas">${METODO.map(([a,b])=>`<li><h3>${a}</h3><p class="soft">${b}</p></li>`).join('')}</ol></div></details>
   ${c.length?`<details id="d-cerradas"><summary>Carpetas quitadas (${c.length})</summary>${c.map(p=>`<p class="fila entre" style="min-height:52px"><a href="#p-${esc(p.id)}">${esc(p.nombre)}</a><button data-a="reabrir" data-x="${esc(p.id)}">Recuperar</button></p>`).join('')}</details>`:''}
+  <details id="d-atajo"><summary>Guardar desde Compartir</summary><div class="card pliega" style="display:grid;gap:16px"><ol class="reglas"><li><h3>Copia la clave</h3><p class="soft">Con el botón de abajo. No la mandes a nadie.</p></li><li><h3>Añade el atajo</h3><p class="soft">En el iPhone, abre Archivos, iCloud Drive, y toca «Guardar en Criterio». Cuando pida la clave, pégala.</p></li><li><h3>Ya está</h3><p class="soft">En Instagram, TikTok o Pinterest: Compartir, y «Guardar en Criterio». Te espera en Por ordenar.</p></li></ol><button class="si" data-a="copiaClave">Copiar la clave</button></div></details>
   <details id="d-copia"><summary>Copia y clave</summary><div class="pliega" style="max-width:68ch;display:grid;gap:16px"><p>Todo está en tu espacio privado de GitHub. Si quieres otra copia, descárgala aquí.</p><div class="fila"><button data-a="bajaCopia">Descargar mis imágenes</button><button data-a="salir">Quitar la clave de este aparato</button></div>
   <div class="fila"><label class="si">Cargar mis imágenes<input id="cargar" type="file" accept=".json,application/json"></label><span class="soft">No borra ni repite nada de lo que ya haya.</span></div></div></details>
   <p style="margin-top:12px"><a href="#fuera">Imágenes quitadas (${fuera().length})</a></p></div>`;
@@ -636,7 +638,7 @@ const A={
     red('');$('#aviso').hidden=true;aviso(mal?`${mal} no se han podido borrar.`:'Vacío.')},
   async cerrar(x){ficha.close();try{await db.doc('proyectos/'+x).update({cerrado:Date.now()});location.hash='guardados';aviso('Carpeta quitada.',()=>A.reabrir(x))}catch{aviso('No se ha podido quitar.')}},
   async reabrir(x){if(ficha.open)ficha.close();const p=pro(x);if(p&&abiertos().some(q=>q.id!==x&&llano(q.nombre)===llano(p.nombre)))return aviso('Ya tienes una carpeta con ese nombre. Cambia uno de los dos.');try{await db.doc('proyectos/'+x).update({cerrado:0});aviso('Carpeta recuperada.')}catch{aviso('No se ha podido recuperar.')}},
-  async salir(){await nube.sale();vEntrar()}, bajaCopia(){conAviso(bajaCopia)},
+  async salir(){await nube.sale();vEntrar()}, async copiaClave(){try{await nube.copiaClave();aviso('Clave copiada. Pégala en el atajo.')}catch{aviso('No se ha podido copiar.')}}, bajaCopia(){conAviso(bajaCopia)},
   x(){ficha.close()},
   async 'f-fuera'(){const r=S.refs.find(q=>q.id===ficha.dataset.id);if(r&&await sacar(r,'Quitada.'))ficha.close()},
   async 'f-guarda'(){const r=S.refs.find(q=>q.id===ficha.dataset.id),p=$('#f-pro').value;if(!r)return ficha.close();
