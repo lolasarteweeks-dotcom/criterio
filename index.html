@@ -134,7 +134,7 @@ body.encima main{outline:2px dashed var(--soft);outline-offset:-8px;border-radiu
 .cuatro.una{grid-template-columns:1fr}.vacias{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.vacias a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);text-decoration:none;font-weight:500}
 .parte{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.parte .soft{font-size:15px;font-weight:400;letter-spacing:0}.pasos .chips+.sub{margin-top:16px}.sub{font-size:14px;color:var(--soft);margin-bottom:8px}.pliega{margin-top:14px}
 .anade select,.ficha select{appearance:none;-webkit-appearance:none}
-.grande{min-height:54px;border-radius:27px;font-size:17px;font-weight:600;width:100%}.cabeza.junta{flex-wrap:nowrap;align-items:baseline}.cabeza.junta p{flex:none}.dice{background:var(--field);border-radius:12px;padding:10px 14px}.card .sub:not(:first-child){margin-top:16px}
+.grande{min-height:54px;border-radius:27px;font-size:17px;font-weight:600;width:100%}.cabeza.junta{flex-wrap:nowrap;align-items:baseline}.cabeza.junta p{flex:none}.dice{background:var(--field);border-radius:12px;padding:10px 14px}.nombres{border:0;margin:0;padding:0;display:grid;gap:8px}.parte button{flex:none}.parte p{margin-top:4px}.card .sub:not(:first-child){margin-top:16px}
 .muros{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-items:start}.muros>div{display:grid;gap:8px}.muros button{display:block;width:100%;min-height:0;padding:0;border-radius:12px;overflow:hidden}.muros img{width:100%;height:100%;object-fit:cover;display:block}
 .franja{display:flex;gap:8px;overflow-x:auto;margin-inline:calc(-1*var(--pad));padding:2px var(--pad);scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-left:var(--pad)}.franja button{flex:none;width:132px;aspect-ratio:3/4;min-height:0;padding:0;border-radius:14px;overflow:hidden;scroll-snap-align:start}.franja img{width:100%;height:100%;object-fit:cover;display:block}
 .ficha>.media{touch-action:pan-y pinch-zoom}
@@ -252,7 +252,8 @@ const fuera=()=>S.refs.filter(r=>r.estado==='fuera').sort((a,b)=>(b.salio||b.ent
 const pro=id=>S.pros.find(p=>p.id===id);
 const tema=p=>pro(p)?.tipo==='tema'; // un tema es de siempre; un proyecto se acaba
 const abiertos=()=>S.pros.filter(p=>!p.cerrado).sort((a,b)=>(tema(a.id)?1:0)-(tema(b.id)?1:0)||(a.orden||0)-(b.orden||0));
-const etiquetas=p=>[...new Set([...(Array.isArray(pro(p)?.aspectos)&&pro(p).aspectos.length?pro(p).aspectos:ASPECTOS),...guardadas(p).map(r=>r.aspecto).filter(Boolean)])];
+const propias=p=>Array.isArray(p?.aspectos)?p.aspectos:ASPECTOS;
+const etiquetas=p=>[...new Set([...(propias(pro(p))),...guardadas(p).map(r=>r.aspecto).filter(Boolean)])];
 const fecha=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'long'});
 const plural=(n,a,b)=>n+' '+(n===1?a:b);
 const primero=()=>entrada().find(r=>r.id===S.sel)||entrada()[0];
@@ -345,6 +346,38 @@ function verAnade(){
   <details id="a-mano"><summary>Escribir el enlace</summary><div class="pliega" style="display:grid;gap:12px"><textarea id="pega" aria-label="Enlace" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Enlace de Instagram, TikTok o Pinterest"></textarea><button data-a="trae">Guardar</button></div></details></div>`;
   if(!ficha.open)ficha.showModal();ficha.scrollTop=0;
 }
+const cabE=t=>`<div class="fila entre"><h2>${t}</h2><button type="button" data-a="x">Cerrar</button></div><p class="dice" role="status" hidden></p>`;
+function verNombres(t){
+  const g=(t,l)=>l.length?`<fieldset class="nombres"><legend>${t}</legend>${l.map(p=>`<input data-id="${esc(p.id)}" aria-label="Nombre de ${esc(p.nombre)}" maxlength="40" required value="${esc(p.nombre)}">`).join('')}</fieldset>`:'',te=abiertos().filter(p=>tema(p.id)),pr=abiertos().filter(p=>!tema(p.id));
+  ficha.dataset.id='';ficha.innerHTML=`<form class="anade" id="nombres">${cabE('Editar nombres')}${t==='Proyectos'?g('Proyectos',pr)+g('Temas',te):g('Temas',te)+g('Proyectos',pr)}<button class="si grande">Guardar</button></form>`;
+  if(!ficha.open)ficha.showModal();ficha.scrollTop=0;
+}
+function verCarpeta(p){
+  const n=a=>guardadas(p.id).filter(r=>r.aspecto===a).length;
+  ficha.dataset.id='';ficha.innerHTML=`<form class="anade" id="carpeta" data-id="${esc(p.id)}">${cabE('Editar carpeta')}<div><label for="c-nombre"><b>Nombre</b></label><input id="c-nombre" maxlength="40" required value="${esc(p.nombre)}" style="margin-top:8px"></div>
+  <fieldset class="nombres"><legend>Etiquetas</legend>${etiquetas(p.id).map(a=>`<input data-et="${esc(a)}" aria-label="Etiqueta ${esc(a)}" maxlength="40" value="${esc(a)}">`).join('')}<input data-et="" aria-label="Etiqueta nueva" maxlength="40" placeholder="Etiqueta nueva"></fieldset>
+  <p class="soft pie">Si cambias una etiqueta, sus imágenes la siguen. Si la dejas en blanco, se quita.</p><button class="si grande">Guardar</button>
+  ${p.cerrado?`<button type="button" data-a="reabrir" data-x="${esc(p.id)}">Recuperar carpeta</button>`:`<button type="button" data-a="cerrar" data-x="${esc(p.id)}">Quitar carpeta</button><p class="soft pie">Al quitarla no se borra nada. La puedes recuperar.</p>`}</form>`;
+  if(!ficha.open)ficha.showModal();ficha.scrollTop=0;
+}
+const repetido=l=>{const v=new Set;return l.find(x=>v.has(llano(x))||!v.add(llano(x)))};
+async function guardaNombres(f){
+  const l=[...f.querySelectorAll('input')].map(i=>[i.dataset.id,i.value.trim()]);if(l.some(x=>!x[1]))return aviso('Falta un nombre.');
+  const d=repetido(l.map(x=>x[1]));if(d)return aviso(`Hay dos carpetas que se llaman «${d}».`);
+  const c=l.filter(([id,n])=>pro(id)&&pro(id).nombre!==n).map(([id,n])=>[id,n,pro(id).nombre]);ficha.close();if(!c.length)return;
+  for(const[id,n]of c)await db.doc('proyectos/'+id).update({nombre:n});
+  aviso(c.length===1?'Nombre cambiado.':'Nombres cambiados.',async()=>{for(const[id,,a]of c)await db.doc('proyectos/'+id).update({nombre:a})});
+}
+async function guardaCarpeta(f){
+  const p=pro(f.dataset.id),n=$('#c-nombre').value.trim();if(!p||!n)return aviso('Falta el nombre.');
+  if(abiertos().some(x=>x.id!==p.id&&llano(x.nombre)===llano(n)))return aviso('Ya tienes una carpeta con ese nombre.');
+  const l=[...f.querySelectorAll('[data-et]')].map(i=>[i.dataset.et,i.value.trim()]),et=[];for(const[,b]of l)if(b&&!et.some(x=>llano(x)===llano(b)))et.push(b);
+  const pasaA=new Map(l.filter(([a,b])=>a&&a!==b).map(([a,b])=>[a,et.find(x=>llano(x)===llano(b))||''])),rs=S.refs.filter(r=>r.proyecto===p.id&&pasaA.has(r.aspecto)).map(r=>[r.id,r.aspecto]),antes={nombre:p.nombre,aspectos:propias(p)};
+  ficha.close();S.ra=pasaA.has(S.ra)?pasaA.get(S.ra):S.ra;
+  for(const[id,a]of rs)await db.doc('refs/'+id).update({aspecto:pasaA.get(a)});await db.doc('proyectos/'+p.id).update({nombre:n,aspectos:et});
+  aviso('Carpeta cambiada.',async()=>{await db.doc('proyectos/'+p.id).update(antes);for(const[id,a]of rs)await db.doc('refs/'+id).update({aspecto:a})});
+}
+ficha.addEventListener('submit',e=>{e.preventDefault();const g={nombres:guardaNombres,carpeta:guardaCarpeta}[e.target.id];g?.(e.target).catch(()=>aviso('No se ha podido guardar.'))});
 async function portapapeles(){ // enlace o imagen que se haya copiado
   if(navigator.clipboard.read)try{for(const i of await navigator.clipboard.read()){
     const t=i.types.find(x=>x==='text/plain')||i.types.find(x=>x==='text/uri-list');if(t){const x=(await(await i.getType(t)).text()).trim();if(x)return{texto:x}}
@@ -406,7 +439,7 @@ function franjas(){const l=guardadas().sort((a,b)=>b.entro-a.entro);return l.len
 const METODO=[['Guarda sin pensar','Copia el enlace, pulsa Añadir y Pegar y guardar. Si no eliges carpeta, espera en Por ordenar.'],['Ordena cuando te apetezca','Toca una carpeta y pasa a la siguiente. La etiqueta y la nota son opcionales.'],['¿Es para algo que vas a hacer?','Va a ese proyecto. Si solo te gusta, va a su tema.'],['Si dudas, déjala','Pulsa Más tarde. No caduca ni se coloca sola.']];
 function grupos(){
   const carpeta=p=>{const f=guardadas(p.id);return `<a class="carp" href="#p-${esc(p.id)}"><span class="cuatro${f.length<4?' una':''}">${Array.from({length:f.length<4?1:4},(_,i)=>f[i]?`<img src="${src(f[i])}" alt="" loading="lazy">`:'<i></i>').join('')}</span><b>${esc(p.nombre)}</b><span class="soft">${f.length}</span></a>`};
-  const grupo=(t,d,l)=>{const c=l.filter(p=>guardadas(p.id).length),z=l.filter(p=>!guardadas(p.id).length);return l.length?`<h2 class="parte">${t}<span class="soft">${d}</span></h2>${c.length?`<div class="carpetas">${c.map(carpeta).join('')}</div>`:''}${z.length?`<div class="vacias">${z.map(p=>`<a href="#p-${esc(p.id)}">${esc(p.nombre)}</a>`).join('')}</div>`:''}`:''},a=abiertos(),c=S.pros.filter(p=>p.cerrado);
+  const grupo=(t,d,l)=>{const c=l.filter(p=>guardadas(p.id).length),z=l.filter(p=>!guardadas(p.id).length);return l.length?`<div class="parte"><div><h2>${t}</h2><p class="soft">${d}</p></div><button data-a="nombres" data-x="${t}" aria-label="Editar nombres de ${t.toLowerCase()}">Editar</button></div>${c.length?`<div class="carpetas">${c.map(carpeta).join('')}</div>`:''}${z.length?`<div class="vacias">${z.map(p=>`<a href="#p-${esc(p.id)}">${esc(p.nombre)}</a>`).join('')}</div>`:''}`:''},a=abiertos(),c=S.pros.filter(p=>p.cerrado);
   return `${franjas()}${grupo('Proyectos','Algo que vas a hacer',a.filter(p=>!tema(p.id)))}${grupo('Temas','Lo que te gusta siempre',a.filter(p=>tema(p.id)))}
   <div style="margin-top:44px"><details id="d-nueva"><summary>Carpeta nueva</summary><form class="card nuevo pliega" id="nuevo"><div><label for="n-nombre">Nombre</label><input id="n-nombre" maxlength="40" required></div><div><label for="n-tipo">Qué es</label><select id="n-tipo"><option value="">Un proyecto</option><option value="tema">Un tema</option></select></div><button class="si">Crear</button></form></details>
   <details id="d-metodo"><summary>Cómo se ordena</summary><div class="card pliega"><ol class="reglas">${METODO.map(([a,b])=>`<li><h3>${a}</h3><p class="soft">${b}</p></li>`).join('')}</ol></div></details>
@@ -424,16 +457,15 @@ function vGuardados(){
 function vPro(p){
   const l=guardadas(p.id),et=etiquetas(p.id).filter(a=>l.some(r=>r.aspecto===a)),sin=l.filter(r=>!r.aspecto).length;if(S.ra&&S.ra!=='-'&&!et.includes(S.ra))S.ra='';
   const ver=l.filter(r=>!S.ra||(S.ra==='-'?!r.aspecto:r.aspecto===S.ra)),ch=(x,t,n)=>`<button data-a="ra" data-x="${esc(x)}" aria-pressed="${S.ra===x}">${esc(t)}<span class="n">${n}</span></button>`;
-  return `${espera()}<section><p style="margin-bottom:10px"><a href="#guardados">Guardados</a></p><div class="cabeza junta"><h1>${esc(p.nombre)}</h1><p class="soft">${plural(l.length,'imagen','imágenes')}</p></div>
+  return `${espera()}<section><p style="margin-bottom:10px"><a href="#guardados">Guardados</a></p><div class="fila entre" style="flex-wrap:nowrap;margin-bottom:18px"><div><h1>${esc(p.nombre)}</h1><p class="soft" style="margin-top:6px">${plural(l.length,'imagen','imágenes')}</p></div><button data-a="carpeta" data-x="${esc(p.id)}" style="flex:none">Editar</button></div>
   ${p.id==='outfits'?'<p style="margin-bottom:16px"><a href="armario/">Ver mi armario</a></p>':''}
   ${et.length?`<div class="chips corre" style="margin-bottom:18px">${ch('','Todo',l.length)}${et.map(a=>ch(a,a,l.filter(r=>r.aspecto===a).length)).join('')}${sin?ch('-','Sin etiqueta',sin):''}</div>`:''}
   ${l.length?rejilla(ver):`<div class="card nada"><p class="soft">Aún no hay nada aquí.</p>${p.cerrado?'':'<button class="si" data-a="anade" style="margin-top:16px">Añadir aquí</button>'}</div>`}
-  <details id="d-cambia" style="margin-top:44px"><summary>Cambiar esta carpeta</summary><form class="card nuevo pliega" id="cambiar" data-id="${esc(p.id)}"><div><label for="c-nombre">Nombre</label><input id="c-nombre" maxlength="40" required value="${esc(p.nombre)}"></div><div><label for="c-et">Etiquetas, separadas por comas</label><textarea id="c-et" maxlength="400">${esc((p.aspectos?.length?p.aspectos:ASPECTOS).join(', '))}</textarea></div><button class="si">Guardar cambios</button>
-  ${p.cerrado?`<button type="button" data-a="reabrir" data-x="${esc(p.id)}">Recuperar carpeta</button>`:`<button type="button" data-a="cerrar" data-x="${esc(p.id)}">Quitar carpeta</button><p class="soft">Al quitarla no se borra nada. La puedes recuperar.</p>`}</form></details></section>`;
+  </section>`;
 }
 function vFuera(){
   const l=fuera();
-  return `<section><div class="cab"><div><p><a href="#guardados">Guardados</a></p><h1>Imágenes quitadas</h1></div><p class="soft">${l.length?'Puedes recuperarlo hasta que lo vacíes.':'Aquí irá lo que quites. Nada se borra sin que tú lo digas.'}</p></div>
+  return `<section><div class="cab"><div><p><a href="#guardados">Guardados</a></p><h1>Imágenes quitadas</h1></div><p class="soft">${l.length?'Puedes recuperarlas hasta que las borres.':'Aquí irá lo que quites. Nada se borra sin que tú lo digas.'}</p></div>
   <div class="muro">${l.map(r=>`<div><span class="foto"><img src="${src(r)}" alt="${alt(r)}" loading="lazy"></span><small>Quitada el ${fecha(r.salio)}</small><button class="txt" data-a="recupera" data-x="${r.id}">Recuperar</button></div>`).join('')}</div>
   ${l.length?`<p class="fila" style="margin-top:44px">${S.vaciar?`<span>Se ${l.length===1?'borra 1 imagen':'borran '+l.length+' imágenes'} para siempre.</span><button class="si" data-a="vaciar">Borrar para siempre</button><button data-a="novaciar">Cancelar</button>`:'<button data-a="prevaciar">Vaciar</button>'}</p>`:''}</section>`;
 }
@@ -471,7 +503,7 @@ const base64=b=>new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.r
 async function original(id){const q=await fetch(url(id));if(!q.ok)throw 0;return q.blob()}
 async function bajaCopia(){
   const l=S.refs.filter(r=>r.img),sal=[];let mal=0;
-  for(const [i,r] of l.entries()){red(`Preparando ${i+1} de ${l.length}…`);try{const {antes,video,mas,...d}=cuerpo(r);sal.push({id:r.id,datos:d,foto:await base64(await original(r.img))})}catch{mal++}}
+  for(const [i,r] of l.entries()){red(`Preparando ${i+1} de ${l.length}…`);try{const {antes,video,mas,...d}=cuerpo(r),otras=[];for(const m of mas||[])otras.push(await base64(await original(m)));sal.push({id:r.id,datos:d,foto:await base64(await original(r.img)),otras})}catch{mal++}}
   red('');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'criterio',version:1,fecha:Date.now(),proyectos:S.pros,refs:sal})]));a.download='criterio-mis-imagenes.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
   aviso(mal?`Copia hecha, pero faltan ${mal} que no se han podido leer.`:`Copia hecha: ${plural(sal.length,'imagen','imágenes')}.`);
@@ -485,7 +517,7 @@ async function cargar(f){
   for(const [i,r] of c.refs.entries()){
     if(S.refs.some(x=>x.id===r.id)){ya++;continue}
     red(`Cargando ${i+1} de ${c.refs.length}…`);
-    try{const b=new Blob([Uint8Array.from(atob(r.foto),z=>z.charCodeAt(0))],{type:'image/jpeg'});const u=await assets.upload(b);await db.doc('refs/'+r.id).set({...r.datos,img:u.id});bien++}catch{mal++}
+    try{const sube=async f=>(await assets.upload(new Blob([Uint8Array.from(atob(f),z=>z.charCodeAt(0))],{type:'image/jpeg'}))).id,im=await sube(r.foto),mas=[];for(const f of r.otras||[])mas.push(await sube(f));await db.doc('refs/'+r.id).set({...r.datos,img:im,...(mas.length?{mas}:{})});bien++}catch{mal++}
   }
   red('');aviso([plural(bien,'imagen cargada.','imágenes cargadas.'),ya?`${ya} ya estaban.`:'',mal?`${mal} han fallado: vuelve a cargar el archivo.`:''].filter(Boolean).join(' '));
 }
@@ -508,7 +540,7 @@ const A={
     if(c.texto){if(await traer(c.texto,S.va))ficha.close();return}
     $('#a-mano').open=true;$('#pega').focus();aviso('Mantén pulsado el hueco y elige Pegar.')},
   verTira(x){const[k,id]=x.split(':');S.lista=S.tiras[k]||[];A.ver(id)},
-  insiste(){llama()},
+  insiste(){llama()}, nombres(x){verNombres(x)}, carpeta(x){const p=pro(x);if(p)verCarpeta(p)},
   async quitaenlace(x){const u=S.refs.find(r=>r.id===x);if(!u||u.estado!=='llegando')return;try{await db.doc('refs/'+x).delete();aviso('Enlace quitado.')}catch{aviso('No se ha podido quitar.')}},
   ra(x){S.ra=S.ra===x?'':x;pinta()},
   elige(x){S.sel=x;pinta()},
@@ -525,8 +557,8 @@ const A={
   async vaciar(){const l=fuera();S.vaciar=false;red('Borrando…');let mal=0;
     for(const r of l)try{for(const a of [r.img,r.video,...(r.mas||[]),...(r.antes||[])])await assets.delete(a);await db.doc('refs/'+r.id).delete()}catch{mal++}
     red('');$('#aviso').hidden=true;aviso(mal?`${mal} no se han podido borrar.`:'Vacío.')},
-  async cerrar(x){try{await db.doc('proyectos/'+x).update({cerrado:Date.now()});location.hash='guardados';aviso('Carpeta quitada.',()=>A.reabrir(x))}catch{aviso('No se ha podido quitar.')}},
-  async reabrir(x){try{await db.doc('proyectos/'+x).update({cerrado:0});aviso('Carpeta recuperada.')}catch{aviso('No se ha podido recuperar.')}},
+  async cerrar(x){ficha.close();try{await db.doc('proyectos/'+x).update({cerrado:Date.now()});location.hash='guardados';aviso('Carpeta quitada.',()=>A.reabrir(x))}catch{aviso('No se ha podido quitar.')}},
+  async reabrir(x){if(ficha.open)ficha.close();const p=pro(x);if(p&&abiertos().some(q=>q.id!==x&&llano(q.nombre)===llano(p.nombre)))return aviso('Ya tienes una carpeta con ese nombre. Cambia uno de los dos.');try{await db.doc('proyectos/'+x).update({cerrado:0});aviso('Carpeta recuperada.')}catch{aviso('No se ha podido recuperar.')}},
   async salir(){await nube.sale();vEntrar()}, bajaCopia(){conAviso(bajaCopia)},
   x(){ficha.close()},
   async 'f-fuera'(){const r=S.refs.find(q=>q.id===ficha.dataset.id);if(r&&await sacar(r,'Quitada.'))ficha.close()},
@@ -540,9 +572,8 @@ v.addEventListener('change',async e=>{if(e.target.id==='cargar'){const f=e.targe
 v.addEventListener('focusout',()=>setTimeout(()=>{if(pendiente)pinta()},150));
 v.addEventListener('submit',async e=>{e.preventDefault();const f=e.target.id;document.activeElement?.blur();
   if(f==='nuevo'){const n=$('#n-nombre').value.trim(),t=$('#n-tipo').value;if(!n)return;if(abiertos().some(p=>llano(p.nombre)===llano(n)))return aviso('Ya tienes una carpeta con ese nombre.');
-    try{const r=await db.collection('proyectos').add({nombre:n,...(t?{tipo:t}:{}),creado:Date.now(),orden:Date.now(),cerrado:0});location.hash='p-'+r.id}catch{aviso('No se ha podido crear.')}}
-  if(f==='cambiar'){const n=$('#c-nombre').value.trim(),a=[...new Set($('#c-et').value.split(/[,\n]/).map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,20);if(!n)return;
-    try{await db.doc('proyectos/'+e.target.dataset.id).update({nombre:n,aspectos:a});aviso('Guardado.')}catch{aviso('No se ha podido guardar.')}}});
+    try{const r=await db.collection('proyectos').add({nombre:n,...(t?{tipo:t}:{}),aspectos:[],creado:Date.now(),orden:Date.now(),cerrado:0});location.hash='p-'+r.id}catch{aviso('No se ha podido crear.')}}
+});
 ficha.addEventListener('change',e=>{if(e.target.id==='f-pro'){$('#f-as').innerHTML=opEt(e.target.value,$('#f-as').value);return}if(e.target.id!=='meter')return;const f=[...e.target.files],p=S.va;e.target.value='';ficha.close();if(f.length)meter(f,p)});
 addEventListener('paste',e=>{const tx=e.clipboardData?.getData('text')||'',en=e.target.closest?.('input,textarea');if(/^\s*https?:\/\//.test(tx)&&!en){e.preventDefault();if(!$('#pega')||!ficha.open)verAnade();$('#a-mano').open=true;$('#pega').value=tx;return}const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();meter(f)}});
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('encima')});
