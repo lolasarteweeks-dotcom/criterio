@@ -145,7 +145,7 @@ body.encima main{outline:2px dashed var(--soft);outline-offset:-8px;border-radiu
 @media(max-width:820px){.lienzo img,.lienzo video{max-height:31vh}.orden .card .sub{display:none}.orden .card .chips+.sub+.chips{margin-top:8px}.orden .card{padding:14px}.orden .juicio{gap:12px}.orden .cabeza{margin-bottom:12px}.media>img,.media>video{max-height:70dvh}.cola{margin-bottom:12px}}
 /* vista clara */
 main{max-width:1180px;padding-top:clamp(18px,2.4vw,30px);padding-bottom:64px}header{justify-content:space-between;padding-inline:max(var(--pad),calc((100vw - 1180px)/2 + var(--pad)))}header .marca{font-size:22px}
-.grupo{display:flex;justify-content:space-between;align-items:center;margin:26px 0 8px}.grupo h2{font-size:22px}.grupo button{background:none;color:var(--soft);padding:0}#rejilla>.grupo:first-child{margin-top:0}
+.grupo{display:flex;justify-content:space-between;align-items:center;margin:26px 0 8px}.grupo h2{font-size:22px}.grupo button{background:none;color:var(--soft);padding:0}.grupo .fila{gap:22px}#ficha .renglon{justify-content:space-between}#rejilla>.grupo:first-child{margin-top:0}
 .tapas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .tapa{position:relative;display:flex;align-items:end;aspect-ratio:3/2;border-radius:18px;overflow:hidden;background:var(--card);color:var(--ink);text-decoration:none;padding:14px 16px;text-align:start;min-height:0;width:100%}
 .tapa b{position:relative;font-size:19px;line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}.tapa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
@@ -248,6 +248,7 @@ const nube=(()=>{
     async delete(id){if(!/^(img|vid)\/[\w.-]+$/.test(id||''))return;const r=await gh('contents/'+id);if(r.status===404)return;if(!r.ok)throw new Error(r.status);
       const q=await gh('contents/'+id,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Criterio',sha:(await r.json()).sha})});if(!q.ok&&q.status!==404)throw new Error(q.status)}
   };
+  db.lote=l=>{if(!l.length)return;for(const[ruta,d]of l){const[col,id]=ruta.split('/');cola.push({col,id,op:'update',d:copia(d),n:azar()})}guardaCola();avisa();setTimeout(envia,50)}; // muchas fichas en una sola subida
   return{db,assets,envia,alCambiar(){},sinClave(){},soloVer(){},
     pide(texto=''){mete({cola:texto,id:'e'+azar()})},
     async abre(){const r=await(await caja()).match('/clave');clave=r?await r.text():'';if(!clave)return false;try{const g=await(await(await caja()).match('/datos'))?.json();if(g){base=g.base;sha=g.sha}}catch{}return true},
@@ -404,9 +405,9 @@ function verAnade(sigue){
   if(!ficha.open)ficha.showModal();ficha.scrollTop=0;
 }
 const cabE=t=>`<div class="fila entre"><h2>${t}</h2><button type="button" data-a="x">Cerrar</button></div><p class="dice" role="status" hidden></p>`;
-function verNombres(t){
-  const g=(t,l)=>l.length?`<fieldset class="nombres"><legend>${t}</legend>${l.map(p=>`<input data-id="${esc(p.id)}" aria-label="Nombre de ${esc(p.nombre)}" maxlength="40" required value="${esc(p.nombre)}">`).join('')}</fieldset>`:'',te=abiertos().filter(p=>tema(p.id)),pr=abiertos().filter(p=>!tema(p.id));
-  ficha.dataset.id='';ficha.innerHTML=`<form class="anade" id="nombres">${cabE('Editar nombres')}${t==='Proyectos'?g('Proyectos',pr)+g('Temas',te):g('Temas',te)+g('Proyectos',pr)}<button class="si grande">Guardar</button></form>`;
+function verEditar(t){
+  const l=abiertos().filter(p=>(tema(p.id)?'tema':'')===t);
+  ficha.dataset.id='';ficha.innerHTML=`<div class="anade">${cabE(t?'Editar temas':'Editar proyectos')}<div class="ajustes">${l.map(p=>`<button class="renglon" data-a="carpeta" data-x="${esc(p.id)}"><span>${esc(p.nombre)}</span><span class="soft">${guardadas(p.id).length||''}</span></button>`).join('')}</div></div>`;
   if(!ficha.open)ficha.showModal();ficha.scrollTop=0;
 }
 function verNueva(tipo,desde){ // desde: '' en Guardados, 'va' al añadir, 'orden' al ordenar
@@ -416,37 +417,38 @@ function verNueva(tipo,desde){ // desde: '' en Guardados, 'va' al añadir, 'orde
 }
 async function creaCarpeta(f){
   const n=$('#n-nombre').value.trim(),t=f.dataset.tipo,de=f.dataset.desde;if(!n)return aviso('Falta el nombre.');
-  const ya=S.pros.find(p=>llano(p.nombre)===llano(n));if(ya)return aviso(ya.cerrado?'Esa carpeta la quitaste. Recupérala en Guardados.':'Ya tienes una carpeta con ese nombre.');
+  const ya=S.pros.find(p=>llano(p.nombre)===llano(n));if(ya)return aviso(ya.cerrado?'Esa carpeta la borraste. Recupérala en Ajustes.':'Ya tienes una carpeta con ese nombre.');
   const r=await db.collection('proyectos').add({nombre:n,...(t?{tipo:t}:{}),aspectos:[],creado:Date.now(),orden:Date.now(),cerrado:0});
   if(de==='va'){verAnade(true);S.va=r.id;$('#a-sitio').innerHTML=diceSitio();$('#a-va').innerHTML=eligeCarpeta();return aviso(`${n} creada.`)}
   ficha.close();if(de==='orden')return A.bp(r.id);location.hash='p-'+r.id;
 }
 function verCarpeta(p){
   const n=a=>guardadas(p.id).filter(r=>r.aspecto===a).length;
-  ficha.dataset.id='';ficha.innerHTML=`<form class="anade" id="carpeta" data-id="${esc(p.id)}">${cabE('Editar carpeta')}<div><label for="c-nombre"><b>Nombre</b></label><input id="c-nombre" maxlength="40" required value="${esc(p.nombre)}" style="margin-top:8px"></div>
+  ficha.dataset.id='';ficha.innerHTML=`<form class="anade" id="carpeta" data-id="${esc(p.id)}" data-tipo="${tema(p.id)?'tema':''}">${cabE(tema(p.id)?'Editar tema':'Editar proyecto')}<div><label for="c-nombre"><b>Nombre</b></label><input id="c-nombre" maxlength="40" required value="${esc(p.nombre)}" style="margin-top:8px"></div>
+  <div class="chips">${[['tema','Tema'],['','Proyecto']].map(([x,t])=>`<button type="button" data-a="nTipo" data-x="${x}" aria-pressed="${x===(tema(p.id)?'tema':'')}">${t}</button>`).join('')}</div>
   <fieldset class="nombres"><legend>Etiquetas</legend>${etiquetas(p.id).map(a=>`<input data-et="${esc(a)}" aria-label="Etiqueta ${esc(a)}" maxlength="40" value="${esc(a)}">`).join('')}<input data-et="" aria-label="Etiqueta nueva" maxlength="40" placeholder="Etiqueta nueva"></fieldset>
   <p class="soft pie">Si cambias una etiqueta, sus imágenes la siguen. Si la dejas en blanco, se quita.</p><button class="si grande">Guardar</button>
-  ${p.cerrado?`<button type="button" data-a="reabrir" data-x="${esc(p.id)}">Recuperar carpeta</button>`:`<button type="button" data-a="cerrar" data-x="${esc(p.id)}">Quitar carpeta</button><p class="soft pie">Al quitarla no se borra nada. La puedes recuperar.</p>`}</form>`;
+  ${p.cerrado?`<button type="button" data-a="reabrir" data-x="${esc(p.id)}">Recuperar carpeta</button>`:`<button type="button" data-a="preborrar" data-x="${esc(p.id)}">Borrar ${tema(p.id)?'tema':'proyecto'}</button>`}</form>`;
   if(!ficha.open)ficha.showModal();ficha.scrollTop=0;
 }
-const repetido=l=>{const v=new Set;return l.find(x=>v.has(llano(x))||!v.add(llano(x)))};
-async function guardaNombres(f){
-  const l=[...f.querySelectorAll('input')].map(i=>[i.dataset.id,i.value.trim()]);if(l.some(x=>!x[1]))return aviso('Falta un nombre.');
-  const d=repetido(l.map(x=>x[1]));if(d)return aviso(`Hay dos carpetas que se llaman «${d}».`);
-  const c=l.filter(([id,n])=>pro(id)&&pro(id).nombre!==n).map(([id,n])=>[id,n,pro(id).nombre]);ficha.close();if(!c.length)return;
-  for(const[id,n]of c)await db.doc('proyectos/'+id).update({nombre:n});
-  aviso(c.length===1?'Nombre cambiado.':'Nombres cambiados.',async()=>{for(const[id,,a]of c)await db.doc('proyectos/'+id).update({nombre:a})});
+function verBorrar(p){
+  const n=guardadas(p.id).length;
+  ficha.dataset.id='';ficha.innerHTML=`<div class="anade">${cabE('Borrar '+esc(p.nombre))}
+  ${n?`<p style="margin:0">Tiene ${plural(n,'imagen','imágenes')}.</p><button class="si grande" data-a="cerrar" data-x="${esc(p.id)}">${n===1?'Borrarla también':'Borrarlas también'}</button>
+  <div><label for="b-a"><b>O pasarlas a otra carpeta</b></label><select id="b-a" style="margin-top:8px">${opciones('','Elige una').replace(`<option value="${esc(p.id)}" >${esc(p.nombre)}</option>`,'')}</select></div><button data-a="pasarYcerrar" data-x="${esc(p.id)}">Pasarlas y borrar la carpeta</button>`:`<button class="si grande" data-a="cerrar" data-x="${esc(p.id)}">Borrar</button>`}
+  <p class="soft pie" style="margin:0">Se puede recuperar en Ajustes. En tus redes no se toca nada.</p></div>`;
+  if(!ficha.open)ficha.showModal();ficha.scrollTop=0;
 }
 async function guardaCarpeta(f){
   const p=pro(f.dataset.id),n=$('#c-nombre').value.trim();if(!p||!n)return aviso('Falta el nombre.');
   if(abiertos().some(x=>x.id!==p.id&&llano(x.nombre)===llano(n)))return aviso('Ya tienes una carpeta con ese nombre.');
   const l=[...f.querySelectorAll('[data-et]')].map(i=>[i.dataset.et,i.value.trim()]),et=[];for(const[,b]of l)if(b&&!et.some(x=>llano(x)===llano(b)))et.push(b);
-  const pasaA=new Map(l.filter(([a,b])=>a&&a!==b).map(([a,b])=>[a,et.find(x=>llano(x)===llano(b))||''])),rs=S.refs.filter(r=>r.proyecto===p.id&&pasaA.has(r.aspecto)).map(r=>[r.id,r.aspecto]),antes={nombre:p.nombre,aspectos:propias(p)};
+  const pasaA=new Map(l.filter(([a,b])=>a&&a!==b).map(([a,b])=>[a,et.find(x=>llano(x)===llano(b))||''])),rs=S.refs.filter(r=>r.proyecto===p.id&&pasaA.has(r.aspecto)).map(r=>[r.id,r.aspecto]),antes={nombre:p.nombre,aspectos:propias(p),tipo:p.tipo||''};
   ficha.close();S.ra=pasaA.has(S.ra)?pasaA.get(S.ra):S.ra;
-  for(const[id,a]of rs)await db.doc('refs/'+id).update({aspecto:pasaA.get(a)});await db.doc('proyectos/'+p.id).update({nombre:n,aspectos:et});
-  aviso('Carpeta cambiada.',async()=>{await db.doc('proyectos/'+p.id).update(antes);for(const[id,a]of rs)await db.doc('refs/'+id).update({aspecto:a})});
+  db.lote([...rs.map(([id,a])=>['refs/'+id,{aspecto:pasaA.get(a)}]),['proyectos/'+p.id,{nombre:n,aspectos:et,tipo:f.dataset.tipo}]]);
+  aviso('Carpeta cambiada.',async()=>db.lote([['proyectos/'+p.id,antes],...rs.map(([id,a])=>['refs/'+id,{aspecto:a}])]));
 }
-ficha.addEventListener('submit',e=>{e.preventDefault();const g={nuevo:creaCarpeta,nombres:guardaNombres,carpeta:guardaCarpeta}[e.target.id];g?.(e.target).catch(()=>aviso('No se ha podido guardar.'))});
+ficha.addEventListener('submit',e=>{e.preventDefault();const g={nuevo:creaCarpeta,carpeta:guardaCarpeta}[e.target.id];g?.(e.target).catch(()=>aviso('No se ha podido guardar.'))});
 async function portapapeles(){ // enlace o imagen que se haya copiado
   if(navigator.clipboard.read)try{for(const i of await navigator.clipboard.read()){
     const t=i.types.find(x=>x==='text/plain')||i.types.find(x=>x==='text/uri-list');if(t){const x=(await(await i.getType(t)).text()).trim();if(x)return{texto:x}}
@@ -502,15 +504,14 @@ const filtroRed=l=>{const h=REDES.filter(x=>l.some(r=>deDonde(r.enlace||'')===x)
 const volver=(a='guardados',t='Volver')=>`<p class="volver"><a href="#${a}">${t}</a></p>`;
 function grupos(){
   const tapa=p=>{const g=guardadas(p.id),f=g[0];return `<a class="tapa${f?' foto':''}" href="#p-${esc(p.id)}">${f?`<img src="${src(f)}" alt="" loading="lazy">`:''}<b>${esc(p.nombre)}${g.length?`<small>${g.length}</small>`:''}</b></a>`},a=abiertos();
-  const grupo=(t,l,x,n)=>`<div class="grupo"><h2>${t}</h2><button data-a="nueva" data-x="${x}" aria-label="${n}">Nuevo</button></div><div class="tapas">${l.map(tapa).join('')}</div>`;
+  const grupo=(t,l,x,n)=>`<div class="grupo"><h2>${t}</h2><span class="fila">${l.length?`<button data-a="editar" data-x="${x}" aria-label="Editar ${t.toLowerCase()}">Editar</button>`:''}<button data-a="nueva" data-x="${x}" aria-label="${n}">Nuevo</button></span></div>${l.length?`<div class="tapas">${l.map(tapa).join('')}</div>`:''}`;
   return grupo('Proyectos',a.filter(p=>!tema(p.id)),'','Nuevo proyecto')+grupo('Temas',a.filter(p=>tema(p.id)),'tema','Nuevo tema')+'<p class="volver" style="margin-top:36px"><a href="#ajustes">Ajustes</a></p>';
 }
 function vAjustes(){
   const c=S.pros.filter(p=>p.cerrado);
   return `<section class="ajustes">${volver()}<h1>Ajustes</h1>
   <details id="d-atajo"><summary>Guardar desde el iPhone con Compartir</summary><div class="pliega" style="display:grid;gap:16px"><ol class="reglas"><li><h3>Copia la clave</h3><p class="soft">No se la mandes a nadie, ni tampoco el atajo una vez puesto.</p></li><li><h3>Añade el atajo</h3><p class="soft">Descárgalo y ábrelo. Cuando pida la clave, pégala.</p></li><li><h3>Ya está</h3><p class="soft">En Instagram, TikTok o Pinterest: Compartir, y «Guardar en Criterio».</p></li></ol><button class="si" data-a="copiaClave">Copiar la clave</button><a class="boton" href="atajo/Guardar%20en%20Criterio.shortcut" target="_blank" rel="noopener">Añadir el atajo</a></div></details>
-  <button class="renglon" data-a="nombres" data-x="Temas">Cambiar los nombres</button>
-  ${c.length?`<details id="d-cerradas"><summary>Carpetas quitadas</summary>${c.map(p=>`<p class="fila entre" style="min-height:52px"><a href="#p-${esc(p.id)}">${esc(p.nombre)}</a><button data-a="reabrir" data-x="${esc(p.id)}">Recuperar</button></p>`).join('')}</details>`:''}
+  ${c.length?`<details id="d-cerradas" ${S.olvida?'open':''}><summary>Carpetas borradas</summary>${c.map(p=>S.olvida===p.id?`<p class="fila entre" style="min-height:52px"><span>¿Borrar ${esc(p.nombre)} para siempre?</span><span class="fila"><button data-a="noolvida">Cancelar</button><button class="si" data-a="olvida" data-x="${esc(p.id)}">Borrar</button></span></p>`:`<p class="fila entre" style="min-height:52px"><a href="#p-${esc(p.id)}">${esc(p.nombre)}</a><span class="fila"><button class="txt" data-a="preolvida" data-x="${esc(p.id)}">Borrar para siempre</button><button data-a="reabrir" data-x="${esc(p.id)}">Recuperar</button></span></p>`).join('')}<p class="soft pie" style="margin-bottom:16px">Sus imágenes están en Fotos quitadas.</p></details>`:''}
   <a class="renglon" href="#fuera">Fotos quitadas</a>
   <details id="d-copia"><summary>Copia y clave</summary><div class="pliega" style="display:grid;gap:16px"><p>Todo está en tu espacio privado de GitHub. Si quieres otra copia, descárgala aquí.</p><div class="fila"><button data-a="bajaCopia">Descargar mis fotos</button><label class="otro">Cargar una copia<input id="cargar" type="file" accept=".json,application/json"></label><button data-a="salir">Quitar la clave de este aparato</button></div></div></details></section>`;
 }
@@ -523,10 +524,10 @@ function vGuardados(){
 function vPro(p){
   const l=guardadas(p.id),et=etiquetas(p.id).filter(a=>l.some(r=>r.aspecto===a)),sin=l.filter(r=>!r.aspecto).length;if(et.length<2||S.ra&&S.ra!=='-'&&!et.includes(S.ra))S.ra='';
   const ver=l.filter(r=>deRed(r)&&(!S.ra||(S.ra==='-'?!r.aspecto:r.aspecto===S.ra))),ch=(x,t)=>`<button data-a="ra" data-x="${esc(x)}" aria-pressed="${S.ra===x}">${esc(t)}</button>`;
-  return `${espera()}<section>${volver()}<div class="fila entre titulo"><h1>${esc(p.nombre)}</h1><div class="fila junto">${S.el?'':filtroRed(l)}${!S.el&&l.length>1?'<button data-a="elegir">Elegir</button>':''}</div></div>
+  return `${espera()}<section><div class="fila entre">${volver()}${S.el?'':`<button class="txt" data-a="carpeta" data-x="${esc(p.id)}">Editar</button>`}</div><div class="fila entre titulo"><h1>${esc(p.nombre)}</h1><div class="fila junto">${S.el?'':filtroRed(l)}${!S.el&&l.length>1?'<button data-a="elegir">Elegir</button>':''}</div></div>
   ${et.length>1?`<div class="chips corre" style="margin-bottom:18px">${ch('','Todo')}${et.map(a=>ch(a,a)).join('')}${sin?ch('-','Otras'):''}</div>`:''}
   ${l.length?(ver.length?rejilla(ver):'<p class="soft">De esa red no hay nada con esta etiqueta.</p>'):`<div class="nada"><p class="soft">Aún no hay nada aquí.</p>${p.cerrado?'':'<button class="si" data-a="anade" style="margin-top:16px">Añadir aquí</button>'}</div>`}
-  ${S.el?barraEl():`<p class="volver" style="margin-top:36px">${p.id==='outfits'?'<a href="armario/">Ver mi armario</a>':''}<button class="txt" data-a="carpeta" data-x="${esc(p.id)}">Editar carpeta</button></p>`}</section>`;
+  ${S.el?barraEl():p.id==='outfits'?'<p class="volver" style="margin-top:36px"><a href="armario/">Ver mi armario</a></p>':''}</section>`;
 }
 function vFuera(){
   const l=fuera();
@@ -540,12 +541,13 @@ function verFicha(r){
   ficha.innerHTML=`<div class="ficha"><div class="media" data-pasa>${medio(r,'',1)}${tira(r)}</div><div><div class="fila entre"><div class="fila"><button data-a="pasa" data-x="${esc(S.lista[i-1])}" ${i>0?'':'disabled'}>Anterior</button><button data-a="pasa" data-x="${esc(S.lista[i+1])}" ${i>=0&&i<S.lista.length-1?'':'disabled'}>Siguiente</button></div><button data-a="x">Cerrar</button></div>
   <div><h3>${esc([pro(r.proyecto)?.nombre,r.aspecto].filter(Boolean).join(', '))}</h3>${r.uso?`<p>${esc(r.uso)}</p>`:''}${r.autor?`<p class="soft">${esc(r.autor)}</p>`:''}</div>
   ${link?`<a href="${esc(r.enlace)}" target="_blank" rel="noopener">Abrir en ${esc(deDonde(r.enlace))}</a>`:''}
-  <details id="f-mas"><summary>Cambiar o quitar</summary><div class="pliega" style="display:grid;gap:14px">
+  <button data-a="f-fuera">Quitar de la app</button>
+  <details id="f-mas"><summary>Cambiar</summary><div class="pliega" style="display:grid;gap:14px">
   <div><label for="f-pro">Carpeta</label><select id="f-pro">${opciones(r.proyecto)}</select></div>
   <div><label for="f-as">Etiqueta</label><select id="f-as">${opEt(r.proyecto,r.aspecto)}</select></div>
   <div><label for="f-uso">Nota</label><textarea id="f-uso" maxlength="240" placeholder="Para qué la quieres">${esc(r.uso)}</textarea></div>
   <div><label for="f-en">Autor o enlace</label><input id="f-en" maxlength="400" autocapitalize="off" value="${esc(r.enlace||r.autor)}"></div>
-  <div class="final"><button data-a="f-fuera">Quitar</button><button class="si" data-a="f-guarda">Guardar</button></div></div></details></div></div>`;
+  <button class="si" data-a="f-guarda">Guardar</button></div></details></div></div>`;
   if(!ficha.open)ficha.showModal();ficha.scrollTop=0;
 }
 
@@ -596,8 +598,8 @@ const elegidas=()=>(S.el||[]).map(id=>S.refs.find(r=>r.id===id)).filter(Boolean)
 const barraEl=()=>{const n=elegidas().length,d=n?'':'disabled';return `<div class="barraEl" role="toolbar" aria-label="Imágenes elegidas"><p><b>${n?plural(n,'elegida','elegidas'):'Toca las que quieras'}</b><button data-a="noelegir">Cancelar</button></p><div><button class="si" data-a="moodboard" ${n>1?'':'disabled'}>Moodboard</button><button data-a="mover" ${d}>Mover</button><button data-a="quitarEl" ${d}>Quitar</button></div></div>`};
 const MAXMB=12, FORMATOS={v:['Vertical',1654,2339],h:['Horizontal',2339,1654],s:['Historia',1080,1920]};
 function verMover(){
-  const de=vista().slice(2),b=l=>`<div class="chips">${l.filter(p=>p.id!==de).map(p=>`<button data-a="moverA" data-x="${esc(p.id)}">${esc(p.nombre)}</button>`).join('')}</div>`;
-  ficha.dataset.id='';ficha.innerHTML=`<div class="anade">${cabE('Mover a')}<p class="sub" style="margin:0">Proyectos</p>${b(abiertos().filter(p=>!tema(p.id)))}<p class="sub" style="margin:0">Temas</p>${b(abiertos().filter(p=>tema(p.id)))}</div>`;
+  const de=vista().slice(2),b=(t,l)=>!l.length?'':`<p class="sub" style="margin:0">${t}</p><div class="chips">${l.filter(p=>p.id!==de).map(p=>`<button data-a="moverA" data-x="${esc(p.id)}">${esc(p.nombre)}</button>`).join('')}</div>`;
+  ficha.dataset.id='';ficha.innerHTML=`<div class="anade">${cabE('Mover a')}${b('Proyectos',abiertos().filter(p=>!tema(p.id)))}${b('Temas',abiertos().filter(p=>tema(p.id)))}</div>`;
   if(!ficha.open)ficha.showModal();ficha.scrollTop=0;
 }
 function verMood(){
@@ -679,7 +681,7 @@ const A={
   async moverA(x){const l=elegidas(),t=Date.now();if(!vale(x)||!l.length)return;ficha.close();
     if(await guardar(l.map((r,i)=>[r,{proyecto:x,aspecto:propias(pro(x)).includes(r.aspecto)?r.aspecto:'',orden:t-i}]),`${plural(l.length,'imagen','imágenes')} en ${pro(x).nombre}.`)){S.el=null;pinta()}},
   async quitarEl(){const l=elegidas(),t=Date.now();if(l.length&&await guardar(l.map(r=>[r,{estado:'fuera',salio:t}]),`${plural(l.length,'imagen quitada','imágenes quitadas')}.`)){S.el=null;pinta()}},
-  insiste(){llama()}, nombres(x){verNombres(x)}, nueva(x,b){verNueva(x,b?.dataset.y||'')}, nTipo(x){const f=$('#nuevo');f.dataset.tipo=x;marcaMb('nTipo',x)}, carpeta(x){const p=pro(x);if(p)verCarpeta(p)},
+  insiste(){llama()}, editar(x){verEditar(x)}, nueva(x,b){verNueva(x,b?.dataset.y||'')}, nTipo(x){const f=$('#nuevo,#carpeta');f.dataset.tipo=x;marcaMb('nTipo',x)}, carpeta(x){const p=pro(x);if(p)verCarpeta(p)},
   async quitaenlace(x){const u=S.refs.find(r=>r.id===x);if(!u||u.estado!=='llegando')return;try{await db.doc('refs/'+x).delete();aviso('Enlace quitado.')}catch{aviso('No se ha podido quitar.')}},
   ra(x){S.ra=S.ra===x?'':x;S.n=24;pinta()}, verMas(){S.n+=48;const y=scrollY;pinta();scrollTo(0,y)},
   elige(x){S.sel=x;pinta()},
@@ -691,16 +693,24 @@ const A={
     red('');pinta()},
   async original(){const r=primero();red('Un momento…');try{const i=new Image;i.src=url(r.antes[0]);await i.decode();const d=await preparar(i);await guardar([[r,{...d,antes:[]}]],'Imagen entera.')}catch{aviso('No se ha podido recuperar.')}red('');pinta()},
   ver(x){if(S.el&&!ficha.open){const q=S.el.includes(x);S.el=q?S.el.filter(i=>i!==x):[...S.el,x];v.querySelector(`[data-a=ver][data-x="${x}"]`)?.setAttribute('aria-pressed',!q);$('.barraEl').outerHTML=barraEl();return}const r=S.refs.find(q=>q.id===x);if(r)verFicha(r)},
-  async recupera(x){const r=S.refs.find(q=>q.id===x),d=pro(r.proyecto)?'dentro':'entrada';await guardar([[r,{estado:d}]],d==='dentro'?`De vuelta en ${pro(r.proyecto).nombre}.`:'De vuelta, sin carpeta.')},
+  async recupera(x){const r=S.refs.find(q=>q.id===x),d=vale(r.proyecto)?'dentro':'entrada';await guardar([[r,{estado:d}]],d==='dentro'?`De vuelta en ${pro(r.proyecto).nombre}.`:'De vuelta, sin carpeta.')},
   prevaciar(){S.vaciar=true;pinta()}, novaciar(){S.vaciar=false;pinta()},
   async vaciar(){const l=fuera();S.vaciar=false;red('Borrando…');let mal=0;
     for(const r of l)try{for(const a of [r.img,r.video,...(r.mas||[]),...(r.antes||[])])await assets.delete(a);await db.doc('refs/'+r.id).delete()}catch{mal++}
     red('');$('#aviso').hidden=true;aviso(mal?`${mal} no se han podido borrar.`:'Vacío.')},
-  async cerrar(x){ficha.close();try{await db.doc('proyectos/'+x).update({cerrado:Date.now()});location.hash='guardados';aviso('Carpeta quitada.',()=>A.reabrir(x))}catch{aviso('No se ha podido quitar.')}},
-  async reabrir(x){if(ficha.open)ficha.close();const p=pro(x);if(p&&abiertos().some(q=>q.id!==x&&llano(q.nombre)===llano(p.nombre)))return aviso('Ya tienes una carpeta con ese nombre. Cambia uno de los dos.');try{await db.doc('proyectos/'+x).update({cerrado:0});aviso('Carpeta recuperada.')}catch{aviso('No se ha podido recuperar.')}},
+  preborrar(x){const p=pro(x);if(p)verBorrar(p)},
+  async cerrar(x){const p=pro(x);if(!p)return;const t=Date.now(),l=guardadas(x);ficha.close();location.hash='guardados'; // sus imágenes van a Fotos quitadas con la misma fecha, para volver juntas
+    db.lote([...l.map(r=>['refs/'+r.id,{estado:'fuera',salio:t}]),['proyectos/'+x,{cerrado:t}]]);aviso(`${p.nombre}, borrada.`,()=>A.reabrir(x))},
+  async pasarYcerrar(x){const a=$('#b-a').value,p=pro(x),t=Date.now(),l=guardadas(x);if(!p||!vale(a)||a===x)return aviso('Elige a qué carpeta van.');ficha.close();location.hash='guardados';
+    db.lote([...l.map(r=>['refs/'+r.id,{proyecto:a,aspecto:propias(pro(a)).includes(r.aspecto)?r.aspecto:''}]),['proyectos/'+x,{cerrado:t}]]);
+    aviso(`${plural(l.length,'imagen','imágenes')} en ${pro(a).nombre}.`,async()=>db.lote([['proyectos/'+x,{cerrado:0}],...l.map(r=>['refs/'+r.id,{proyecto:x,aspecto:r.aspecto||''}])]))},
+  async reabrir(x){if(ficha.open)ficha.close();const p=pro(x);if(!p)return;if(abiertos().some(q=>q.id!==x&&llano(q.nombre)===llano(p.nombre)))return aviso('Ya tienes una carpeta con ese nombre. Cambia uno de los dos.');
+    db.lote([['proyectos/'+x,{cerrado:0}],...fuera().filter(r=>r.proyecto===x&&p.cerrado&&r.salio===p.cerrado).map(r=>['refs/'+r.id,{estado:'dentro'}])]);aviso('Carpeta recuperada.')},
+  preolvida(x){S.olvida=x;pinta()}, noolvida(){S.olvida='';pinta()},
+  async olvida(x){S.olvida='';try{await db.doc('proyectos/'+x).delete();aviso('Carpeta borrada para siempre.')}catch{aviso('No se ha podido borrar.')}},
   async salir(){await nube.sale();vEntrar()}, async copiaClave(){try{await nube.copiaClave();aviso('Clave copiada. Pégala en el atajo.')}catch{aviso('No se ha podido copiar.')}}, bajaCopia(){conAviso(bajaCopia)},
   x(){ficha.close()},
-  async 'f-fuera'(){const r=S.refs.find(q=>q.id===ficha.dataset.id);if(r&&await sacar(r,'Quitada.'))ficha.close()},
+  async 'f-fuera'(){const r=S.refs.find(q=>q.id===ficha.dataset.id);if(r&&await sacar(r,'Quitada solo de la app.'))ficha.close()},
   async 'f-guarda'(){const r=S.refs.find(q=>q.id===ficha.dataset.id),p=$('#f-pro').value;if(!r)return ficha.close();
     const {auto,...q}=r;if(await guardar([[q,{aspecto:$('#f-as').value,uso:$('#f-uso').value.trim(),proyecto:p,enlace:$('#f-en').value.trim(),...(p!==r.proyecto?{orden:Date.now()}:{})}]],'Guardado.'))ficha.close()}
 };
